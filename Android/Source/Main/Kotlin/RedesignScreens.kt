@@ -10,6 +10,7 @@ import android.os.Process
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import kotlinx.coroutines.coroutineScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.core.VisibilityThreshold
@@ -1395,12 +1396,7 @@ private fun HomeTab(
 
         Spacer(Modifier.height(34.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(statusColor),
-            )
+            StatusDot(color = statusColor, pulsing = offline || state == VpnState.CONNECTING)
             Spacer(Modifier.width(8.dp))
             FCrossText(statusLabel.uppercase(Locale.getDefault()), color = statusColor, fontSize = 12f, weight = FontWeight.SemiBold, letterSpacing = 0.8f)
         }
@@ -1410,7 +1406,7 @@ private fun HomeTab(
         FCrossText(subtitle, color = p.text2, fontSize = 14.5f, modifier = Modifier.padding(horizontal = 24.dp))
 
         Spacer(Modifier.height(30.dp))
-        PowerToggle(state = state, onClick = onToggle)
+        PowerToggle(state = state, offline = offline, onClick = onToggle)
         Spacer(Modifier.height(6.dp))
         Box(Modifier.height(40.dp), contentAlignment = Alignment.Center) {
             when (state) {
@@ -1490,6 +1486,7 @@ private fun remainingProMinutes(profile: CloudProfile?, nowMs: Long): Int? {
 @Composable
 private fun PowerToggle(
     state: VpnState,
+    offline: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1505,18 +1502,40 @@ private fun PowerToggle(
     val fill by animateColorAsState(if (connected) p.accent else p.surface, colorSpec, label = "pwrFill")
     val ring by animateColorAsState(if (connected) p.accent else if (state == VpnState.ERROR) p.danger else p.line, colorSpec, label = "pwrRing")
     val iconTint by animateColorAsState(if (connected) p.accentInk else p.text, colorSpec, label = "pwrIcon")
-    val haloAlpha by animateFloatAsState(if (connected) 1f else 0f, if (reduceMotion) snap() else tween(520, easing = FEase), label = "halo")
+    val haloAlpha by animateFloatAsState(
+        targetValue = if (!connected) 0f else if (offline) 0.45f else 1f,
+        animationSpec = if (reduceMotion) snap() else tween(520, easing = FEase),
+        label = "halo",
+    )
+    val haloColor by animateColorAsState(if (offline) p.warn else p.accent, colorSpec, label = "haloColor")
 
-    // A single soft ring that widens out when the tunnel comes up.
+    // When the tunnel comes up: the spinning arc closes into a full ring and fades, a soft ring
+    // widens out, the power icon gives one small spring "pop", and the phone ticks once.
     val bloom = remember { Animatable(1f) }
+    val close = remember { Animatable(1f) }
+    val iconPop = remember { Animatable(1f) }
     var lastState by remember { mutableStateOf(state) }
     LaunchedEffect(state) {
         if (state == VpnState.CONNECTED && lastState != VpnState.CONNECTED) {
             haptic(HapticFeedbackConstants.CONFIRM)
             if (!reduceMotion) {
-                bloom.snapTo(0f)
-                bloom.animateTo(1f, tween(760, easing = FEase))
+                coroutineScope {
+                    launch {
+                        close.snapTo(0f)
+                        close.animateTo(1f, tween(520, easing = FEase))
+                    }
+                    launch {
+                        bloom.snapTo(0f)
+                        bloom.animateTo(1f, tween(760, delayMillis = 120, easing = FEase))
+                    }
+                    launch {
+                        iconPop.snapTo(0.86f)
+                        iconPop.animateTo(1f, FMotion.emphasis())
+                    }
+                }
             }
+        } else if (state == VpnState.ERROR && lastState != VpnState.ERROR) {
+            haptic(HapticFeedbackConstants.REJECT)
         }
         lastState = state
     }
@@ -1535,7 +1554,20 @@ private fun PowerToggle(
             val c = center
             val r = 88.dp.toPx()
             if (haloAlpha > 0f) {
-                drawCircle(color = p.accent.copy(alpha = 0.33f * haloAlpha), radius = r + 14.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
+                drawCircle(color = haloColor.copy(alpha = 0.33f * haloAlpha), radius = r + 14.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
+            }
+            val k = close.value
+            if (k < 1f) {
+                val ar = 96.dp.toPx()
+                drawArc(
+                    color = p.accent.copy(alpha = 1f - k),
+                    startAngle = -90f,
+                    sweepAngle = 110f + 250f * k,
+                    useCenter = false,
+                    topLeft = Offset(c.x - ar, c.y - ar),
+                    size = Size(ar * 2, ar * 2),
+                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
+                )
             }
             val b = bloom.value
             if (b < 1f) {
@@ -1571,7 +1603,43 @@ private fun PowerToggle(
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {
-            FIcon("power", iconTint, size = 46.dp, stroke = 1.9f)
+            FIcon(
+                "power",
+                iconTint,
+                size = 46.dp,
+                stroke = 1.9f,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = iconPop.value
+                    scaleY = iconPop.value
+                },
+            )
+        }
+    }
+}
+
+/** The small status dot; it breathes slowly while connecting or waiting for a network. */
+@Composable
+private fun StatusDot(color: Color, pulsing: Boolean) {
+    val reduceMotion = LocalReduceMotion.current
+    val pulse = if (pulsing && !reduceMotion) {
+        val t = rememberInfiniteTransition(label = "dotPulse")
+        t.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1600, easing = FEase), RepeatMode.Restart),
+            label = "dotPulseT",
+        )
+    } else {
+        null
+    }
+    Box(Modifier.size(7.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(7.dp)) {
+            val v = pulse?.value ?: 1f
+            if (pulse != null) {
+                // An outer ring that grows and fades, drawn outside the dot's own bounds.
+                drawCircle(color = color.copy(alpha = 0.45f * (1f - v)), radius = size.minDimension / 2 * (1f + 1.4f * v))
+            }
+            drawCircle(color = color)
         }
     }
 }
@@ -1587,13 +1655,20 @@ private fun ConnectingArc(color: Color, modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart),
         label = "spinAngle",
     )
+    // The arc grows and shrinks while it turns, so it reads as work in progress, not a frozen dial.
+    val sweep by spin.animateFloat(
+        initialValue = 60f,
+        targetValue = 170f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FEase), RepeatMode.Reverse),
+        label = "spinSweep",
+    )
     Canvas(modifier.size(240.dp)) {
         val ar = 96.dp.toPx()
         val c = center
         drawArc(
             color = color,
             startAngle = if (reduceMotion) -90f else angle - 90f,
-            sweepAngle = 110f,
+            sweepAngle = if (reduceMotion) 110f else sweep,
             useCenter = false,
             topLeft = Offset(c.x - ar, c.y - ar),
             size = Size(ar * 2, ar * 2),
