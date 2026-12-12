@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -224,7 +225,7 @@ internal fun SecurityDevicesPage(
         if (usable && account != null && keys != null && keys.available) {
             FSectionLabel(stringResource(R.string.ui_passkeys))
             FGroup {
-                keys.list.forEach { k ->
+                keys.list.forEachIndexed { i, k -> key(k.id) { FEnterItem(i) {
                     FRow(
                         title = k.name.ifBlank { FreedomCloudApi.deviceName() },
                         subtitle = if (k.lastUsedAt > 0L) {
@@ -251,7 +252,7 @@ internal fun SecurityDevicesPage(
                         },
                     )
                     FDivider(60.dp)
-                }
+                } } }
                 FRow(
                     title = stringResource(R.string.ui_passkey_add),
                     subtitle = stringResource(R.string.ui_passkey_add_sub),
@@ -295,7 +296,7 @@ internal fun SecurityDevicesPage(
                     icon = "phone",
                     chevron = false,
                 )
-                else -> list.forEachIndexed { i, d ->
+                else -> list.forEachIndexed { i, d -> key(d.id) { FEnterItem(i) {
                     if (i > 0) FDivider(60.dp)
                     val seen = if (d.lastSeen > 0L) formatDateTime(d.lastSeen * 1000L) else ""
                     FRow(
@@ -327,7 +328,7 @@ internal fun SecurityDevicesPage(
                             }
                         },
                     )
-                }
+                } } }
             }
             if (profile != null && profile.maxDevices > 0) {
                 FDivider(60.dp)

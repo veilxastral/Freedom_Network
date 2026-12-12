@@ -10,6 +10,9 @@ import android.os.Process
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
@@ -748,6 +751,13 @@ private fun MainShell(
                         val dir = if (rtl) -1 else 1
                         if (reduceMotion) {
                             EnterTransition.None togetherWith ExitTransition.None
+                        } else if (targetState == FreedomPage.PAYWALL) {
+                            (slideInVertically(FMotion.standard(IntOffset.VisibilityThreshold)) { it / 3 } +
+                                fadeIn(tween(200, easing = FEase))) togetherWith
+                                fadeOut(tween(120, easing = FExitEase))
+                        } else if (initialState == FreedomPage.PAYWALL && targetState == FreedomPage.NONE) {
+                            fadeIn(tween(1)) togetherWith
+                                (slideOutVertically(FMotion.exit()) { it / 3 } + fadeOut(FMotion.exit()))
                         } else if (targetState != FreedomPage.NONE) {
                             (slideInHorizontally(FMotion.standard(IntOffset.VisibilityThreshold)) { dir * it / 8 } +
                                 fadeIn(tween(200, easing = FEase))) togetherWith
@@ -1087,7 +1097,13 @@ private fun WelcomeScreen(
             .displayCutoutPadding(),
     ) {
         Spacer(Modifier.height(56.dp))
-        FreedomMark(tint = p.text, size = 44.dp)
+        val reduceMotion = LocalReduceMotion.current
+        val markSweep by animateFloatAsState(
+            targetValue = if (shown || reduceMotion) 1f else 0f,
+            animationSpec = if (reduceMotion) snap() else tween(720, easing = FEase),
+            label = "markDraw",
+        )
+        FreedomMark(tint = p.text, size = 44.dp, sweepFraction = markSweep)
         Spacer(Modifier.height(36.dp))
         Text(
             text = stringResource(R.string.ui_welcome_title),
@@ -1776,7 +1792,7 @@ private fun StatCell(icon: String, label: String, value: String, modifier: Modif
             Text(text = label, color = p.text3, fontSize = 12.sp)
         }
         Spacer(Modifier.height(4.dp))
-        FCrossText(value, color = p.text, fontSize = 15.5f, weight = FontWeight.SemiBold)
+        FRollingText(value, color = p.text, fontSize = 15.5f, weight = FontWeight.SemiBold)
     }
 }
 
@@ -2649,8 +2665,50 @@ private fun PaywallPage(
         Triple(R.string.ui_feat_cloud, false, true),
         Triple(R.string.ui_feat_alltraffic, false, true),
     )
-    FFillScrollColumn(modifier = Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
+    // The sheet follows a downward drag on its top bar; let go past 120 dp (or flick) to close,
+    // otherwise it springs back.
+    val reduceMotion = LocalReduceMotion.current
+    val dragY = remember { Animatable(0f) }
+    val dragScope = rememberCoroutineScope()
+    val closeDistance = with(LocalDensity.current) { 120.dp.toPx() }
+    val dragState = rememberDraggableState { delta ->
+        dragScope.launch { dragY.snapTo((dragY.value + delta).coerceAtLeast(0f)) }
+    }
+    FFillScrollColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                translationY = dragY.value
+                alpha = 1f - (dragY.value / (closeDistance * 4f)).coerceIn(0f, 0.4f)
+            },
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .draggable(
+                    state = dragState,
+                    orientation = Orientation.Vertical,
+                    onDragStopped = { velocity ->
+                        if (dragY.value > closeDistance || velocity > 1800f) {
+                            onClose()
+                        } else if (reduceMotion) {
+                            dragY.snapTo(0f)
+                        } else {
+                            dragY.animateTo(0f, FMotion.standard())
+                        }
+                    },
+                )
+                .padding(top = 8.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(
+                Modifier
+                    .size(36.dp, 4.dp)
+                    .clip(CircleShape)
+                    .background(p.line),
+            )
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.End) {
             Box(
                 Modifier
                     .size(40.dp)

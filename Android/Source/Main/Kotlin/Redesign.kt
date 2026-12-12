@@ -21,6 +21,14 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.runtime.key
+import androidx.compose.runtime.SideEffect
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -587,12 +595,12 @@ internal fun FToggle(
     )
     val track by animateColorAsState(
         targetValue = if (checked) p.accent else p.surface2,
-        animationSpec = if (reduceMotion) snap() else tween(180, easing = FEase),
+        animationSpec = if (reduceMotion) snap() else FMotion.fast(),
         label = "toggleTrack",
     )
     val thumb by animateColorAsState(
         targetValue = if (checked) p.accentInk else p.text2,
-        animationSpec = if (reduceMotion) snap() else tween(180, easing = FEase),
+        animationSpec = if (reduceMotion) snap() else FMotion.fast(),
         label = "toggleThumbColor",
     )
     val shape = RoundedCornerShape(14.dp)
@@ -639,10 +647,81 @@ internal fun FGroup(
             .fillMaxWidth()
             .clip(shape)
             .background(p.surface)
-            .border(1.dp, p.line, shape),
+            .border(1.dp, p.line, shape)
+            // Rows added or removed (devices, passkeys) grow and shrink the card on a spring.
+            .animateContentSize(fSpring(IntSize.VisibilityThreshold)),
         content = content,
     )
 }
+
+/**
+ * Wraps one list row so it slides up into place the first time it is shown. Rows further down
+ * wait a little longer (35 ms each, for the first six), so a list reads top to bottom.
+ */
+@Composable
+internal fun FEnterItem(index: Int, content: @Composable () -> Unit) {
+    val reduceMotion = LocalReduceMotion.current
+    val shown = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reduceMotion) {
+            val delay = FMotion.STAGGER_MS * index.coerceIn(0, FMotion.STAGGER_MAX_ITEMS)
+            shown.animateTo(1f, tween(280, delayMillis = delay, easing = FEase))
+        }
+    }
+    val shift = with(LocalDensity.current) { 12.dp.toPx() }
+    Column(
+        Modifier.graphicsLayer {
+            alpha = shown.value
+            translationY = (1f - shown.value) * shift
+        },
+    ) { content() }
+}
+
+/**
+ * Numbers that roll digit by digit when they change (ping, traffic), instead of jumping.
+ * Digits use tabular figures so the line keeps its width while it rolls.
+ */
+@Composable
+internal fun FRollingText(
+    text: String,
+    color: Color,
+    fontSize: Float,
+    modifier: Modifier = Modifier,
+    weight: FontWeight = FontWeight.Normal,
+) {
+    val reduceMotion = LocalReduceMotion.current
+    var previous by remember { mutableStateOf(text) }
+    val rising = remember(text) { leadingNumber(text) >= leadingNumber(previous) }
+    SideEffect { previous = text }
+    val style = TextStyle(
+        color = color,
+        fontSize = fontSize.sp,
+        fontWeight = weight,
+        fontFeatureSettings = "tnum",
+    )
+    Row(modifier) {
+        text.forEachIndexed { i, ch ->
+            key(i) {
+                AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        if (reduceMotion || !ch.isDigit()) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            val dir = if (rising) 1 else -1
+                            (slideInVertically(FMotion.standard(IntOffset.VisibilityThreshold)) { dir * it } + fadeIn(FMotion.fast())) togetherWith
+                                (slideOutVertically(FMotion.exit()) { -dir * it } + fadeOut(FMotion.fast()))
+                        }
+                    },
+                    label = "rollDigit",
+                ) { c -> Text(text = c.toString(), style = style, maxLines = 1) }
+            }
+        }
+    }
+}
+
+private fun leadingNumber(s: String): Double =
+    Regex("""[0-9]+(?:[.,][0-9]+)?""").find(s)?.value?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
 
 @Composable
 internal fun FDivider(inset: Dp = 16.dp) {
