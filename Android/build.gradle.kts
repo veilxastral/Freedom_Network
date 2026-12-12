@@ -189,6 +189,10 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
+    // Google Play Integrity (standard requests): a signed statement at sign-in that this is the
+    // real app from Play on a genuine device; only the server reads it.
+    implementation("com.google.android.play:integrity:1.4.0")
+
     testImplementation("junit:junit:4.13.2")
 
     // Xray gomobile bridge (built by CI into Android/libs/fxcore.aar). Without it the app still

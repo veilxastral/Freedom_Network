@@ -335,9 +335,16 @@ object FreedomCloudApi {
         return name.ifBlank { "Android" }.take(60)
     }
 
-    /** Sends this phone's public key so the new session is tied to it (see DeviceKey). */
-    private fun JSONObject.putDeviceKey(): JSONObject =
-        DeviceKey.publicKeyB64()?.let { put("device_key", it) } ?: this
+    /**
+     * Sends this phone's public key so the new session is tied to it (see DeviceKey), with a
+     * Play Integrity statement bound to that key when Play can give one (see PlayIntegrity).
+     */
+    private suspend fun JSONObject.putDeviceKey(): JSONObject {
+        val key = DeviceKey.publicKeyB64() ?: return this
+        put("device_key", key)
+        PlayIntegrity.tokenFor(key)?.let { put("integrity_token", it) }
+        return this
+    }
 
     private fun JSONObject.putCode(totpCode: String?): JSONObject =
         if (totpCode.isNullOrBlank()) this else put("totp_code", totpCode.trim())

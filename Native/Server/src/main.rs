@@ -69,6 +69,7 @@ struct ServerFileConfig {
     play_package_name: String,
     play_service_account_path: String,
     rtdn_webhook_secret: Zeroizing<String>,
+    integrity_mode: String,
 }
 
 struct InitTomlParams<'a> {
@@ -124,6 +125,9 @@ fn render_toml(p: &InitTomlParams<'_>) -> String {
          play_package_name = \"com.freedom.network\"\n\
          play_service_account_path = \"/etc/freedom/google-play-sa.json\"\n\
          rtdn_webhook_secret = \"{rtdn_hex}\"\n\
+         # Play Integrity at sign-in: \"off\", \"report\" (log only) or \"enforce\" (refuse failures).\n\
+         # Needs the service account above with the Play Integrity API enabled.\n\
+         integrity_mode = \"off\"\n\
          \n"
     )
 }
@@ -201,6 +205,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
     let mut play_package_name = "com.freedom.network".to_owned();
     let mut play_service_account_path = String::new();
     let mut rtdn_webhook_secret = Zeroizing::new(String::new());
+    let mut integrity_mode = "off".to_owned();
 
     for line in content.lines() {
         let stripped = line.split('#').next().unwrap_or("").trim();
@@ -254,6 +259,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
             "play_package_name" => play_package_name = unquoted(),
             "play_service_account_path" => play_service_account_path = unquoted(),
             "rtdn_webhook_secret" => *rtdn_webhook_secret = unquoted(),
+            "integrity_mode" => integrity_mode = unquoted(),
             _ => {}
         }
     }
@@ -304,6 +310,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
         play_package_name,
         play_service_account_path,
         rtdn_webhook_secret,
+        integrity_mode,
     })
 }
 
@@ -605,6 +612,7 @@ fn main() {
         play_package_name: file_cfg.play_package_name.clone(),
         play_service_account_path: file_cfg.play_service_account_path.clone(),
         rtdn_webhook_secret: file_cfg.rtdn_webhook_secret.clone(),
+        integrity_mode: crate::api::IntegrityMode::parse(&file_cfg.integrity_mode),
         xray: Some(Arc::clone(&xray_state)),
     };
     let api_srv =
@@ -718,6 +726,7 @@ mod tests {
             play_package_name: "com.freedom.network".to_owned(),
             play_service_account_path: String::new(),
             rtdn_webhook_secret: Zeroizing::new("test-secret".to_owned()),
+            integrity_mode: api::IntegrityMode::Off,
             xray: None,
         };
         let mut api =

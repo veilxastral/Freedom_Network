@@ -9641,6 +9641,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        PlayIntegrity.init(this)
 
         uiPrefs = FreedomUiPrefs(this)
         if (VpnService.prepare(this) == null) uiPrefs.setPermissionIntroDone()

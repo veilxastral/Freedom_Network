@@ -289,12 +289,8 @@ struct PlaySubLineItem {
     expiry_time: Option<String>,
 }
 
-pub fn verify_google_play_subscription(
-    service_account_path: &str,
-    package_name: &str,
-    purchase_token: &str,
-    now_unix: u64,
-) -> Result<VerifiedPlaySubscription, String> {
+/// OAuth access token for the Google service account at `service_account_path` with `scope`.
+fn google_service_access_token(service_account_path: &str, scope: &str, now_unix: u64) -> Result<String, String> {
     if service_account_path.trim().is_empty() {
         return Err(
             "Google Play Service Account JSON yapılandırılmamış (play_service_account_path)"
@@ -309,11 +305,11 @@ pub fn verify_google_play_subscription(
     let priv_key = RsaPrivateKey::from_pkcs8_pem(&sa.private_key)
         .map_err(|e| format!("Service account RSA PKCS8 hatası: {e}"))?;
 
-    // Build RS256 OAuth2 JWT assertion for androidpublisher scope
+    // RS256 OAuth2 JWT assertion for the requested scope.
     let hdr = B64_URL.encode(br#"{"alg":"RS256","typ":"JWT"}"#);
     let claims = serde_json::json!({
         "iss": sa.client_email,
-        "scope": "https://www.googleapis.com/auth/androidpublisher",
+        "scope": scope,
         "aud": "https://oauth2.googleapis.com/token",
         "iat": now_unix,
         "exp": now_unix + 300,
@@ -335,12 +331,26 @@ pub fn verify_google_play_subscription(
         .map_err(|e| format!("Google OAuth token hatası: {e}"))?
         .into_json()
         .map_err(|e| format!("Google OAuth JSON hatası: {e}"))?;
+    Ok(tok.access_token)
+}
+
+pub fn verify_google_play_subscription(
+    service_account_path: &str,
+    package_name: &str,
+    purchase_token: &str,
+    now_unix: u64,
+) -> Result<VerifiedPlaySubscription, String> {
+    let access_token = google_service_access_token(
+        service_account_path,
+        "https://www.googleapis.com/auth/androidpublisher",
+        now_unix,
+    )?;
 
     let url = format!(
         "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{package_name}/purchases/subscriptionsv2/tokens/{purchase_token}"
     );
     let sub: PlaySubV2Resp = ureq::get(&url)
-        .set("Authorization", &format!("Bearer {}", tok.access_token))
+        .set("Authorization", &format!("Bearer {access_token}"))
         .timeout(Duration::from_secs(8))
         .call()
         .map_err(|e| format!("Google Play abonelik doğrulama hatası: {e}"))?
@@ -529,5 +539,118 @@ mod device_key_tests {
         assert!(normalize_device_key(&spki).is_ok());
         assert!(normalize_device_key("").is_err());
         assert!(normalize_device_key(&STANDARD.encode([1u8; 40])).is_err());
+    }
+}
+
+// ── Google Play Integrity ────────────────────────────────────────────────────────────────────
+
+/// How a Play Integrity statement read at sign-in turned out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IntegrityVerdict {
+    /// Real app from Play, on a genuine device, made for this sign-in and recent.
+    pub passed: bool,
+    /// Short reasons for a failure, for the server log.
+    pub problems: Vec<String>,
+}
+
+/// Request hash the app binds into its statement: SHA-256 (hex) of the device key it sends.
+pub fn integrity_request_hash(device_key_spki_b64: &str) -> String {
+    sha256_hex(format!("freedom-signin-v1\n{}", device_key_spki_b64.trim()).as_bytes())
+}
+
+/// Judges a decoded Play Integrity payload (`tokenPayloadExternal`).
+pub fn judge_integrity_payload(
+    payload: &serde_json::Value,
+    package_name: &str,
+    expected_hash: &str,
+    now_unix: u64,
+) -> IntegrityVerdict {
+    let mut problems = Vec::new();
+    let req = &payload["requestDetails"];
+    if req["requestPackageName"].as_str() != Some(package_name) {
+        problems.push("başka paket".to_owned());
+    }
+    if req["requestHash"].as_str() != Some(expected_hash) {
+        problems.push("bu girişe ait değil".to_owned());
+    }
+    let ts_ms = req["timestampMillis"]
+        .as_str()
+        .and_then(|t| t.parse::<u64>().ok())
+        .or_else(|| req["timestampMillis"].as_u64())
+        .unwrap_or(0);
+    if (ts_ms / 1000).abs_diff(now_unix) > 600 {
+        problems.push("eski".to_owned());
+    }
+    if payload["appIntegrity"]["appRecognitionVerdict"].as_str() != Some("PLAY_RECOGNIZED") {
+        problems.push("uygulama Play'den değil veya değiştirilmiş".to_owned());
+    }
+    let device_ok = payload["deviceIntegrity"]["deviceRecognitionVerdict"]
+        .as_array()
+        .is_some_and(|v| v.iter().any(|x| x.as_str() == Some("MEETS_DEVICE_INTEGRITY")));
+    if !device_ok {
+        problems.push("cihaz doğrulanmadı".to_owned());
+    }
+    IntegrityVerdict { passed: problems.is_empty(), problems }
+}
+
+/// Asks Google to decode the app's Play Integrity token and judges it.
+pub fn verify_play_integrity(
+    service_account_path: &str,
+    package_name: &str,
+    token: &str,
+    device_key_spki_b64: &str,
+    now_unix: u64,
+) -> Result<IntegrityVerdict, String> {
+    let access_token = google_service_access_token(
+        service_account_path,
+        "https://www.googleapis.com/auth/playintegrity",
+        now_unix,
+    )?;
+    let url = format!("https://playintegrity.googleapis.com/v1/{package_name}:decodeIntegrityToken");
+    let resp: serde_json::Value = ureq::post(&url)
+        .set("Authorization", &format!("Bearer {access_token}"))
+        .timeout(Duration::from_secs(8))
+        .send_json(serde_json::json!({ "integrity_token": token.trim() }))
+        .map_err(|e| format!("Play Integrity hatası: {e}"))?
+        .into_json()
+        .map_err(|e| format!("Play Integrity JSON hatası: {e}"))?;
+    Ok(judge_integrity_payload(
+        &resp["tokenPayloadExternal"],
+        package_name,
+        &integrity_request_hash(device_key_spki_b64),
+        now_unix,
+    ))
+}
+
+#[cfg(test)]
+mod integrity_tests {
+    use super::*;
+
+    fn payload(hash: &str, ts_ms: u64, app: &str, device: &[&str]) -> serde_json::Value {
+        serde_json::json!({
+            "requestDetails": {
+                "requestPackageName": "com.freedom.network",
+                "requestHash": hash,
+                "timestampMillis": ts_ms.to_string(),
+            },
+            "appIntegrity": { "appRecognitionVerdict": app },
+            "deviceIntegrity": { "deviceRecognitionVerdict": device },
+        })
+    }
+
+    #[test]
+    fn integrity_payload_is_judged_strictly() {
+        let now = 1_800_000_000;
+        let hash = integrity_request_hash("KEY");
+        let good = payload(&hash, now * 1000, "PLAY_RECOGNIZED", &["MEETS_DEVICE_INTEGRITY"]);
+        assert!(judge_integrity_payload(&good, "com.freedom.network", &hash, now).passed);
+        let other_key = integrity_request_hash("OTHER");
+        assert!(!judge_integrity_payload(&good, "com.freedom.network", &other_key, now).passed);
+        let repacked = payload(&hash, now * 1000, "UNRECOGNIZED_VERSION", &["MEETS_DEVICE_INTEGRITY"]);
+        assert!(!judge_integrity_payload(&repacked, "com.freedom.network", &hash, now).passed);
+        let emulator = payload(&hash, now * 1000, "PLAY_RECOGNIZED", &[]);
+        assert!(!judge_integrity_payload(&emulator, "com.freedom.network", &hash, now).passed);
+        let old = payload(&hash, (now - 3600) * 1000, "PLAY_RECOGNIZED", &["MEETS_DEVICE_INTEGRITY"]);
+        assert!(!judge_integrity_payload(&old, "com.freedom.network", &hash, now).passed);
     }
 }

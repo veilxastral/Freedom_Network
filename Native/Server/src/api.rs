@@ -44,8 +44,31 @@ pub struct ApiConfig {
     pub play_package_name: String,
     pub play_service_account_path: String,
     pub rtdn_webhook_secret: Zeroizing<String>,
+    /// What Play Integrity at sign-in does (see `integrity_gate`).
+    pub integrity_mode: IntegrityMode,
     /// Xray device credentials and share URIs; `None` disables them.
     pub xray: Option<Arc<XrayState>>,
+}
+
+/// What a sign-in does with the app's Play Integrity statement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IntegrityMode {
+    /// Not checked.
+    Off,
+    /// Checked and logged; sign-in goes ahead either way.
+    Report,
+    /// A missing or failing statement refuses the sign-in.
+    Enforce,
+}
+
+impl IntegrityMode {
+    pub fn parse(s: &str) -> Self {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "report" => Self::Report,
+            "enforce" => Self::Enforce,
+            _ => Self::Off,
+        }
+    }
 }
 
 #[derive(Debug, Default)]
@@ -520,6 +543,51 @@ struct RegisterReq {
     device_name: String,
     #[serde(default)]
     device_key: String,
+    #[serde(default)]
+    integrity_token: String,
+}
+
+/// Play Integrity at sign-in. Returns false after writing the refusal.
+///
+/// A Google outage never locks people out: when the statement cannot be read, the sign-in goes
+/// ahead and the problem is logged. A statement that is read and fails is refused in enforce mode.
+fn integrity_gate(device_key: &str, token: &str, stream: &mut TcpStream, ctx: &ApiContext) -> bool {
+    let mode = ctx.cfg.integrity_mode;
+    if mode == IntegrityMode::Off {
+        return true;
+    }
+    let refuse = |stream: &mut TcpStream| {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({
+                "error": "Uygulama doğrulanamadı. Freedom Network'ü Google Play'den yükleyip tekrar dene.",
+                "integrity_failed": true,
+            }),
+        );
+        false
+    };
+    if token.trim().is_empty() || device_key.trim().is_empty() {
+        eprintln!("[integrity] sign-in without a statement");
+        return if mode == IntegrityMode::Enforce { refuse(stream) } else { true };
+    }
+    match crate::security::verify_play_integrity(
+        &ctx.cfg.play_service_account_path,
+        &ctx.cfg.play_package_name,
+        token,
+        device_key,
+        now_unix(),
+    ) {
+        Ok(v) if v.passed => true,
+        Ok(v) => {
+            eprintln!("[integrity] failed: {}", v.problems.join(", "));
+            if mode == IntegrityMode::Enforce { refuse(stream) } else { true }
+        }
+        Err(e) => {
+            eprintln!("[integrity] could not read the statement: {e}");
+            true
+        }
+    }
 }
 
 fn handle_register(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
@@ -531,6 +599,9 @@ fn handle_register(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         );
         return;
     };
+    if !integrity_gate(&r.device_key, &r.integrity_token, stream, ctx) {
+        return;
+    }
     if !is_valid_email(&r.email) {
         write_json(
             stream,
@@ -583,6 +654,8 @@ struct LoginReq {
     #[serde(default)]
     device_key: String,
     #[serde(default)]
+    integrity_token: String,
+    #[serde(default)]
     totp_code: Option<String>,
 }
 
@@ -595,6 +668,9 @@ fn handle_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         );
         return;
     };
+    if !integrity_gate(&r.device_key, &r.integrity_token, stream, ctx) {
+        return;
+    }
     let Some(user) = ctx.store.find_by_email(&r.email) else {
         write_json(
             stream,
@@ -660,6 +736,8 @@ struct GoogleLoginReq {
     #[serde(default)]
     device_key: String,
     #[serde(default)]
+    integrity_token: String,
+    #[serde(default)]
     totp_code: Option<String>,
 }
 
@@ -672,6 +750,9 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         );
         return;
     };
+    if !integrity_gate(&r.device_key, &r.integrity_token, stream, ctx) {
+        return;
+    }
     let claims = match GoogleJwksCache::verify_id_token(
         &ctx.jwks,
         &r.id_token,
