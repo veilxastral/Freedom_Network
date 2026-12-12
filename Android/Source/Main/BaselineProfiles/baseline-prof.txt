@@ -1,0 +1,21 @@
+# Freedom Network baseline profile (hand written, wildcard rules).
+# ART compiles these ahead of time on install, so the first launch, the first tab changes and the
+# first animations run compiled code instead of the interpreter. Compose and AndroidX ship their own
+# profiles; this file covers the app's own screens, motion helpers and the VPN/cloud glue they call.
+# Packaged into release builds only; profileinstaller applies it on installs outside the Play Store too.
+HSPLcom/freedom/network/MainActivity;->**(**)**
+HSPLcom/freedom/network/MainActivity$**;->**(**)**
+HSPLcom/freedom/network/RedesignKt**;->**(**)**
+HSPLcom/freedom/network/RedesignScreensKt**;->**(**)**
+HSPLcom/freedom/network/AdaptiveKt**;->**(**)**
+HSPLcom/freedom/network/AccountSecurityKt**;->**(**)**
+HSPLcom/freedom/network/FMotion;->**(**)**
+HSPLcom/freedom/network/FreedomUi**;->**(**)**
+HSPLcom/freedom/network/FreedomSettings**;->**(**)**
+HSPLcom/freedom/network/FreedomCloudApi**;->**(**)**
+HSPLcom/freedom/network/VpnSnapshot**;->**(**)**
+Lcom/freedom/network/MainActivity;
+Lcom/freedom/network/RedesignKt**;
+Lcom/freedom/network/RedesignScreensKt**;
+Lcom/freedom/network/AdaptiveKt**;
+Lcom/freedom/network/FMotion;

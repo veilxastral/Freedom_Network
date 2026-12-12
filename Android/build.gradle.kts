@@ -59,6 +59,7 @@ android {
             java.directories.clear()
             res.directories.clear()
             res.directories += "Source/Main/Resources"
+            baselineProfiles.directories += "Source/Main/BaselineProfiles"
             assets.directories.clear()
             resources.directories.clear()
             jniLibs.directories.clear()
@@ -176,6 +177,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
     // Fold and hinge positions for foldables (book and tabletop postures).
     implementation("androidx.window:window:1.4.0")
+    // Applies the baseline profiles (ours and Compose's) on installs outside the Play Store too.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     // OWASP MASVS 2026 encrypted storage: Jetpack Proto DataStore + Google Tink StreamingAead
