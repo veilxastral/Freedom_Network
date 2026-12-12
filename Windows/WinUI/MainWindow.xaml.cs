@@ -42,6 +42,15 @@ public sealed partial class MainWindow : Window
                 if (entry is NavigationViewItem item && item.Tag as string == App.StartPage) Nav.SelectedItem = item;
         }
 
+        if (App.LayoutLog)
+        {
+            var timer = DispatcherQueue.CreateTimer();
+            timer.Interval = TimeSpan.FromSeconds(4);
+            timer.IsRepeating = false;
+            timer.Tick += (_, _) => WriteLayoutLog();
+            timer.Start();
+        }
+
         // Put Windows' proxy setting back before the app goes away.
         Closed += (_, _) => ConnectionService.StopNow();
     }
@@ -101,6 +110,28 @@ public sealed partial class MainWindow : Window
 
         _currentIndex = index;
         ContentFrame.Navigate(page, null, transition);
+    }
+
+    private void WriteLayoutLog()
+    {
+        try
+        {
+            var size = AppWindow.Size;
+            Log.Write($"layout window={size.Width}x{size.Height} root={RootGrid.ActualWidth:F0} nav={Nav.ActualWidth:F0} frame={ContentFrame.ActualWidth:F0} page={(ContentFrame.Content as FrameworkElement)?.ActualWidth:F0}");
+            if (ContentFrame.Content is Page { Content: ScrollViewer sv })
+            {
+                Log.Write($"layout scroll viewport={sv.ViewportWidth:F0} extent={sv.ExtentWidth:F0} offset={sv.HorizontalOffset:F0}");
+                if (sv.Content is FrameworkElement panel)
+                {
+                    var p = panel.TransformToVisual(RootGrid).TransformPoint(new Windows.Foundation.Point(0, 0));
+                    Log.Write($"layout panel width={panel.ActualWidth:F0} x={p.X:F0}");
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Write("layout: " + e.Message);
+        }
     }
 
     [DllImport("user32.dll")]

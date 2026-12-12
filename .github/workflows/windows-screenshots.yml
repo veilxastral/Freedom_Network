@@ -108,11 +108,14 @@ jobs:
             Start-Sleep -Seconds 1
           }
 
-          Shot "1-baglanti-koyu"  @("--lang", "tr-TR", "--theme", "dark",  "--page", "connection")
-          Shot "2-kalkan-koyu"    @("--lang", "tr-TR", "--theme", "dark",  "--page", "shield")
-          Shot "3-hesap-koyu"     @("--lang", "tr-TR", "--theme", "dark",  "--page", "account")
+          Shot "1-baglanti-koyu"  @("--lang", "tr-TR", "--theme", "dark",  "--page", "connection", "--layout-log")
+          Shot "2-kalkan-koyu"    @("--lang", "tr-TR", "--theme", "dark",  "--page", "shield", "--layout-log")
+          Shot "3-hesap-koyu"     @("--lang", "tr-TR", "--theme", "dark",  "--page", "account", "--layout-log")
           Shot "4-baglanti-acik"  @("--lang", "tr-TR", "--theme", "light", "--page", "connection")
           Shot "5-hesap-acik"     @("--lang", "tr-TR", "--theme", "light", "--page", "account")
+
+          $logFile = Join-Path $env:LOCALAPPDATA "FreedomNetwork\winui.log"
+          if (Test-Path $logFile) { Get-Content $logFile | Select-String "layout" }
 
           foreach ($f in Get-ChildItem "$out\*.png" | Sort-Object Name) {
             "===PNG $($f.Name)"

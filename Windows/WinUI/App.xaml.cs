@@ -14,6 +14,9 @@ public partial class App : Application
     /// <summary>Tab to open first ("connection", "shield" or "account"); set by <c>--page</c>.</summary>
     public static string StartPage { get; private set; } = "connection";
 
+    /// <summary>Writes page sizes to winui.log a few seconds after start (<c>--layout-log</c>), for layout checks.</summary>
+    public static bool LayoutLog { get; private set; }
+
     public App()
     {
         // Optional start-up switches, used for screenshots and support:
@@ -34,6 +37,7 @@ public partial class App : Application
             if (theme.Equals("dark", StringComparison.OrdinalIgnoreCase)) RequestedTheme = ApplicationTheme.Dark;
             else if (theme.Equals("light", StringComparison.OrdinalIgnoreCase)) RequestedTheme = ApplicationTheme.Light;
         }
+        LayoutLog = argv.Any(a => a.Equals("--layout-log", StringComparison.OrdinalIgnoreCase));
         if (Arg("--page") is { } page && page is "connection" or "shield" or "account") StartPage = page;
 
         InitializeComponent();
