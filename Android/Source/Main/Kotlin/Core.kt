@@ -6340,6 +6340,13 @@ data class FreedomSettings(
     /** Per-device Xray share links from the provision ticket (REALITY, XHTTP, Trojan, Hysteria2). */
     val cloudXrayUris: List<String> = emptyList(),
 ) {
+    /**
+     * The admin screens show only for the one owner account, signed in with Google. The server
+     * checks the same thing on every admin call; this only keeps the screens out of sight.
+     */
+    val showsAdmin: Boolean
+        get() = cloudIsAdmin && cloudEmail.trim().equals(PANEL_OWNER_EMAIL, ignoreCase = true)
+
     /** Effective WebRTC/STUN shield: NEVER active in DIRECT_DPI mode. */
     val effectiveWebRtcStunShield: Boolean
         get() = tunnelMode != TunnelMode.DIRECT_DPI && webrtcStunShield
@@ -7762,7 +7769,7 @@ private fun LegacyFreedomShell(
 
             FreedomBottomNavBar(
                 activeTab = activeTab,
-                showAdminTab = settings.cloudIsAdmin,
+                showAdminTab = settings.showsAdmin,
                 onSelectTab = onSelectTab,
             )
         }
@@ -9892,7 +9899,7 @@ class MainActivity : ComponentActivity() {
             refreshNetworkSummary()
         } else if (tab == FreedomTab.HESAP && settingsFlow.value.cloudAccessToken.isNotBlank() && cloudProfile.value == null) {
             cloudRefreshProfileQuietly()
-        } else if (tab == FreedomTab.ADMIN && settingsFlow.value.cloudIsAdmin) {
+        } else if (tab == FreedomTab.ADMIN && settingsFlow.value.showsAdmin) {
             adminRefresh("")
         }
     }

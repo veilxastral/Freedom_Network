@@ -495,7 +495,11 @@ private fun MainShell(
                 contentAlignment = Alignment.TopCenter,
             ) {
                 AnimatedContent(
-                    targetState = if (activeTab == FreedomTab.TESHIS) FreedomTab.KONTROL else activeTab,
+                    targetState = when {
+                        activeTab == FreedomTab.TESHIS -> FreedomTab.KONTROL
+                        activeTab == FreedomTab.ADMIN && !settings.showsAdmin -> FreedomTab.KONTROL
+                        else -> activeTab
+                    },
                     transitionSpec = {
                         if (reduceMotion) {
                             EnterTransition.None togetherWith ExitTransition.None
@@ -563,7 +567,7 @@ private fun MainShell(
             }
             FreedomNavBar(
                 activeTab = activeTab,
-                showAdmin = settings.cloudIsAdmin,
+                showAdmin = settings.showsAdmin,
                 onSelect = { tab ->
                     page = FreedomPage.NONE
                     actions.selectTab(tab)
@@ -2122,7 +2126,7 @@ private fun SettingsPage(
                 toggle = settings.lowLatencyPriority,
                 onClick = { actions.setLowLatency(!settings.lowLatencyPriority) },
             )
-            if (settings.cloudIsAdmin) {
+            if (settings.showsAdmin) {
                 FDivider()
                 FRow(title = "Sunucu", subtitle = settings.cloudApiBase, onClick = { showServer = true })
             }

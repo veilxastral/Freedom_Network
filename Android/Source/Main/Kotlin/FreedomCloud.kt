@@ -97,6 +97,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** Public Google OAuth *Web* client ID (safe to ship; the client secret stays server-side only). */
+/** The only account that sees the admin screens (the server enforces the same rule). */
+const val PANEL_OWNER_EMAIL = "eaquelxonline@gmail.com"
+
 const val DEFAULT_GOOGLE_WEB_CLIENT_ID =
     "490145785577-sknq2ti4pr8vnj4bg430iqokkp6r0qmi.apps.googleusercontent.com"
 const val DEFAULT_CLOUD_API_BASE = "https://freedom.eaquel.blahaj.tr"
@@ -1235,7 +1238,7 @@ fun HesapScreen(
     }
 
     if (showGiftDialog) {
-        val canGrantDirectly = settings.cloudIsAdmin || settings.cloudIsSuperadmin
+        val canGrantDirectly = settings.showsAdmin
         AlertDialog(
             onDismissRequest = { showGiftDialog = false },
             containerColor = FreedomColors.CardBg,
