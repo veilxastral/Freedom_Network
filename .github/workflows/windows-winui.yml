@@ -1,0 +1,58 @@
+# Freedom Network for Windows 10 and 11 (WinUI 3): builds a self-contained x64 test zip on every change to Windows/WinUI.
+name: Windows app (WinUI 3)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Windows/WinUI/**"
+      - ".github/workflows/windows-winui.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-winui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish (Release, win-x64, self-contained)
+        shell: pwsh
+        run: |
+          dotnet publish Windows/WinUI/FreedomNetwork.WinUI.csproj `
+            -c Release -r win-x64 -p:Platform=x64 `
+            -o "$env:RUNNER_TEMP/FreedomNetwork"
+
+      - name: Check the output
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP/FreedomNetwork"
+          foreach ($f in @("FreedomNetwork.exe", "resources.pri", "Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
+            if (-not (Test-Path (Join-Path $dir $f))) { Write-Error "missing $f"; exit 1 }
+          }
+          $size = (Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB
+          "Output: {0:N1} MB" -f $size
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "$env:RUNNER_TEMP/FreedomNetwork/*" -DestinationPath "$env:RUNNER_TEMP/FreedomNetwork-Windows-x64.zip"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreedomNetwork-Windows-x64
+          path: ${{ runner.temp }}/FreedomNetwork-Windows-x64.zip
+          retention-days: 30

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="FreedomNetwork.Pages.ShieldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Page.Resources>
+        <Style x:Key="FnToggleRow" TargetType="Grid">
+            <Setter Property="Padding" Value="4,12" />
+            <Setter Property="ColumnSpacing" Value="16" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" Padding="{StaticResource FnPagePadding}" Spacing="24">
+            <StackPanel.ChildrenTransitions>
+                <TransitionCollection>
+                    <EntranceThemeTransition IsStaggeringEnabled="True" FromVerticalOffset="12" />
+                </TransitionCollection>
+            </StackPanel.ChildrenTransitions>
+
+            <TextBlock x:Uid="NavShieldTitle" Style="{StaticResource FnPageTitle}" />
+
+            <!-- Summary -->
+            <Border Style="{StaticResource FnCard}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="SummaryBadge" Width="44" Height="44" CornerRadius="22" Background="{ThemeResource FnAccentSoft}">
+                        <FontIcon x:Name="SummaryIcon" Glyph="&#xEA18;" FontSize="20" Foreground="{ThemeResource FnAccent}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="ShieldCardTitle" FontSize="13" Foreground="{ThemeResource FnText3}" />
+                        <TextBlock x:Name="SummaryText" Style="{StaticResource FnRowTitle}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Protections -->
+            <StackPanel>
+                <TextBlock x:Uid="SectionProtection" Style="{StaticResource FnSectionTitle}" />
+                <Border Style="{StaticResource FnCard}" Padding="16,4">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FnToggleRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Uid="Blocker" Style="{StaticResource FnRowTitle}" />
+                                <TextBlock x:Uid="BlockerSub" Style="{StaticResource FnRowSub}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="AdBlockerSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnToggled" />
+                        </Grid>
+                        <Rectangle Height="1" Fill="{ThemeResource FnLine}" />
+                        <Grid Style="{StaticResource FnToggleRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Uid="SecureDns" Style="{StaticResource FnRowTitle}" />
+                                <TextBlock x:Uid="SecureDnsSub" Style="{StaticResource FnRowSub}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="SecureDnsSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnToggled" />
+                        </Grid>
+                        <Rectangle Height="1" Fill="{ThemeResource FnLine}" />
+                        <Grid Style="{StaticResource FnToggleRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Uid="WebRtc" Style="{StaticResource FnRowTitle}" />
+                                <TextBlock x:Uid="WebRtcSub" Style="{StaticResource FnRowSub}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="WebRtcSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnToggled" />
+                        </Grid>
+                        <Rectangle Height="1" Fill="{ThemeResource FnLine}" />
+                        <Grid Style="{StaticResource FnToggleRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Uid="KillSwitch" Style="{StaticResource FnRowTitle}" />
+                                <TextBlock x:Uid="KillSwitchSub" Style="{StaticResource FnRowSub}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="KillSwitchSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnToggled" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <TextBlock x:Uid="ShieldNote" Style="{StaticResource FnRowSub}" Foreground="{ThemeResource FnText3}" Margin="4,0" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

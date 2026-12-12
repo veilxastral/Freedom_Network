@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NavConnection.Content" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="NavShield.Content" xml:space="preserve"><value>Kalkan</value></data>
+  <data name="NavAccount.Content" xml:space="preserve"><value>Hesap</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Korumasız</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Korumayı bağla</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Bağlı değil</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Bağlanmak için tıkla</value></data>
+  <data name="EngineNotice.Title" xml:space="preserve"><value>Bu test sürümünde henüz yok</value></data>
+  <data name="EngineNotice.Message" xml:space="preserve"><value>Bağlantı motoru bir sonraki güncellemede geliyor. Mod ve Kalkan seçimlerin şimdiden kaydediliyor.</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Mod</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Engel aşma</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Ücretsiz · bu bilgisayarda</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Tam VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Tüm trafik şifreli</value></data>
+  <data name="Download.Text" xml:space="preserve"><value>İndirme</value></data>
+  <data name="Upload.Text" xml:space="preserve"><value>Yükleme</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Kalkan</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Şu anki koruma</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Tüm korumalar açık.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Bazı korumalar kapalı.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Koruma</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Reklam ve izleyici engelleyici</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Tüm uygulamalarda reklam ve izleyici adreslerini engeller</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Şifreli DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Sağlayıcın hangi adreslere baktığını göremez</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC sızıntı koruması</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Aramalarda gerçek IP'ni gizler</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN olmadan trafiği engelle</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Bağlantı koparsa geri gelene kadar internet durur</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Korumalar bağlandığında çalışmaya başlar.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Hesap</value></data>
+  <data name="SignedOutTitle.Text" xml:space="preserve"><value>Giriş yapılmadı</value></data>
+  <data name="SignedOutSub.Text" xml:space="preserve"><value>Pro'yu bu bilgisayarda da kullanmak için giriş yap.</value></data>
+  <data name="GoogleSignIn.Content" xml:space="preserve"><value>Google ile giriş yap</value></data>
+  <data name="ComingStep3.Text" xml:space="preserve"><value>Google ile giriş ve Pro yakında gelecek bir güncellemeyle açılacak.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Abonelik planları</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Aktif plan</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / ay</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>4 cihaza kadar</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Sızıntı koruması</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Kesintisiz bağlantı</value></data>
+  <data name="GetPro.Content" xml:space="preserve"><value>Freedom Pro'yu edin</value></data>
+</root>

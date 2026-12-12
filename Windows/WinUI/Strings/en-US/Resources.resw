@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NavConnection.Content" xml:space="preserve"><value>Connection</value></data>
+  <data name="NavShield.Content" xml:space="preserve"><value>Shield</value></data>
+  <data name="NavAccount.Content" xml:space="preserve"><value>Account</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Unprotected</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Connect protection</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Not connected</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Click to connect</value></data>
+  <data name="EngineNotice.Title" xml:space="preserve"><value>Not in this test build yet</value></data>
+  <data name="EngineNotice.Message" xml:space="preserve"><value>The connection engine comes in the next update. Your mode and Shield choices are already saved.</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Mode</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Block bypass</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Free · on this computer</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Full VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>All traffic encrypted</value></data>
+  <data name="Download.Text" xml:space="preserve"><value>Download</value></data>
+  <data name="Upload.Text" xml:space="preserve"><value>Upload</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Shield</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Protection now</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>All protections are on.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Some protections are off.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Protection</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Ad and tracker blocker</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Blocks ad and tracker addresses in every app</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Encrypted DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Your provider can't see which addresses you look up</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC leak guard</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Hides your real IP during calls</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Block traffic without the VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>If the connection drops, internet stops until it's back</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Protections start working once you're connected.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Account</value></data>
+  <data name="SignedOutTitle.Text" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="SignedOutSub.Text" xml:space="preserve"><value>Sign in to use Pro on this computer too.</value></data>
+  <data name="GoogleSignIn.Content" xml:space="preserve"><value>Sign in with Google</value></data>
+  <data name="ComingStep3.Text" xml:space="preserve"><value>Google sign-in and Pro come in an upcoming update.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Subscription plans</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Active plan</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / month</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Up to 4 devices</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Leak protection</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Uninterrupted connection</value></data>
+  <data name="GetPro.Content" xml:space="preserve"><value>Get Freedom Pro</value></data>
+</root>
