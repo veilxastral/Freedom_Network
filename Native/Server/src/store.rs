@@ -174,8 +174,28 @@ pub struct UserRecord {
     pub totp_pending: String,
     #[serde(default)]
     pub totp_last_step: u64,
+    /// Passkeys (WebAuthn) this account signs in with; see `passkey.rs`.
+    #[serde(default)]
+    pub passkeys: Vec<PasskeyRecord>,
     pub created_at: u64,
     pub updated_at: u64,
+}
+
+/// One passkey. Only the public half is kept; nothing here is secret.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PasskeyRecord {
+    /// Credential id, base64url.
+    pub id: String,
+    /// Uncompressed P-256 point, base64url.
+    pub public_key: String,
+    #[serde(default)]
+    pub sign_count: u32,
+    /// Device it was made on, as the app named it.
+    #[serde(default)]
+    pub name: String,
+    pub created_at: u64,
+    #[serde(default)]
+    pub last_used_at: u64,
 }
 
 impl UserRecord {
@@ -754,6 +774,71 @@ impl AccountStore {
         let account = u.email.clone();
         self.persist_locked(&st).map_err(|e| e.to_string())?;
         Ok((secret, account))
+    }
+
+    /// Adds a passkey to an account. A credential id belongs to one account only.
+    pub fn passkey_add(&self, user_id: i64, rec: PasskeyRecord) -> Result<Vec<PasskeyRecord>, String> {
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        if st.users.iter().any(|u| u.passkeys.iter().any(|p| p.id == rec.id)) {
+            return Err("Bu geçiş anahtarı zaten kayıtlı".to_owned());
+        }
+        let Some(u) = st.users.iter_mut().find(|u| u.id == user_id) else {
+            return Err("Hesap bulunamadı".to_owned());
+        };
+        if u.passkeys.len() >= crate::passkey::MAX_PASSKEYS_PER_USER {
+            return Err("En fazla 10 geçiş anahtarı eklenebilir".to_owned());
+        }
+        u.passkeys.push(rec);
+        u.updated_at = now_unix();
+        let out = u.passkeys.clone();
+        self.persist_locked(&st).map_err(|e| e.to_string())?;
+        Ok(out)
+    }
+
+    /// The account a credential id belongs to, and that passkey.
+    pub fn passkey_lookup(&self, cred_id: &str) -> Option<(UserRecord, PasskeyRecord)> {
+        let st = self.data.read().unwrap_or_else(|e| e.into_inner());
+        st.users.iter().find_map(|u| {
+            u.passkeys.iter().find(|p| p.id == cred_id).map(|p| (u.clone(), p.clone()))
+        })
+    }
+
+    /// Records a sign-in. A counter that goes backwards points to a copied key and is refused
+    /// (authenticators that always send 0, like Google Password Manager, are left alone).
+    pub fn passkey_used(&self, user_id: i64, cred_id: &str, sign_count: u32) -> Result<(), String> {
+        let now = now_unix();
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        let Some(p) = st
+            .users
+            .iter_mut()
+            .find(|u| u.id == user_id)
+            .and_then(|u| u.passkeys.iter_mut().find(|p| p.id == cred_id))
+        else {
+            return Err("Geçiş anahtarı bulunamadı".to_owned());
+        };
+        if p.sign_count > 0 && sign_count <= p.sign_count {
+            return Err("Bu geçiş anahtarı kopyalanmış olabilir; hesabınızdan silip yeniden ekleyin".to_owned());
+        }
+        p.sign_count = sign_count;
+        p.last_used_at = now;
+        self.persist_locked(&st).map_err(|e| e.to_string())
+    }
+
+    /// Removes one of the account's passkeys.
+    pub fn passkey_remove(&self, user_id: i64, cred_id: &str) -> Result<Vec<PasskeyRecord>, String> {
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        let Some(u) = st.users.iter_mut().find(|u| u.id == user_id) else {
+            return Err("Hesap bulunamadı".to_owned());
+        };
+        let before = u.passkeys.len();
+        u.passkeys.retain(|p| p.id != cred_id);
+        if u.passkeys.len() == before {
+            return Err("Geçiş anahtarı bulunamadı".to_owned());
+        }
+        u.updated_at = now_unix();
+        let out = u.passkeys.clone();
+        self.persist_locked(&st).map_err(|e| e.to_string())?;
+        Ok(out)
     }
 
     /// Confirms setup with a code from the authenticator app and turns two-step on.

@@ -10299,6 +10299,23 @@ class MainActivity : ComponentActivity() {
         override suspend fun totpDisable(code: String): Result<CloudProfile> =
             withCloudAuthRetry { base, token -> FreedomCloudApi.totpDisable(base, token, code) }
                 .onSuccess { applyProfile(it) }
+
+        override fun passkeySignIn() = cloudPasskeySignIn()
+
+        override suspend fun passkeys(): Result<CloudPasskeys> =
+            withCloudAuthRetry { base, token -> FreedomCloudApi.listPasskeys(base, token) }
+
+        override suspend fun addPasskey(): Result<List<CloudPasskey>> {
+            val options = withCloudAuthRetry { base, token -> FreedomCloudApi.passkeyRegisterOptions(base, token) }
+                .getOrElse { return Result.failure(it) }
+            val created = FreedomPasskeys.create(this@MainActivity, options).getOrElse { return Result.failure(it) }
+            return withCloudAuthRetry { base, token -> FreedomCloudApi.registerPasskey(base, token, created) }
+                .onSuccess { cloudRefreshProfileQuietly() }
+        }
+
+        override suspend fun removePasskey(id: String): Result<List<CloudPasskey>> =
+            withCloudAuthRetry { base, token -> FreedomCloudApi.deletePasskey(base, token, id) }
+                .onSuccess { cloudRefreshProfileQuietly() }
     }
 
     private fun cloudRefreshProfileQuietly() {
@@ -10383,6 +10400,26 @@ class MainActivity : ComponentActivity() {
                 .onFailure { err ->
                     cloudStatus.value = err.message ?: "Google ile giriş iptal edildi"
                 }
+            cloudBusy.value = false
+        }
+    }
+
+    private fun cloudPasskeySignIn() {
+        lifecycleScope.launch {
+            cloudBusy.value = true
+            cloudStatus.value = ""
+            val apiBase = settingsFlow.value.cloudApiBase.ifBlank { DEFAULT_CLOUD_API_BASE }
+            val auth = FreedomCloudApi.passkeyLoginOptions(apiBase)
+                .mapCatching { options -> FreedomPasskeys.get(this@MainActivity, options).getOrThrow() }
+                .mapCatching { response -> FreedomCloudApi.loginWithPasskey(apiBase, response).getOrThrow() }
+            auth.onSuccess {
+                applyCloudAuth(it)
+                cloudStatus.value = ""
+                if (it.user.isPaid) ensureCloudTicketReady()
+            }.onFailure { err ->
+                if (err is kotlin.coroutines.cancellation.CancellationException) throw err
+                cloudStatus.value = err.message ?: "Geçiş anahtarıyla giriş başarısız"
+            }
             cloudBusy.value = false
         }
     }

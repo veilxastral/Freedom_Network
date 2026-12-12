@@ -312,4 +312,14 @@
     <string name="ui_verify">Thibitisha</string>
     <string name="ui_waiting_network">Inasubiri mtandao</string>
     <string name="ui_waiting_network_sub">Uko nje ya mtandao. Muunganisho utarudi wenyewe mtandao ukipatikana.</string>
+    <string name="ui_passkey_sign_in">Ingia kwa ufunguo wa siri</string>
+    <string name="ui_passkeys">Funguo za siri</string>
+    <string name="ui_passkey_add">Ongeza ufunguo wa siri</string>
+    <string name="ui_passkey_add_sub">Ingia kwa kufuli ya skrini, bila nenosiri</string>
+    <string name="ui_passkey_added">Ufunguo wa siri umeongezwa</string>
+    <string name="ui_passkey_removed">Ufunguo wa siri umeondolewa</string>
+    <string name="ui_passkey_last_used">Ilitumika mwisho: %1$s</string>
+    <string name="ui_passkey_never_used">Bado haijatumika</string>
+    <string name="ui_section_security">Usalama</string>
+    <string name="ui_section_help">Msaada</string>
 </resources>

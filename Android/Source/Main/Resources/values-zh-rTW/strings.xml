@@ -312,4 +312,14 @@
     <string name="ui_verify">驗證</string>
     <string name="ui_waiting_network">正在等待網路</string>
     <string name="ui_waiting_network_sub">你已離線。有網路時會自動恢復連線。</string>
+    <string name="ui_passkey_sign_in">使用密碼金鑰登入</string>
+    <string name="ui_passkeys">密碼金鑰</string>
+    <string name="ui_passkey_add">新增密碼金鑰</string>
+    <string name="ui_passkey_add_sub">用螢幕鎖定登入，不需密碼</string>
+    <string name="ui_passkey_added">已新增密碼金鑰</string>
+    <string name="ui_passkey_removed">已移除密碼金鑰</string>
+    <string name="ui_passkey_last_used">上次使用：%1$s</string>
+    <string name="ui_passkey_never_used">尚未使用</string>
+    <string name="ui_section_security">安全性</string>
+    <string name="ui_section_help">說明</string>
 </resources>

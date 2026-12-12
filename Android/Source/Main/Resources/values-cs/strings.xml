@@ -312,4 +312,14 @@
     <string name="ui_verify">Ověřit</string>
     <string name="ui_waiting_network">Čekání na síť</string>
     <string name="ui_waiting_network_sub">Jste offline. Připojení se obnoví samo, jakmile bude síť dostupná.</string>
+    <string name="ui_passkey_sign_in">Přihlásit se přístupovým klíčem</string>
+    <string name="ui_passkeys">Přístupové klíče</string>
+    <string name="ui_passkey_add">Přidat přístupový klíč</string>
+    <string name="ui_passkey_add_sub">Přihlásíte se zámkem obrazovky, bez hesla</string>
+    <string name="ui_passkey_added">Přístupový klíč přidán</string>
+    <string name="ui_passkey_removed">Přístupový klíč odebrán</string>
+    <string name="ui_passkey_last_used">Naposledy použit: %1$s</string>
+    <string name="ui_passkey_never_used">Zatím nepoužit</string>
+    <string name="ui_section_security">Zabezpečení</string>
+    <string name="ui_section_help">Nápověda</string>
 </resources>

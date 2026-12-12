@@ -182,7 +182,7 @@ dependencies {
     implementation("androidx.datastore:datastore:1.1.7")
     implementation("com.google.crypto.tink:tink-android:1.16.0")
 
-    // Google Play Billing Library v9 (Freedom Pro 99.99 TRY / €1.99 & Freedom Max 179.99 TRY / €3.49)
+    // Google Play Billing Library v9 (Freedom Pro, $2.99 a month base price, local prices from Play)
     implementation("com.android.billingclient:billing-ktx:9.1.0")
 
     // Modern Sign in with Google (Android Credential Manager + Google Identity)

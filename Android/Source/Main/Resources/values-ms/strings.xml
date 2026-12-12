@@ -312,4 +312,14 @@
     <string name="ui_verify">Sahkan</string>
     <string name="ui_waiting_network">Menunggu rangkaian</string>
     <string name="ui_waiting_network_sub">Anda di luar talian. Sambungan akan kembali sendiri apabila rangkaian tersedia.</string>
+    <string name="ui_passkey_sign_in">Log masuk dengan kunci laluan</string>
+    <string name="ui_passkeys">Kunci laluan</string>
+    <string name="ui_passkey_add">Tambah kunci laluan</string>
+    <string name="ui_passkey_add_sub">Log masuk dengan kunci skrin, tanpa kata laluan</string>
+    <string name="ui_passkey_added">Kunci laluan ditambah</string>
+    <string name="ui_passkey_removed">Kunci laluan dialih keluar</string>
+    <string name="ui_passkey_last_used">Terakhir digunakan: %1$s</string>
+    <string name="ui_passkey_never_used">Belum digunakan</string>
+    <string name="ui_section_security">Keselamatan</string>
+    <string name="ui_section_help">Bantuan</string>
 </resources>

@@ -9,7 +9,10 @@ use crate::security::{
     hash_password, issue_access_jwt, sha256_hex, verify_access_jwt,
     verify_google_play_subscription, verify_password,
 };
-use crate::store::{AccountStore, AdSettingsUpdate, SUPERADMIN_EMAIL, UserRecord, family_tag, now_unix};
+use crate::passkey::{ChallengeBook, Purpose, RelyingParty};
+use crate::store::{
+    AccountStore, AdSettingsUpdate, PasskeyRecord, SUPERADMIN_EMAIL, UserRecord, family_tag, now_unix,
+};
 use crate::xray::XrayState;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64_STD;
@@ -46,6 +49,9 @@ pub struct ApiConfig {
     pub rtdn_webhook_secret: Zeroizing<String>,
     /// What Play Integrity at sign-in does (see `integrity_gate`).
     pub integrity_mode: IntegrityMode,
+    /// SHA-256 of each certificate the Android app is signed with (`AA:BB:…`). Passkeys are
+    /// accepted only from these builds and are off while the list is empty.
+    pub passkey_android_cert_sha256: Vec<String>,
     /// Xray device credentials and share URIs; `None` disables them.
     pub xray: Option<Arc<XrayState>>,
 }
@@ -126,6 +132,7 @@ impl ControlPlaneServer {
             tunnel_stats,
             jwks,
             rl,
+            passkeys: Arc::new(Mutex::new(ChallengeBook::default())),
             started_at: Instant::now(),
         });
         let stop_c = Arc::clone(&stop);
@@ -181,6 +188,7 @@ struct ApiContext {
     tunnel_stats: Arc<FreedomServerStats>,
     jwks: Arc<Mutex<GoogleJwksCache>>,
     rl: Arc<Mutex<ApiRateLimiter>>,
+    passkeys: Arc<Mutex<ChallengeBook>>,
     started_at: Instant,
 }
 
@@ -312,8 +320,9 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
                             "id": "freedom_pro_monthly",
                             "tier": "pro",
                             "name": "Freedom Pro",
-                            "price_try": "99,99 ₺",
-                            "price_eur": "€1.99",
+                            "price_usd": "2.99",
+                            "billing_period": "P1M",
+                            "local_prices": "google_play",
                             "max_devices": 4,
                             "max_streams": 512,
                             "max_udp_flows": 256,
@@ -321,11 +330,11 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
                             "sid_rotation": false,
                             "multi_port_failover": false,
                             "features": [
+                                "Tüm trafik şifreli tünelden geçer",
                                 "4 eş zamanlı cihaz (Android + Windows)",
-                                "Sıfır-imzalı AEAD (9929) + Rust Trojan-Stealth TLS 1.3 (9928)",
-                                "Tek bağlantı üzerinden TCP + UDP + DNS çoklama",
-                                "WebRTC/STUN & IPv6 sızıntı kalkanı",
-                                "Düşük gecikme Oyun & VoIP önceliği"
+                                "Reklam ve izleyici engelleyici",
+                                "DNS, IPv6 ve WebRTC sızıntı koruması",
+                                "Oyun ve sesli aramalar için düşük gecikme"
                             ]
                         },
                         {
@@ -355,6 +364,9 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
         ("POST", "/v1/auth/register") => handle_register(&req.body, stream, ctx),
         ("POST", "/v1/auth/login") => handle_login(&req.body, stream, ctx),
         ("POST", "/v1/auth/google") => handle_google_login(&req.body, stream, ctx),
+        ("POST", "/v1/auth/passkey/options") => handle_passkey_login_options(stream, ctx),
+        ("POST", "/v1/auth/passkey") => handle_passkey_login(&req.body, stream, ctx),
+        ("GET", "/.well-known/assetlinks.json") => handle_assetlinks(stream, ctx),
         ("POST", "/v1/admin/auth/google") => handle_admin_google_login(&req.body, stream, ctx),
         ("POST", "/v1/auth/refresh") => handle_refresh(&req.body, stream, ctx),
         ("POST", "/v1/auth/logout") => handle_logout(&req.body, stream, ctx),
@@ -366,6 +378,10 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
         ("POST", "/v1/account/2fa/setup") => handle_totp_setup(&req, stream, ctx),
         ("POST", "/v1/account/2fa/enable") => handle_totp_enable(&req, stream, ctx),
         ("POST", "/v1/account/2fa/disable") => handle_totp_disable(&req, stream, ctx),
+        ("GET", "/v1/account/passkeys") => handle_passkey_list(&req, stream, ctx),
+        ("POST", "/v1/account/passkeys/options") => handle_passkey_register_options(&req, stream, ctx),
+        ("POST", "/v1/account/passkeys") => handle_passkey_register(&req, stream, ctx),
+        ("POST", "/v1/account/passkeys/delete") => handle_passkey_delete(&req, stream, ctx),
         ("DELETE", "/v1/account") => handle_delete_account(&req, stream, ctx),
         ("POST", "/v1/billing/google/verify") => handle_play_verify(&req, stream, ctx),
         ("POST", "/v1/billing/google/rtdn") => handle_play_rtdn(&req, stream, ctx),
@@ -484,6 +500,7 @@ fn build_user_profile_json(user: &UserRecord, ctx: &ApiContext) -> serde_json::V
         "ban_reason": user.ban_reason,
         "username": user.username,
         "totp_enabled": user.totp_enabled,
+        "passkeys": user.passkeys.len(),
         "has_password": !user.password_hash.is_empty(),
     })
 }
@@ -801,6 +818,356 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         ),
         Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
     }
+}
+
+// ---------------------------------------------------------------------------------------
+// Passkeys (WebAuthn). Checks live in passkey.rs; these handlers move the JSON around.
+// ---------------------------------------------------------------------------------------
+
+/// The relying party, or `None` (and a 503 already written) while no app certificate is set.
+fn passkey_rp(stream: &mut TcpStream, ctx: &ApiContext) -> Option<RelyingParty> {
+    let rp = RelyingParty::new(&ctx.cfg.public_domain, &ctx.cfg.passkey_android_cert_sha256);
+    if rp.origins.len() < 2 {
+        write_json(
+            stream,
+            503,
+            &serde_json::json!({ "error": "Geçiş anahtarı sunucuda henüz açık değil" }),
+        );
+        return None;
+    }
+    Some(rp)
+}
+
+fn issue_passkey_challenge(purpose: Purpose, stream: &mut TcpStream, ctx: &ApiContext) -> Option<String> {
+    let c = ctx.passkeys.lock().unwrap_or_else(|e| e.into_inner()).issue(purpose, now_unix());
+    if c.is_none() {
+        write_json(stream, 429, &serde_json::json!({ "error": "Çok fazla istek, biraz sonra deneyin" }));
+    }
+    c
+}
+
+/// Takes the challenge a client data blob answers; it must be open and for `purpose`.
+fn take_passkey_challenge(client_data_b64: &str, purpose: Purpose, ctx: &ApiContext) -> Result<String, String> {
+    let c = crate::passkey::client_data_challenge(client_data_b64).ok_or("clientDataJSON okunamadı")?;
+    let got = ctx.passkeys.lock().unwrap_or_else(|e| e.into_inner()).take(&c, now_unix());
+    if got != Some(purpose) {
+        return Err("Geçiş anahtarı isteğinin süresi doldu, tekrar deneyin".to_owned());
+    }
+    Ok(c)
+}
+
+/// Reads the standard WebAuthn response JSON the app passes on; the app may send it as an
+/// object or as the string Credential Manager returned.
+fn credential_json(v: &serde_json::Value) -> Option<serde_json::Value> {
+    match v {
+        serde_json::Value::String(s) => serde_json::from_str(s).ok(),
+        serde_json::Value::Object(_) => Some(v.clone()),
+        _ => None,
+    }
+}
+
+fn str_at<'a>(v: &'a serde_json::Value, path: &[&str]) -> &'a str {
+    let mut cur = v;
+    for k in path {
+        cur = match cur.get(*k) {
+            Some(n) => n,
+            None => return "",
+        };
+    }
+    cur.as_str().unwrap_or_default()
+}
+
+fn passkeys_json(list: &[PasskeyRecord]) -> serde_json::Value {
+    serde_json::Value::Array(
+        list.iter()
+            .map(|p| {
+                serde_json::json!({
+                    "id": p.id,
+                    "name": p.name,
+                    "created_at": p.created_at,
+                    "last_used_at": p.last_used_at,
+                })
+            })
+            .collect(),
+    )
+}
+
+fn handle_passkey_list(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let rp = RelyingParty::new(&ctx.cfg.public_domain, &ctx.cfg.passkey_android_cert_sha256);
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({ "passkeys": passkeys_json(&user.passkeys), "available": rp.origins.len() > 1 }),
+    );
+}
+
+/// Options for Credential Manager's CreatePublicKeyCredentialRequest.
+fn handle_passkey_register_options(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    if user.banned {
+        write_json(stream, 403, &serde_json::json!({ "error": "Hesabınız askıya alındı" }));
+        return;
+    }
+    let Some(rp) = passkey_rp(stream, ctx) else { return };
+    let Some(challenge) = issue_passkey_challenge(Purpose::Register(user.id), stream, ctx) else {
+        return;
+    };
+    let display = user.username.clone().filter(|u| !u.is_empty()).unwrap_or_else(|| user.email.clone());
+    let exclude: Vec<serde_json::Value> = user
+        .passkeys
+        .iter()
+        .map(|p| serde_json::json!({ "type": "public-key", "id": p.id }))
+        .collect();
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({
+            "options": {
+                "challenge": challenge,
+                "rp": { "id": rp.id, "name": "Freedom Network" },
+                "user": {
+                    "id": crate::passkey::b64u_encode(format!("fn-user-{}", user.id).as_bytes()),
+                    "name": user.email,
+                    "displayName": display,
+                },
+                "pubKeyCredParams": [{ "type": "public-key", "alg": crate::passkey::ALG_ES256 }],
+                "timeout": 120000,
+                "attestation": "none",
+                "excludeCredentials": exclude,
+                "authenticatorSelection": {
+                    "residentKey": "required",
+                    "requireResidentKey": true,
+                    "userVerification": "required",
+                },
+            }
+        }),
+    );
+}
+
+#[derive(Deserialize)]
+struct PasskeyRegisterReq {
+    response: serde_json::Value,
+    #[serde(default)]
+    device_name: String,
+}
+
+fn handle_passkey_register(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<PasskeyRegisterReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    let Some(rp) = passkey_rp(stream, ctx) else { return };
+    let Some(cred) = credential_json(&r.response) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçiş anahtarı yanıtı okunamadı" }));
+        return;
+    };
+    let client_data = str_at(&cred, &["response", "clientDataJSON"]);
+    let result = take_passkey_challenge(client_data, Purpose::Register(user.id), ctx).and_then(|c| {
+        crate::passkey::verify_registration(
+            &rp,
+            &c,
+            client_data,
+            str_at(&cred, &["response", "attestationObject"]),
+        )
+    });
+    let new = match result {
+        Ok(n) => n,
+        Err(e) => {
+            write_json(stream, 400, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    let now = now_unix();
+    let name: String = r.device_name.trim().chars().take(60).collect();
+    let rec = PasskeyRecord {
+        id: crate::passkey::b64u_encode(&new.id),
+        public_key: crate::passkey::b64u_encode(&new.public_key),
+        sign_count: new.sign_count,
+        name,
+        created_at: now,
+        last_used_at: 0,
+    };
+    match ctx.store.passkey_add(user.id, rec) {
+        Ok(list) => write_json(stream, 200, &serde_json::json!({ "passkeys": passkeys_json(&list) })),
+        Err(e) => write_json(stream, 409, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct PasskeyDeleteReq {
+    id: String,
+}
+
+fn handle_passkey_delete(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<PasskeyDeleteReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.passkey_remove(user.id, r.id.trim()) {
+        Ok(list) => write_json(stream, 200, &serde_json::json!({ "passkeys": passkeys_json(&list) })),
+        Err(e) => write_json(stream, 404, &serde_json::json!({ "error": e })),
+    }
+}
+
+/// Options for Credential Manager's GetPublicKeyCredentialOption. No account is named:
+/// the phone offers whichever passkey it holds for this domain.
+fn handle_passkey_login_options(stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(rp) = passkey_rp(stream, ctx) else { return };
+    let Some(challenge) = issue_passkey_challenge(Purpose::Login, stream, ctx) else {
+        return;
+    };
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({
+            "options": {
+                "challenge": challenge,
+                "rpId": rp.id,
+                "timeout": 120000,
+                "userVerification": "required",
+                "allowCredentials": [],
+            }
+        }),
+    );
+}
+
+#[derive(Deserialize)]
+struct PasskeyLoginReq {
+    response: serde_json::Value,
+    #[serde(default)]
+    device_name: String,
+    #[serde(default)]
+    device_key: String,
+    #[serde(default)]
+    integrity_token: String,
+}
+
+/// Sign-in with a passkey. The passkey already needs the phone's screen lock, so two-step
+/// codes are not asked again.
+fn handle_passkey_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    let Ok(r) = serde_json::from_slice::<PasskeyLoginReq>(body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    let Some(rp) = passkey_rp(stream, ctx) else { return };
+    if !integrity_gate(&r.device_key, &r.integrity_token, stream, ctx) {
+        return;
+    }
+    let Some(cred) = credential_json(&r.response) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçiş anahtarı yanıtı okunamadı" }));
+        return;
+    };
+    let client_data = str_at(&cred, &["response", "clientDataJSON"]);
+    let challenge = match take_passkey_challenge(client_data, Purpose::Login, ctx) {
+        Ok(c) => c,
+        Err(e) => {
+            write_json(stream, 401, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    let cred_id = {
+        let raw = str_at(&cred, &["rawId"]);
+        let id = if raw.is_empty() { str_at(&cred, &["id"]) } else { raw };
+        id.trim_end_matches('=').to_owned()
+    };
+    let Some((user, pk)) = ctx.store.passkey_lookup(&cred_id) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Bu geçiş anahtarı hiçbir hesaba bağlı değil; hesabınızdan silip yeniden ekleyin" }),
+        );
+        return;
+    };
+    let Some(public_key) = crate::passkey::b64u_decode(&pk.public_key) else {
+        write_json(stream, 500, &serde_json::json!({ "error": "Kayıtlı anahtar okunamadı" }));
+        return;
+    };
+    let count = match crate::passkey::verify_assertion(
+        &rp,
+        &challenge,
+        client_data,
+        str_at(&cred, &["response", "authenticatorData"]),
+        str_at(&cred, &["response", "signature"]),
+        &public_key,
+    ) {
+        Ok(n) => n,
+        Err(e) => {
+            write_json(stream, 401, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    if user.banned {
+        let msg = if user.ban_reason.is_empty() {
+            "Hesabınız yönetici tarafından askıya alındı".to_owned()
+        } else {
+            format!("Hesabınız askıya alındı: {}", user.ban_reason)
+        };
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": msg, "banned": true, "ban_reason": user.ban_reason }),
+        );
+        return;
+    }
+    if let Err(e) = ctx.store.passkey_used(user.id, &cred_id, count) {
+        write_json(stream, 401, &serde_json::json!({ "error": e }));
+        return;
+    }
+    let admin = is_panel_owner(&user);
+    match issue_session_pair_with(&user, &r.device_name, admin, false, &r.device_key, ctx) {
+        Ok((access, refresh)) => write_json(
+            stream,
+            200,
+            &serde_json::json!({
+                "access_token": access,
+                "refresh_token": refresh,
+                "user": build_user_profile_json(&user, ctx),
+            }),
+        ),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+/// Digital Asset Links: tells Android that the app may use this domain's passkeys.
+fn handle_assetlinks(stream: &mut TcpStream, ctx: &ApiContext) {
+    let fps: Vec<String> = ctx
+        .cfg
+        .passkey_android_cert_sha256
+        .iter()
+        .filter_map(|f| crate::passkey::parse_fingerprint(f))
+        .map(|b| crate::passkey::fingerprint_colon(&b))
+        .collect();
+    if fps.is_empty() {
+        write_json(stream, 404, &serde_json::json!({ "error": "Bulunamadı" }));
+        return;
+    }
+    write_json(
+        stream,
+        200,
+        &serde_json::json!([{
+            "relation": ["delegate_permission/common.get_login_creds"],
+            "target": {
+                "namespace": "android_app",
+                "package_name": ctx.cfg.play_package_name,
+                "sha256_cert_fingerprints": fps,
+            }
+        }]),
+    );
 }
 
 #[derive(Deserialize)]

@@ -312,4 +312,14 @@
     <string name="ui_verify">Επαλήθευση</string>
     <string name="ui_waiting_network">Αναμονή για δίκτυο</string>
     <string name="ui_waiting_network_sub">Είστε εκτός σύνδεσης. Η σύνδεση θα επανέλθει μόνη της μόλις υπάρξει δίκτυο.</string>
+    <string name="ui_passkey_sign_in">Σύνδεση με κλειδί πρόσβασης</string>
+    <string name="ui_passkeys">Κλειδιά πρόσβασης</string>
+    <string name="ui_passkey_add">Προσθήκη κλειδιού πρόσβασης</string>
+    <string name="ui_passkey_add_sub">Σύνδεση με το κλείδωμα οθόνης, χωρίς κωδικό</string>
+    <string name="ui_passkey_added">Το κλειδί πρόσβασης προστέθηκε</string>
+    <string name="ui_passkey_removed">Το κλειδί πρόσβασης αφαιρέθηκε</string>
+    <string name="ui_passkey_last_used">Τελευταία χρήση: %1$s</string>
+    <string name="ui_passkey_never_used">Δεν έχει χρησιμοποιηθεί ακόμη</string>
+    <string name="ui_section_security">Ασφάλεια</string>
+    <string name="ui_section_help">Βοήθεια</string>
 </resources>

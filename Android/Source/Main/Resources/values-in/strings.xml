@@ -312,4 +312,14 @@
     <string name="ui_verify">Verifikasi</string>
     <string name="ui_waiting_network">Menunggu jaringan</string>
     <string name="ui_waiting_network_sub">Anda sedang offline. Koneksi akan kembali sendiri saat jaringan tersedia.</string>
+    <string name="ui_passkey_sign_in">Masuk dengan kunci sandi</string>
+    <string name="ui_passkeys">Kunci sandi</string>
+    <string name="ui_passkey_add">Tambahkan kunci sandi</string>
+    <string name="ui_passkey_add_sub">Masuk dengan kunci layar, tanpa sandi</string>
+    <string name="ui_passkey_added">Kunci sandi ditambahkan</string>
+    <string name="ui_passkey_removed">Kunci sandi dihapus</string>
+    <string name="ui_passkey_last_used">Terakhir dipakai: %1$s</string>
+    <string name="ui_passkey_never_used">Belum dipakai</string>
+    <string name="ui_section_security">Keamanan</string>
+    <string name="ui_section_help">Bantuan</string>
 </resources>

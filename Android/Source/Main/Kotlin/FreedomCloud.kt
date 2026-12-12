@@ -46,6 +46,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -188,6 +189,17 @@ data class CloudDevice(
     val lastSeen: Long,
     val current: Boolean,
 )
+
+/** One passkey of the account. Times are unix seconds; [lastUsedAt] is 0 until first use. */
+data class CloudPasskey(
+    val id: String,
+    val name: String,
+    val createdAt: Long,
+    val lastUsedAt: Long,
+)
+
+/** The account's passkeys, and whether the server accepts passkeys at all. */
+data class CloudPasskeys(val list: List<CloudPasskey>, val available: Boolean)
 
 /** Two-step setup: the base32 key and the otpauth:// link that authenticator apps open. */
 data class TotpSetupInfo(val secret: String, val otpauthUri: String)
@@ -432,6 +444,62 @@ object FreedomCloudApi {
             JSONObject().put("code", code.trim()),
             bearer = accessToken,
         ).map { parseProfile(it) }
+
+    private fun parsePasskeys(obj: JSONObject): List<CloudPasskey> {
+        val arr = obj.optJSONArray("passkeys")
+        return (0 until (arr?.length() ?: 0)).mapNotNull { i ->
+            val k = arr?.optJSONObject(i) ?: return@mapNotNull null
+            CloudPasskey(
+                id = k.optString("id", ""),
+                name = k.optString("name", ""),
+                createdAt = k.optLong("created_at", 0L),
+                lastUsedAt = k.optLong("last_used_at", 0L),
+            )
+        }
+    }
+
+    private fun optionsOf(obj: JSONObject): String =
+        obj.optJSONObject("options")?.toString() ?: throw IllegalStateException("Sunucu geçiş anahtarı ayarlarını göndermedi")
+
+    suspend fun listPasskeys(apiBase: String, accessToken: String): Result<CloudPasskeys> =
+        requestJson("GET", "${cleanBase(apiBase)}/v1/account/passkeys", bearer = accessToken).map {
+            CloudPasskeys(parsePasskeys(it), it.optBoolean("available", false))
+        }
+
+    /** Options JSON for Credential Manager's CreatePublicKeyCredentialRequest. */
+    suspend fun passkeyRegisterOptions(apiBase: String, accessToken: String): Result<String> =
+        requestJson("POST", "${cleanBase(apiBase)}/v1/account/passkeys/options", JSONObject(), bearer = accessToken)
+            .mapCatching { optionsOf(it) }
+
+    suspend fun registerPasskey(apiBase: String, accessToken: String, registrationJson: String): Result<List<CloudPasskey>> =
+        requestJson(
+            "POST",
+            "${cleanBase(apiBase)}/v1/account/passkeys",
+            JSONObject().put("response", registrationJson).put("device_name", deviceName()),
+            bearer = accessToken,
+        ).map { parsePasskeys(it) }
+
+    suspend fun deletePasskey(apiBase: String, accessToken: String, id: String): Result<List<CloudPasskey>> =
+        requestJson(
+            "POST",
+            "${cleanBase(apiBase)}/v1/account/passkeys/delete",
+            JSONObject().put("id", id),
+            bearer = accessToken,
+        ).map { parsePasskeys(it) }
+
+    /** Options JSON for Credential Manager's GetPublicKeyCredentialOption. */
+    suspend fun passkeyLoginOptions(apiBase: String): Result<String> =
+        requestJson("POST", "${cleanBase(apiBase)}/v1/auth/passkey/options", JSONObject())
+            .mapCatching { optionsOf(it) }
+
+    // Keystore work for the device key stays off the main thread.
+    suspend fun loginWithPasskey(apiBase: String, authenticationJson: String): Result<CloudAuthResult> = withContext(Dispatchers.IO) {
+        requestJson(
+            "POST",
+            "${cleanBase(apiBase)}/v1/auth/passkey",
+            JSONObject().put("response", authenticationJson).put("device_name", deviceName()).putDeviceKey(),
+        ).map { parseAuthResult(it) }
+    }
 
     suspend fun totpDisable(apiBase: String, accessToken: String, code: String): Result<CloudProfile> =
         requestJson(
@@ -702,6 +770,18 @@ object FreedomGoogleSignIn {
     }
 }
 
+/**
+ * The Pro price as Google Play shows it to this buyer, in their own currency and format
+ * (for example "₺119,99" or "2,99 €"). It reads [PRO_PRICE_LABEL] until Play answers, and
+ * keeps that label where Play has no product yet (no Play Console listing, sideloaded builds).
+ */
+object PlayPrices {
+    val pro = MutableStateFlow(PRO_PRICE_LABEL)
+}
+
+@Composable
+internal fun rememberProPrice(): String = PlayPrices.pro.collectAsState().value
+
 data class PlayPlanUiInfo(
     val productId: String,
     val formattedPrice: String,
@@ -709,8 +789,8 @@ data class PlayPlanUiInfo(
 )
 
 /**
- * Official Google Play Billing Library v9 manager for `freedom_pro_monthly` (99,99 TL / €1,99)
- * and `freedom_max_monthly` (179,99 TL / €3,49) subscriptions.
+ * Official Google Play Billing Library v9 manager for the `freedom_pro_monthly` subscription
+ * ($2.99 a month base price; Play converts it to each buyer's local currency).
  */
 class FreedomBillingManager(
     context: Context,
@@ -731,7 +811,7 @@ class FreedomBillingManager(
     private val detailsMap = HashMap<String, ProductDetails>()
     private val _plans = MutableStateFlow(
         mapOf(
-            PRODUCT_ID_PRO_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_PRO_MONTHLY, "99,99 ₺ / ay (€1,99)", false),
+            PRODUCT_ID_PRO_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_PRO_MONTHLY, PRO_PRICE_LABEL, false),
             PRODUCT_ID_MAX_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_MAX_MONTHLY, "179,99 ₺ / ay (€3,49)", false),
         ),
     )
@@ -779,6 +859,7 @@ class FreedomBillingManager(
                     ?.formattedPrice
                     ?: updated[pd.productId]?.formattedPrice.orEmpty()
                 updated[pd.productId] = PlayPlanUiInfo(pd.productId, price, true)
+                if (pd.productId == PRODUCT_ID_PRO_MONTHLY && price.isNotBlank()) PlayPrices.pro.value = price
             }
             _plans.value = updated
         }
@@ -1092,7 +1173,7 @@ fun HesapScreen(
             )
             Spacer(Modifier.height(10.dp))
 
-            val proPrice = playPlans[PRODUCT_ID_PRO_MONTHLY]?.formattedPrice ?: "$2.99 / ay"
+            val proPrice = playPlans[PRODUCT_ID_PRO_MONTHLY]?.formattedPrice ?: PRO_PRICE_LABEL
             val maxPrice = playPlans[PRODUCT_ID_MAX_MONTHLY]?.formattedPrice ?: "179,99 ₺ / ay (€3,49)"
 
             SubscriptionTierCard(

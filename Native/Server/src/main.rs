@@ -8,6 +8,7 @@
 mod api;
 mod security;
 mod store;
+mod passkey;
 mod totp;
 mod xray;
 
@@ -31,6 +32,9 @@ use zeroize::Zeroizing;
 
 const DEFAULT_CONFIG_PATH: &str = "/etc/freedom/server.toml";
 const DEFAULT_DB_PATH: &str = "/var/lib/freedom/users.db";
+/// SHA-256 of the app's upload certificate (public; Android checks it for passkeys).
+const RELEASE_CERT_SHA256: &str =
+    "85:F4:C2:5C:FC:32:D7:60:29:96:72:6D:6E:6A:EC:8A:2C:61:14:BD:6E:CC:DA:B1:DD:7F:6C:2A:C6:27:3F:70";
 const DEFAULT_MAX_FAILOVER_PORT: u16 = 9930;
 const DEFAULT_TROJAN_STEALTH_PORT: u16 = 9928;
 
@@ -70,6 +74,7 @@ struct ServerFileConfig {
     play_service_account_path: String,
     rtdn_webhook_secret: Zeroizing<String>,
     integrity_mode: String,
+    passkey_android_cert_sha256: Vec<String>,
 }
 
 struct InitTomlParams<'a> {
@@ -128,6 +133,10 @@ fn render_toml(p: &InitTomlParams<'_>) -> String {
          # Play Integrity at sign-in: \"off\", \"report\" (log only) or \"enforce\" (refuse failures).\n\
          # Needs the service account above with the Play Integrity API enabled.\n\
          integrity_mode = \"off\"\n\
+         \n\
+         # Passkeys: SHA-256 of each certificate the Android app is signed with (upload key,\n\
+         # Play app signing key, test key). Served as /.well-known/assetlinks.json; empty = off.\n\
+         passkey_android_cert_sha256 = [\"{RELEASE_CERT_SHA256}\"]\n\
          \n"
     )
 }
@@ -206,6 +215,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
     let mut play_service_account_path = String::new();
     let mut rtdn_webhook_secret = Zeroizing::new(String::new());
     let mut integrity_mode = "off".to_owned();
+    let mut passkey_android_cert_sha256: Vec<String> = Vec::new();
 
     for line in content.lines() {
         let stripped = line.split('#').next().unwrap_or("").trim();
@@ -260,6 +270,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
             "play_service_account_path" => play_service_account_path = unquoted(),
             "rtdn_webhook_secret" => *rtdn_webhook_secret = unquoted(),
             "integrity_mode" => integrity_mode = unquoted(),
+            "passkey_android_cert_sha256" => passkey_android_cert_sha256 = parse_toml_string_array(val),
             _ => {}
         }
     }
@@ -311,6 +322,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
         play_service_account_path,
         rtdn_webhook_secret,
         integrity_mode,
+        passkey_android_cert_sha256,
     })
 }
 
@@ -613,6 +625,7 @@ fn main() {
         play_service_account_path: file_cfg.play_service_account_path.clone(),
         rtdn_webhook_secret: file_cfg.rtdn_webhook_secret.clone(),
         integrity_mode: crate::api::IntegrityMode::parse(&file_cfg.integrity_mode),
+        passkey_android_cert_sha256: file_cfg.passkey_android_cert_sha256.clone(),
         xray: Some(Arc::clone(&xray_state)),
     };
     let api_srv =
@@ -727,12 +740,19 @@ mod tests {
             play_service_account_path: String::new(),
             rtdn_webhook_secret: Zeroizing::new("test-secret".to_owned()),
             integrity_mode: api::IntegrityMode::Off,
+            passkey_android_cert_sha256: vec![],
             xray: None,
         };
         let mut api =
             ControlPlaneServer::start(api_cfg, Arc::clone(&store), Arc::clone(srv.stats()))
                 .expect("start control plane");
         let base = format!("http://{}", api.local_addr());
+
+        // Passkeys stay off until the app's signing certificate is configured.
+        match ureq::post(&format!("{base}/v1/auth/passkey/options")).send_json(serde_json::json!({})) {
+            Err(ureq::Error::Status(code, _)) => assert_eq!(code, 503),
+            other => panic!("passkeys must be off without a certificate: {:?}", other.map(|r| r.status())),
+        }
 
         // 1. Superadmin registration (eaquelxonline@gmail.com) auto-grants Superadmin + Lifetime Max!
         let reg_admin = ureq::post(&format!("{base}/v1/auth/register"))

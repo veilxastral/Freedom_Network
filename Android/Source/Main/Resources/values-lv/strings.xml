@@ -312,4 +312,14 @@
     <string name="ui_verify">Verificēt</string>
     <string name="ui_waiting_network">Gaida tīklu</string>
     <string name="ui_waiting_network_sub">Jūs esat bezsaistē. Savienojums atjaunosies pats, kad būs pieejams tīkls.</string>
+    <string name="ui_passkey_sign_in">Pierakstīties ar piekļuves atslēgu</string>
+    <string name="ui_passkeys">Piekļuves atslēgas</string>
+    <string name="ui_passkey_add">Pievienot piekļuves atslēgu</string>
+    <string name="ui_passkey_add_sub">Pierakstieties ar ekrāna bloķēšanu, bez paroles</string>
+    <string name="ui_passkey_added">Piekļuves atslēga pievienota</string>
+    <string name="ui_passkey_removed">Piekļuves atslēga noņemta</string>
+    <string name="ui_passkey_last_used">Pēdējo reizi lietota: %1$s</string>
+    <string name="ui_passkey_never_used">Vēl nav lietota</string>
+    <string name="ui_section_security">Drošība</string>
+    <string name="ui_section_help">Palīdzība</string>
 </resources>

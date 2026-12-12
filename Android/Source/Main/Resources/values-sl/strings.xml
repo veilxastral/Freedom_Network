@@ -312,4 +312,14 @@
     <string name="ui_verify">Preveri</string>
     <string name="ui_waiting_network">Čakanje na omrežje</string>
     <string name="ui_waiting_network_sub">Niste povezani. Povezava se bo sama vzpostavila, ko bo omrežje na voljo.</string>
+    <string name="ui_passkey_sign_in">Prijava s ključem za dostop</string>
+    <string name="ui_passkeys">Ključi za dostop</string>
+    <string name="ui_passkey_add">Dodaj ključ za dostop</string>
+    <string name="ui_passkey_add_sub">Prijavite se z zaklepanjem zaslona, brez gesla</string>
+    <string name="ui_passkey_added">Ključ za dostop dodan</string>
+    <string name="ui_passkey_removed">Ključ za dostop odstranjen</string>
+    <string name="ui_passkey_last_used">Nazadnje uporabljen: %1$s</string>
+    <string name="ui_passkey_never_used">Še ni uporabljen</string>
+    <string name="ui_section_security">Varnost</string>
+    <string name="ui_section_help">Pomoč</string>
 </resources>

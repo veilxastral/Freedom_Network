@@ -312,4 +312,14 @@
     <string name="ui_verify">Patvirtinti</string>
     <string name="ui_waiting_network">Laukiama tinklo</string>
     <string name="ui_waiting_network_sub">Esate neprisijungę. Ryšys atsistatys pats, kai tik bus pasiekiamas tinklas.</string>
+    <string name="ui_passkey_sign_in">Prisijungti naudojant slaptaraktį</string>
+    <string name="ui_passkeys">Slaptarakčiai</string>
+    <string name="ui_passkey_add">Pridėti slaptaraktį</string>
+    <string name="ui_passkey_add_sub">Prisijunkite ekrano užraktu, be slaptažodžio</string>
+    <string name="ui_passkey_added">Slaptaraktis pridėtas</string>
+    <string name="ui_passkey_removed">Slaptaraktis pašalintas</string>
+    <string name="ui_passkey_last_used">Paskutinį kartą naudotas: %1$s</string>
+    <string name="ui_passkey_never_used">Dar nenaudotas</string>
+    <string name="ui_section_security">Sauga</string>
+    <string name="ui_section_help">Pagalba</string>
 </resources>

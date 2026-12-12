@@ -165,8 +165,8 @@
     <string name="ui_welcome_sub">Connect with one tap. We take care of the rest.</string>
     <string name="ui_welcome_b1_t">Gets past blocks</string>
     <string name="ui_welcome_b1_s">Opens sites and apps your network blocks.</string>
-    <string name="ui_welcome_b2_t">Encrypts DNS lookups</string>
-    <string name="ui_welcome_b2_s">Your provider can\'t see or change them.</string>
+    <string name="ui_welcome_b2_t">Encrypts address lookups</string>
+    <string name="ui_welcome_b2_s">Your provider can\'t see which addresses you look up.</string>
     <string name="ui_welcome_b3_t">Keeps no logs</string>
     <string name="ui_welcome_b3_s">We don\'t record what you visit.</string>
     <string name="ui_continue_no_account">Continue without an account</string>
@@ -227,7 +227,7 @@
     <string name="ui_section_plan">Plan</string>
     <string name="ui_plan_free">Free</string>
     <string name="ui_plan_pro">Pro</string>
-    <string name="ui_plan_pro_until">Pro until %1$s</string>
+    <string name="ui_plan_pro_until">Pro is active until %1$s</string>
     <string name="ui_plan_free_sub">Block bypass and encrypted DNS. Pro adds a fully encrypted tunnel.</string>
     <string name="ui_per_month">%1$s / month</string>
     <string name="ui_go_pro">Go Pro</string>
@@ -262,10 +262,10 @@
     <string name="ui_section_advanced">Advanced</string>
     <string name="ui_pro_sub">Fast and private, whatever the blocks.</string>
     <string name="ui_free">Free</string>
-    <string name="ui_feat_bypass">Block bypass (DPI)</string>
+    <string name="ui_feat_bypass">Block bypass</string>
     <string name="ui_feat_dns">Encrypted DNS</string>
     <string name="ui_feat_callip">Call IP protection</string>
-    <string name="ui_feat_cloud">Cloud VPN route</string>
+    <string name="ui_feat_cloud">Cloud VPN</string>
     <string name="ui_feat_alltraffic">All traffic encrypted</string>
     <string name="ui_watch_for_pro">Watch a video, get 3 hours of Pro</string>
     <string name="ui_payments_soon">Payments are coming soon.</string>
@@ -313,4 +313,15 @@
     <string name="ui_verify">Verify</string>
     <string name="ui_waiting_network">Waiting for network</string>
     <string name="ui_waiting_network_sub">You\'re offline. The connection comes back on its own when a network is available.</string>
+    <string name="ui_passkey_sign_in">Sign in with a passkey</string>
+    <string name="ui_passkeys">Passkeys</string>
+    <string name="ui_passkey_add">Add a passkey</string>
+    <string name="ui_passkey_add_sub">Sign in with your screen lock, no password</string>
+    <string name="ui_passkey_added">Passkey added</string>
+    <string name="ui_passkey_removed">Passkey removed</string>
+    <string name="ui_passkey_last_used">Last used %1$s</string>
+    <string name="ui_passkey_never_used">Not used yet</string>
+    <string name="ui_section_security">Security</string>
+    <string name="ui_section_help">Help</string>
+    <string name="asset_statements" translatable="false">[{\"include\": \"https://freedom.eaquel.blahaj.tr/.well-known/assetlinks.json\"}]</string>
 </resources>

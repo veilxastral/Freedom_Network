@@ -312,4 +312,14 @@
     <string name="ui_verify">Verifică</string>
     <string name="ui_waiting_network">Se așteaptă rețeaua</string>
     <string name="ui_waiting_network_sub">Ești offline. Conexiunea va reveni singură când va exista o rețea.</string>
+    <string name="ui_passkey_sign_in">Conectează-te cu o cheie de acces</string>
+    <string name="ui_passkeys">Chei de acces</string>
+    <string name="ui_passkey_add">Adaugă o cheie de acces</string>
+    <string name="ui_passkey_add_sub">Te conectezi cu blocarea ecranului, fără parolă</string>
+    <string name="ui_passkey_added">Cheie de acces adăugată</string>
+    <string name="ui_passkey_removed">Cheie de acces eliminată</string>
+    <string name="ui_passkey_last_used">Ultima utilizare: %1$s</string>
+    <string name="ui_passkey_never_used">Încă nefolosită</string>
+    <string name="ui_section_security">Securitate</string>
+    <string name="ui_section_help">Ajutor</string>
 </resources>

@@ -312,4 +312,14 @@
     <string name="ui_verify">Потврди</string>
     <string name="ui_waiting_network">Чека се мрежа</string>
     <string name="ui_waiting_network_sub">Нисте повезани. Веза ће се сама вратити када мрежа буде доступна.</string>
+    <string name="ui_passkey_sign_in">Пријава приступним кључем</string>
+    <string name="ui_passkeys">Приступни кључеви</string>
+    <string name="ui_passkey_add">Додај приступни кључ</string>
+    <string name="ui_passkey_add_sub">Пријављујете се закључавањем екрана, без лозинке</string>
+    <string name="ui_passkey_added">Приступни кључ је додат</string>
+    <string name="ui_passkey_removed">Приступни кључ је уклоњен</string>
+    <string name="ui_passkey_last_used">Последња употреба: %1$s</string>
+    <string name="ui_passkey_never_used">Још није коришћен</string>
+    <string name="ui_section_security">Безбедност</string>
+    <string name="ui_section_help">Помоћ</string>
 </resources>

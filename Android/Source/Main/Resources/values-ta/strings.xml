@@ -312,4 +312,14 @@
     <string name="ui_verify">சரிபார்</string>
     <string name="ui_waiting_network">நெட்வொர்க்கிற்காக காத்திருக்கிறது</string>
     <string name="ui_waiting_network_sub">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள். நெட்வொர்க் கிடைத்ததும் இணைப்பு தானாகவே திரும்பும்.</string>
+    <string name="ui_passkey_sign_in">பாஸ்கீ மூலம் உள்நுழை</string>
+    <string name="ui_passkeys">பாஸ்கீகள்</string>
+    <string name="ui_passkey_add">பாஸ்கீயைச் சேர்</string>
+    <string name="ui_passkey_add_sub">கடவுச்சொல் இன்றி திரைப் பூட்டால் உள்நுழையலாம்</string>
+    <string name="ui_passkey_added">பாஸ்கீ சேர்க்கப்பட்டது</string>
+    <string name="ui_passkey_removed">பாஸ்கீ அகற்றப்பட்டது</string>
+    <string name="ui_passkey_last_used">கடைசியாகப் பயன்படுத்தியது: %1$s</string>
+    <string name="ui_passkey_never_used">இன்னும் பயன்படுத்தவில்லை</string>
+    <string name="ui_section_security">பாதுகாப்பு</string>
+    <string name="ui_section_help">உதவி</string>
 </resources>

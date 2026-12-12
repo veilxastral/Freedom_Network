@@ -312,4 +312,14 @@
     <string name="ui_verify">Verificar</string>
     <string name="ui_waiting_network">Esperando red</string>
     <string name="ui_waiting_network_sub">Estás sin conexión. La conexión volverá sola cuando haya una red disponible.</string>
+    <string name="ui_passkey_sign_in">Iniciar sesión con llave de acceso</string>
+    <string name="ui_passkeys">Llaves de acceso</string>
+    <string name="ui_passkey_add">Añadir una llave de acceso</string>
+    <string name="ui_passkey_add_sub">Entra con el bloqueo de pantalla, sin contraseña</string>
+    <string name="ui_passkey_added">Llave de acceso añadida</string>
+    <string name="ui_passkey_removed">Llave de acceso eliminada</string>
+    <string name="ui_passkey_last_used">Último uso: %1$s</string>
+    <string name="ui_passkey_never_used">Aún sin usar</string>
+    <string name="ui_section_security">Seguridad</string>
+    <string name="ui_section_help">Ayuda</string>
 </resources>

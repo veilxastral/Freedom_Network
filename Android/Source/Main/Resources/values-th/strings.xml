@@ -312,4 +312,14 @@
     <string name="ui_verify">ยืนยัน</string>
     <string name="ui_waiting_network">กำลังรอเครือข่าย</string>
     <string name="ui_waiting_network_sub">คุณออฟไลน์อยู่ การเชื่อมต่อจะกลับมาเองเมื่อมีเครือข่าย</string>
+    <string name="ui_passkey_sign_in">ลงชื่อเข้าใช้ด้วยพาสคีย์</string>
+    <string name="ui_passkeys">พาสคีย์</string>
+    <string name="ui_passkey_add">เพิ่มพาสคีย์</string>
+    <string name="ui_passkey_add_sub">ลงชื่อเข้าใช้ด้วยการล็อกหน้าจอ ไม่ต้องใช้รหัสผ่าน</string>
+    <string name="ui_passkey_added">เพิ่มพาสคีย์แล้ว</string>
+    <string name="ui_passkey_removed">นำพาสคีย์ออกแล้ว</string>
+    <string name="ui_passkey_last_used">ใช้ล่าสุด: %1$s</string>
+    <string name="ui_passkey_never_used">ยังไม่เคยใช้</string>
+    <string name="ui_section_security">ความปลอดภัย</string>
+    <string name="ui_section_help">ความช่วยเหลือ</string>
 </resources>

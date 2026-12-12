@@ -312,4 +312,14 @@
     <string name="ui_verify">Verifiera</string>
     <string name="ui_waiting_network">Väntar på nätverk</string>
     <string name="ui_waiting_network_sub">Du är offline. Anslutningen kommer tillbaka av sig själv när ett nätverk finns.</string>
+    <string name="ui_passkey_sign_in">Logga in med nyckel</string>
+    <string name="ui_passkeys">Nycklar</string>
+    <string name="ui_passkey_add">Lägg till en nyckel</string>
+    <string name="ui_passkey_add_sub">Logga in med skärmlåset, utan lösenord</string>
+    <string name="ui_passkey_added">Nyckeln har lagts till</string>
+    <string name="ui_passkey_removed">Nyckeln har tagits bort</string>
+    <string name="ui_passkey_last_used">Senast använd %1$s</string>
+    <string name="ui_passkey_never_used">Inte använd än</string>
+    <string name="ui_section_security">Säkerhet</string>
+    <string name="ui_section_help">Hjälp</string>
 </resources>

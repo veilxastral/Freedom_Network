@@ -33,6 +33,11 @@
         tools:ignore="UnusedTranslation"
         android:theme="@style/Theme.Freedom.Splash">
 
+        <!-- Digital Asset Links: the app and freedom.eaquel.blahaj.tr share passkeys. -->
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/asset_statements" />
+
         <activity
             android:name="com.freedom.network.MainActivity"
             android:exported="true"

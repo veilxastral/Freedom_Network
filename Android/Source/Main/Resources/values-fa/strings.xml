@@ -312,4 +312,14 @@
     <string name="ui_verify">تأیید</string>
     <string name="ui_waiting_network">در انتظار شبکه</string>
     <string name="ui_waiting_network_sub">آفلاین هستید. با در دسترس بودن شبکه، اتصال خودبه‌خود برمی‌گردد.</string>
+    <string name="ui_passkey_sign_in">ورود با کلید عبور</string>
+    <string name="ui_passkeys">کلیدهای عبور</string>
+    <string name="ui_passkey_add">افزودن کلید عبور</string>
+    <string name="ui_passkey_add_sub">با قفل صفحه وارد شوید، بدون گذرواژه</string>
+    <string name="ui_passkey_added">کلید عبور اضافه شد</string>
+    <string name="ui_passkey_removed">کلید عبور حذف شد</string>
+    <string name="ui_passkey_last_used">آخرین استفاده: %1$s</string>
+    <string name="ui_passkey_never_used">هنوز استفاده نشده</string>
+    <string name="ui_section_security">امنیت</string>
+    <string name="ui_section_help">راهنما</string>
 </resources>

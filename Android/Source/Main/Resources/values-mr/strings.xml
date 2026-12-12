@@ -312,4 +312,14 @@
     <string name="ui_verify">पडताळा</string>
     <string name="ui_waiting_network">नेटवर्कची प्रतीक्षा</string>
     <string name="ui_waiting_network_sub">तुम्ही ऑफलाइन आहात. नेटवर्क मिळताच कनेक्शन आपोआप परत येईल.</string>
+    <string name="ui_passkey_sign_in">पासकीने साइन इन करा</string>
+    <string name="ui_passkeys">पासकी</string>
+    <string name="ui_passkey_add">पासकी जोडा</string>
+    <string name="ui_passkey_add_sub">पासवर्डशिवाय स्क्रीन लॉकने साइन इन करा</string>
+    <string name="ui_passkey_added">पासकी जोडली</string>
+    <string name="ui_passkey_removed">पासकी काढली</string>
+    <string name="ui_passkey_last_used">शेवटचा वापर: %1$s</string>
+    <string name="ui_passkey_never_used">अजून वापरली नाही</string>
+    <string name="ui_section_security">सुरक्षा</string>
+    <string name="ui_section_help">मदत</string>
 </resources>

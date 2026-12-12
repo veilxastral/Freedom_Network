@@ -312,4 +312,14 @@
     <string name="ui_verify">Kinnita</string>
     <string name="ui_waiting_network">Ootan võrku</string>
     <string name="ui_waiting_network_sub">Oled võrguühenduseta. Ühendus taastub ise, kui võrk on saadaval.</string>
+    <string name="ui_passkey_sign_in">Logi sisse pääsuvõtmega</string>
+    <string name="ui_passkeys">Pääsuvõtmed</string>
+    <string name="ui_passkey_add">Lisa pääsuvõti</string>
+    <string name="ui_passkey_add_sub">Logi sisse ekraanilukuga, ilma paroolita</string>
+    <string name="ui_passkey_added">Pääsuvõti lisatud</string>
+    <string name="ui_passkey_removed">Pääsuvõti eemaldatud</string>
+    <string name="ui_passkey_last_used">Viimati kasutatud: %1$s</string>
+    <string name="ui_passkey_never_used">Pole veel kasutatud</string>
+    <string name="ui_section_security">Turvalisus</string>
+    <string name="ui_section_help">Abi</string>
 </resources>

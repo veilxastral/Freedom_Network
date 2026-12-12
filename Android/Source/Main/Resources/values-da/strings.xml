@@ -312,4 +312,14 @@
     <string name="ui_verify">Bekræft</string>
     <string name="ui_waiting_network">Venter på netværk</string>
     <string name="ui_waiting_network_sub">Du er offline. Forbindelsen vender selv tilbage, når der er netværk.</string>
+    <string name="ui_passkey_sign_in">Log ind med en adgangsnøgle</string>
+    <string name="ui_passkeys">Adgangsnøgler</string>
+    <string name="ui_passkey_add">Tilføj en adgangsnøgle</string>
+    <string name="ui_passkey_add_sub">Log ind med din skærmlås, uden adgangskode</string>
+    <string name="ui_passkey_added">Adgangsnøgle tilføjet</string>
+    <string name="ui_passkey_removed">Adgangsnøgle fjernet</string>
+    <string name="ui_passkey_last_used">Senest brugt %1$s</string>
+    <string name="ui_passkey_never_used">Ikke brugt endnu</string>
+    <string name="ui_section_security">Sikkerhed</string>
+    <string name="ui_section_help">Hjælp</string>
 </resources>

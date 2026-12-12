@@ -312,4 +312,14 @@
     <string name="ui_verify">Təsdiqlə</string>
     <string name="ui_waiting_network">Şəbəkə gözlənilir</string>
     <string name="ui_waiting_network_sub">Oflaynsınız. Şəbəkə olduqda bağlantı özü bərpa olunacaq.</string>
+    <string name="ui_passkey_sign_in">Giriş açarı ilə daxil ol</string>
+    <string name="ui_passkeys">Giriş açarları</string>
+    <string name="ui_passkey_add">Giriş açarı əlavə et</string>
+    <string name="ui_passkey_add_sub">Parolsuz, ekran kilidi ilə daxil ol</string>
+    <string name="ui_passkey_added">Giriş açarı əlavə edildi</string>
+    <string name="ui_passkey_removed">Giriş açarı silindi</string>
+    <string name="ui_passkey_last_used">Son istifadə: %1$s</string>
+    <string name="ui_passkey_never_used">Hələ istifadə olunmayıb</string>
+    <string name="ui_section_security">Təhlükəsizlik</string>
+    <string name="ui_section_help">Kömək</string>
 </resources>

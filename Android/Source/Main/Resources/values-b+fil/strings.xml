@@ -312,4 +312,14 @@
     <string name="ui_verify">I-verify</string>
     <string name="ui_waiting_network">Naghihintay ng network</string>
     <string name="ui_waiting_network_sub">Offline ka. Kusang babalik ang koneksyon kapag may network na.</string>
+    <string name="ui_passkey_sign_in">Mag-sign in gamit ang passkey</string>
+    <string name="ui_passkeys">Mga passkey</string>
+    <string name="ui_passkey_add">Magdagdag ng passkey</string>
+    <string name="ui_passkey_add_sub">Mag-sign in gamit ang screen lock, walang password</string>
+    <string name="ui_passkey_added">Naidagdag ang passkey</string>
+    <string name="ui_passkey_removed">Inalis ang passkey</string>
+    <string name="ui_passkey_last_used">Huling ginamit: %1$s</string>
+    <string name="ui_passkey_never_used">Hindi pa nagagamit</string>
+    <string name="ui_section_security">Seguridad</string>
+    <string name="ui_section_help">Tulong</string>
 </resources>

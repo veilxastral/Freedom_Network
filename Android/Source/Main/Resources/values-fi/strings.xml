@@ -312,4 +312,14 @@
     <string name="ui_verify">Vahvista</string>
     <string name="ui_waiting_network">Odotetaan verkkoa</string>
     <string name="ui_waiting_network_sub">Olet offline-tilassa. Yhteys palaa itsestään, kun verkko on käytettävissä.</string>
+    <string name="ui_passkey_sign_in">Kirjaudu avainkoodilla</string>
+    <string name="ui_passkeys">Avainkoodit</string>
+    <string name="ui_passkey_add">Lisää avainkoodi</string>
+    <string name="ui_passkey_add_sub">Kirjaudu näytön lukituksella ilman salasanaa</string>
+    <string name="ui_passkey_added">Avainkoodi lisätty</string>
+    <string name="ui_passkey_removed">Avainkoodi poistettu</string>
+    <string name="ui_passkey_last_used">Käytetty viimeksi %1$s</string>
+    <string name="ui_passkey_never_used">Ei vielä käytetty</string>
+    <string name="ui_section_security">Turvallisuus</string>
+    <string name="ui_section_help">Ohje</string>
 </resources>

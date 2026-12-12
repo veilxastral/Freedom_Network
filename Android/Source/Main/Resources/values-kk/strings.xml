@@ -312,4 +312,14 @@
     <string name="ui_verify">Растау</string>
     <string name="ui_waiting_network">Желі күтілуде</string>
     <string name="ui_waiting_network_sub">Сіз желіден тыссыз. Желі пайда болғанда байланыс өзі қалпына келеді.</string>
+    <string name="ui_passkey_sign_in">Кіру кілтімен кіру</string>
+    <string name="ui_passkeys">Кіру кілттері</string>
+    <string name="ui_passkey_add">Кіру кілтін қосу</string>
+    <string name="ui_passkey_add_sub">Құпиясөзсіз, экран құлпымен кіресіз</string>
+    <string name="ui_passkey_added">Кіру кілті қосылды</string>
+    <string name="ui_passkey_removed">Кіру кілті жойылды</string>
+    <string name="ui_passkey_last_used">Соңғы рет: %1$s</string>
+    <string name="ui_passkey_never_used">Әлі пайдаланылмаған</string>
+    <string name="ui_section_security">Қауіпсіздік</string>
+    <string name="ui_section_help">Анықтама</string>
 </resources>

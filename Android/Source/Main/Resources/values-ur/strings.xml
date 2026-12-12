@@ -312,4 +312,14 @@
     <string name="ui_verify">تصدیق کریں</string>
     <string name="ui_waiting_network">نیٹ ورک کا انتظار</string>
     <string name="ui_waiting_network_sub">آپ آف لائن ہیں۔ نیٹ ورک دستیاب ہوتے ہی کنکشن خود بحال ہو جائے گا۔</string>
+    <string name="ui_passkey_sign_in">پاس کی سے سائن ان کریں</string>
+    <string name="ui_passkeys">پاس کیز</string>
+    <string name="ui_passkey_add">پاس کی شامل کریں</string>
+    <string name="ui_passkey_add_sub">پاس ورڈ کے بغیر، اسکرین لاک سے سائن ان کریں</string>
+    <string name="ui_passkey_added">پاس کی شامل ہو گئی</string>
+    <string name="ui_passkey_removed">پاس کی ہٹا دی گئی</string>
+    <string name="ui_passkey_last_used">آخری استعمال: %1$s</string>
+    <string name="ui_passkey_never_used">ابھی استعمال نہیں ہوئی</string>
+    <string name="ui_section_security">سیکیورٹی</string>
+    <string name="ui_section_help">مدد</string>
 </resources>

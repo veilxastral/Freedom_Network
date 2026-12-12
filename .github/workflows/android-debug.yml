@@ -114,6 +114,9 @@ jobs:
             | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
           abis=$(unzip -l "$apk" | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')
           echo "::notice title=Signing SHA-1 (add to the Android OAuth client)::package com.freedom.network SHA-1 $sha1"
+          sha256=$("$signer" verify --print-certs "$apk" | grep -m1 'SHA-256 digest' | awk '{print $NF}' \
+            | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          echo "::notice title=Signing SHA-256 (passkey_android_cert_sha256 on the server)::$sha256"
           echo "::notice title=Native ABIs in the APK::${abis:-none}"
           rm -rf "$RUNNER_TEMP/signing"
 

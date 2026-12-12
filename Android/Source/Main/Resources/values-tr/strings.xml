@@ -160,14 +160,14 @@
     <string name="ui_later">Daha sonra</string>
     <string name="ui_on">Açık</string>
     <string name="ui_off">Kapalı</string>
-    <string name="ui_welcome_title">Engelsiz ve şifreli internet.</string>
-    <string name="ui_welcome_sub">Tek dokunuşla bağlan, gerisini biz hallederiz.</string>
+    <string name="ui_welcome_title">Engelsiz, şifreli internet.</string>
+    <string name="ui_welcome_sub">Bir dokunuşla bağlan. Gerisini biz hallederiz.</string>
     <string name="ui_welcome_b1_t">Engelleri aşar</string>
     <string name="ui_welcome_b1_s">Ağının engellediği site ve uygulamaları açar.</string>
-    <string name="ui_welcome_b2_t">DNS sorgularını şifreler</string>
-    <string name="ui_welcome_b2_s">Sağlayıcın onları göremez ve değiştiremez.</string>
+    <string name="ui_welcome_b2_t">Adres sorgularını şifreler</string>
+    <string name="ui_welcome_b2_s">Sağlayıcın hangi adreslere baktığını göremez.</string>
     <string name="ui_welcome_b3_t">Kayıt tutmaz</string>
-    <string name="ui_welcome_b3_s">Nereye girdiğini kaydetmeyiz.</string>
+    <string name="ui_welcome_b3_s">Nereye girdiğini saklamayız.</string>
     <string name="ui_continue_no_account">Hesapsız devam et</string>
     <string name="ui_consent">Devam ederek kullanım koşullarını ve gizlilik politikasını kabul edersin.</string>
     <string name="ui_perm_title">Bağlantı izni</string>
@@ -214,7 +214,7 @@
     <string name="ui_all_apps">Tüm uygulamalar</string>
     <string name="ui_apply_on_reconnect">Değişiklikler bir sonraki bağlantıda geçerli olur.</string>
     <string name="ui_seccheck_ok">Sızıntı bulunmadı</string>
-    <string name="ui_seccheck_issue">İlgilenmen gereken bir şey var</string>
+    <string name="ui_seccheck_issue">Bakman gereken bir sorun var</string>
     <string name="ui_seccheck_never">Henüz kontrol edilmedi</string>
     <string name="ui_check_again">Tekrar kontrol et</string>
     <string name="ui_check_run">Kontrolü başlat</string>
@@ -226,7 +226,7 @@
     <string name="ui_section_plan">Plan</string>
     <string name="ui_plan_free">Ücretsiz</string>
     <string name="ui_plan_pro">Pro</string>
-    <string name="ui_plan_pro_until">Pro bitişi: %1$s</string>
+    <string name="ui_plan_pro_until">Pro, %1$s tarihine kadar açık</string>
     <string name="ui_plan_free_sub">Engel aşma ve şifreli DNS. Pro, tamamen şifreli bir tünel ekler.</string>
     <string name="ui_per_month">%1$s / ay</string>
     <string name="ui_go_pro">Pro’ya geç</string>
@@ -261,10 +261,10 @@
     <string name="ui_section_advanced">Gelişmiş</string>
     <string name="ui_pro_sub">Engeller ne olursa olsun, hızlı ve özel.</string>
     <string name="ui_free">Ücretsiz</string>
-    <string name="ui_feat_bypass">Engel aşma (DPI)</string>
+    <string name="ui_feat_bypass">Engel aşma</string>
     <string name="ui_feat_dns">Şifreli DNS</string>
     <string name="ui_feat_callip">Arama IP koruması</string>
-    <string name="ui_feat_cloud">Cloud VPN rotası</string>
+    <string name="ui_feat_cloud">Bulut VPN</string>
     <string name="ui_feat_alltraffic">Tüm trafik şifreli</string>
     <string name="ui_watch_for_pro">Video izle, 3 saat Pro kazan</string>
     <string name="ui_payments_soon">Ödeme sistemi yakında açılıyor.</string>
@@ -312,4 +312,14 @@
     <string name="ui_verify">Doğrula</string>
     <string name="ui_waiting_network">Ağ bekleniyor</string>
     <string name="ui_waiting_network_sub">Çevrimdışısın. Bir ağ bulununca bağlantı kendiliğinden geri gelir.</string>
+    <string name="ui_passkey_sign_in">Geçiş anahtarıyla gir</string>
+    <string name="ui_passkeys">Geçiş anahtarları</string>
+    <string name="ui_passkey_add">Geçiş anahtarı ekle</string>
+    <string name="ui_passkey_add_sub">Şifresiz, ekran kilidinle girersin</string>
+    <string name="ui_passkey_added">Geçiş anahtarı eklendi</string>
+    <string name="ui_passkey_removed">Geçiş anahtarı kaldırıldı</string>
+    <string name="ui_passkey_last_used">Son kullanım: %1$s</string>
+    <string name="ui_passkey_never_used">Henüz kullanılmadı</string>
+    <string name="ui_section_security">Güvenlik</string>
+    <string name="ui_section_help">Yardım</string>
 </resources>

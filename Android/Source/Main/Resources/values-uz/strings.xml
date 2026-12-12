@@ -312,4 +312,14 @@
     <string name="ui_verify">Tasdiqlash</string>
     <string name="ui_waiting_network">Tarmoq kutilmoqda</string>
     <string name="ui_waiting_network_sub">Siz oflaynsiz. Tarmoq paydo bo\'lishi bilan ulanish o\'zi tiklanadi.</string>
+    <string name="ui_passkey_sign_in">Kirish kaliti bilan kirish</string>
+    <string name="ui_passkeys">Kirish kalitlari</string>
+    <string name="ui_passkey_add">Kirish kalitini qo‘shish</string>
+    <string name="ui_passkey_add_sub">Parolsiz, ekran qulfi bilan kirasiz</string>
+    <string name="ui_passkey_added">Kirish kaliti qo‘shildi</string>
+    <string name="ui_passkey_removed">Kirish kaliti o‘chirildi</string>
+    <string name="ui_passkey_last_used">Oxirgi marta: %1$s</string>
+    <string name="ui_passkey_never_used">Hali ishlatilmagan</string>
+    <string name="ui_section_security">Xavfsizlik</string>
+    <string name="ui_section_help">Yordam</string>
 </resources>

@@ -312,4 +312,14 @@
     <string name="ui_verify">אימות</string>
     <string name="ui_waiting_network">ממתין לרשת</string>
     <string name="ui_waiting_network_sub">אין חיבור. החיבור יחזור מעצמו כשתהיה רשת זמינה.</string>
+    <string name="ui_passkey_sign_in">כניסה עם מפתח גישה</string>
+    <string name="ui_passkeys">מפתחות גישה</string>
+    <string name="ui_passkey_add">הוספת מפתח גישה</string>
+    <string name="ui_passkey_add_sub">כניסה עם נעילת המסך, בלי סיסמה</string>
+    <string name="ui_passkey_added">מפתח הגישה נוסף</string>
+    <string name="ui_passkey_removed">מפתח הגישה הוסר</string>
+    <string name="ui_passkey_last_used">שימוש אחרון: %1$s</string>
+    <string name="ui_passkey_never_used">עדיין לא בשימוש</string>
+    <string name="ui_section_security">אבטחה</string>
+    <string name="ui_section_help">עזרה</string>
 </resources>

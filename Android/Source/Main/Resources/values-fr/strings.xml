@@ -312,4 +312,14 @@
     <string name="ui_verify">Valider</string>
     <string name="ui_waiting_network">En attente du réseau</string>
     <string name="ui_waiting_network_sub">Vous êtes hors ligne. La connexion reviendra d\'elle-même dès qu\'un réseau sera disponible.</string>
+    <string name="ui_passkey_sign_in">Se connecter avec une clé d\'accès</string>
+    <string name="ui_passkeys">Clés d\'accès</string>
+    <string name="ui_passkey_add">Ajouter une clé d\'accès</string>
+    <string name="ui_passkey_add_sub">Connectez-vous avec le verrouillage de l\'écran, sans mot de passe</string>
+    <string name="ui_passkey_added">Clé d\'accès ajoutée</string>
+    <string name="ui_passkey_removed">Clé d\'accès supprimée</string>
+    <string name="ui_passkey_last_used">Dernière utilisation : %1$s</string>
+    <string name="ui_passkey_never_used">Pas encore utilisée</string>
+    <string name="ui_section_security">Sécurité</string>
+    <string name="ui_section_help">Aide</string>
 </resources>

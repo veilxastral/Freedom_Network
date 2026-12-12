@@ -312,4 +312,14 @@
     <string name="ui_verify">Потвърждаване</string>
     <string name="ui_waiting_network">Изчакване на мрежа</string>
     <string name="ui_waiting_network_sub">Няма връзка. Връзката ще се възстанови сама, когато има мрежа.</string>
+    <string name="ui_passkey_sign_in">Вход с ключ за достъп</string>
+    <string name="ui_passkeys">Ключове за достъп</string>
+    <string name="ui_passkey_add">Добавяне на ключ за достъп</string>
+    <string name="ui_passkey_add_sub">Влизате със заключването на екрана, без парола</string>
+    <string name="ui_passkey_added">Ключът за достъп е добавен</string>
+    <string name="ui_passkey_removed">Ключът за достъп е премахнат</string>
+    <string name="ui_passkey_last_used">Последно използван: %1$s</string>
+    <string name="ui_passkey_never_used">Още не е използван</string>
+    <string name="ui_section_security">Сигурност</string>
+    <string name="ui_section_help">Помощ</string>
 </resources>

@@ -312,4 +312,14 @@
     <string name="ui_verify">Подтвердить</string>
     <string name="ui_waiting_network">Ожидание сети</string>
     <string name="ui_waiting_network_sub">Нет подключения. Соединение восстановится само, когда появится сеть.</string>
+    <string name="ui_passkey_sign_in">Войти с ключом доступа</string>
+    <string name="ui_passkeys">Ключи доступа</string>
+    <string name="ui_passkey_add">Добавить ключ доступа</string>
+    <string name="ui_passkey_add_sub">Вход по блокировке экрана, без пароля</string>
+    <string name="ui_passkey_added">Ключ доступа добавлен</string>
+    <string name="ui_passkey_removed">Ключ доступа удалён</string>
+    <string name="ui_passkey_last_used">Последнее использование: %1$s</string>
+    <string name="ui_passkey_never_used">Ещё не использовался</string>
+    <string name="ui_section_security">Безопасность</string>
+    <string name="ui_section_help">Помощь</string>
 </resources>

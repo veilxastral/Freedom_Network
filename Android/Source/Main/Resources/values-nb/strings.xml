@@ -312,4 +312,14 @@
     <string name="ui_verify">Bekreft</string>
     <string name="ui_waiting_network">Venter på nettverk</string>
     <string name="ui_waiting_network_sub">Du er frakoblet. Tilkoblingen kommer tilbake av seg selv når det finnes nettverk.</string>
+    <string name="ui_passkey_sign_in">Logg på med tilgangsnøkkel</string>
+    <string name="ui_passkeys">Tilgangsnøkler</string>
+    <string name="ui_passkey_add">Legg til en tilgangsnøkkel</string>
+    <string name="ui_passkey_add_sub">Logg på med skjermlåsen, uten passord</string>
+    <string name="ui_passkey_added">Tilgangsnøkkel lagt til</string>
+    <string name="ui_passkey_removed">Tilgangsnøkkel fjernet</string>
+    <string name="ui_passkey_last_used">Sist brukt %1$s</string>
+    <string name="ui_passkey_never_used">Ikke brukt ennå</string>
+    <string name="ui_section_security">Sikkerhet</string>
+    <string name="ui_section_help">Hjelp</string>
 </resources>

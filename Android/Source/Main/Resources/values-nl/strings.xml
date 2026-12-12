@@ -312,4 +312,14 @@
     <string name="ui_verify">Verifiëren</string>
     <string name="ui_waiting_network">Wachten op netwerk</string>
     <string name="ui_waiting_network_sub">Je bent offline. De verbinding komt vanzelf terug zodra er een netwerk is.</string>
+    <string name="ui_passkey_sign_in">Inloggen met een toegangssleutel</string>
+    <string name="ui_passkeys">Toegangssleutels</string>
+    <string name="ui_passkey_add">Toegangssleutel toevoegen</string>
+    <string name="ui_passkey_add_sub">Log in met je schermvergrendeling, zonder wachtwoord</string>
+    <string name="ui_passkey_added">Toegangssleutel toegevoegd</string>
+    <string name="ui_passkey_removed">Toegangssleutel verwijderd</string>
+    <string name="ui_passkey_last_used">Laatst gebruikt: %1$s</string>
+    <string name="ui_passkey_never_used">Nog niet gebruikt</string>
+    <string name="ui_section_security">Beveiliging</string>
+    <string name="ui_section_help">Hulp</string>
 </resources>

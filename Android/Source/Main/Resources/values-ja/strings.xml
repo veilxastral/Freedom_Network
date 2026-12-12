@@ -312,4 +312,14 @@
     <string name="ui_verify">確認</string>
     <string name="ui_waiting_network">ネットワークを待機中</string>
     <string name="ui_waiting_network_sub">オフラインです。ネットワークが使えるようになると自動で再接続します。</string>
+    <string name="ui_passkey_sign_in">パスキーでログイン</string>
+    <string name="ui_passkeys">パスキー</string>
+    <string name="ui_passkey_add">パスキーを追加</string>
+    <string name="ui_passkey_add_sub">パスワード不要、画面ロックでログイン</string>
+    <string name="ui_passkey_added">パスキーを追加しました</string>
+    <string name="ui_passkey_removed">パスキーを削除しました</string>
+    <string name="ui_passkey_last_used">最終使用: %1$s</string>
+    <string name="ui_passkey_never_used">未使用</string>
+    <string name="ui_section_security">セキュリティ</string>
+    <string name="ui_section_help">ヘルプ</string>
 </resources>

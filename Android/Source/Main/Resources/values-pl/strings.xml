@@ -312,4 +312,14 @@
     <string name="ui_verify">Zweryfikuj</string>
     <string name="ui_waiting_network">Oczekiwanie na sieć</string>
     <string name="ui_waiting_network_sub">Jesteś offline. Połączenie wróci samo, gdy sieć będzie dostępna.</string>
+    <string name="ui_passkey_sign_in">Zaloguj się kluczem dostępu</string>
+    <string name="ui_passkeys">Klucze dostępu</string>
+    <string name="ui_passkey_add">Dodaj klucz dostępu</string>
+    <string name="ui_passkey_add_sub">Logujesz się blokadą ekranu, bez hasła</string>
+    <string name="ui_passkey_added">Dodano klucz dostępu</string>
+    <string name="ui_passkey_removed">Usunięto klucz dostępu</string>
+    <string name="ui_passkey_last_used">Ostatnio użyty: %1$s</string>
+    <string name="ui_passkey_never_used">Jeszcze nieużywany</string>
+    <string name="ui_section_security">Bezpieczeństwo</string>
+    <string name="ui_section_help">Pomoc</string>
 </resources>

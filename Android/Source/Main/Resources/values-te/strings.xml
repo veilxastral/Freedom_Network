@@ -312,4 +312,14 @@
     <string name="ui_verify">ధృవీకరించండి</string>
     <string name="ui_waiting_network">నెట్‌వర్క్ కోసం వేచి ఉంది</string>
     <string name="ui_waiting_network_sub">మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. నెట్‌వర్క్ అందుబాటులోకి రాగానే కనెక్షన్ దానంతట అదే తిరిగి వస్తుంది.</string>
+    <string name="ui_passkey_sign_in">పాస్‌కీతో సైన్ ఇన్ చేయండి</string>
+    <string name="ui_passkeys">పాస్‌కీలు</string>
+    <string name="ui_passkey_add">పాస్‌కీని జోడించండి</string>
+    <string name="ui_passkey_add_sub">పాస్‌వర్డ్ లేకుండా స్క్రీన్ లాక్‌తో సైన్ ఇన్ చేయండి</string>
+    <string name="ui_passkey_added">పాస్‌కీ జోడించబడింది</string>
+    <string name="ui_passkey_removed">పాస్‌కీ తీసివేయబడింది</string>
+    <string name="ui_passkey_last_used">చివరి ఉపయోగం: %1$s</string>
+    <string name="ui_passkey_never_used">ఇంకా ఉపయోగించలేదు</string>
+    <string name="ui_section_security">భద్రత</string>
+    <string name="ui_section_help">సహాయం</string>
 </resources>

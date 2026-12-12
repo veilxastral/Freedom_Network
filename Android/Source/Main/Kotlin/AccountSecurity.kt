@@ -59,6 +59,11 @@ internal interface AccountBridge {
     suspend fun totpSetup(): Result<TotpSetupInfo>
     suspend fun totpEnable(code: String): Result<CloudProfile>
     suspend fun totpDisable(code: String): Result<CloudProfile>
+    /** Signs in with a passkey this phone holds (welcome screen). */
+    fun passkeySignIn()
+    suspend fun passkeys(): Result<CloudPasskeys>
+    suspend fun addPasskey(): Result<List<CloudPasskey>>
+    suspend fun removePasskey(id: String): Result<List<CloudPasskey>>
 }
 
 @Composable
@@ -173,6 +178,14 @@ internal fun SecurityDevicesPage(
     val usernameSavedText = stringResource(R.string.ui_username_saved)
     val on2faText = stringResource(R.string.ui_2fa_enabled_notice)
     val off2faText = stringResource(R.string.ui_2fa_disabled_notice)
+    val passkeyAddedText = stringResource(R.string.ui_passkey_added)
+    val passkeyRemovedText = stringResource(R.string.ui_passkey_removed)
+    var passkeys by remember { mutableStateOf<CloudPasskeys?>(null) }
+
+    LaunchedEffect(usable, reload) {
+        if (!usable || account == null) return@LaunchedEffect
+        account.passkeys().onSuccess { passkeys = it }
+    }
 
     FSubpage(title = stringResource(R.string.ui_security_devices), onBack = onBack) {
         FSectionLabel(stringResource(R.string.ui_section_signin))
@@ -205,6 +218,59 @@ internal fun SecurityDevicesPage(
                     null
                 },
             )
+        }
+
+        val keys = passkeys
+        if (usable && account != null && keys != null && keys.available) {
+            FSectionLabel(stringResource(R.string.ui_passkeys))
+            FGroup {
+                keys.list.forEach { k ->
+                    FRow(
+                        title = k.name.ifBlank { FreedomCloudApi.deviceName() },
+                        subtitle = if (k.lastUsedAt > 0L) {
+                            stringResource(R.string.ui_passkey_last_used, formatDateTime(k.lastUsedAt * 1000L))
+                        } else {
+                            stringResource(R.string.ui_passkey_never_used)
+                        },
+                        icon = "key",
+                        value = stringResource(R.string.btn_remove),
+                        valueColor = p.danger,
+                        chevron = false,
+                        enabled = !working,
+                        onClick = {
+                            working = true
+                            scope.launch {
+                                account.removePasskey(k.id)
+                                    .onSuccess {
+                                        passkeys = keys.copy(list = it)
+                                        onNotice(passkeyRemovedText)
+                                    }
+                                    .onFailure { onNotice(it.message.orEmpty()) }
+                                working = false
+                            }
+                        },
+                    )
+                    FDivider(60.dp)
+                }
+                FRow(
+                    title = stringResource(R.string.ui_passkey_add),
+                    subtitle = stringResource(R.string.ui_passkey_add_sub),
+                    icon = "key",
+                    enabled = !working,
+                    onClick = {
+                        working = true
+                        scope.launch {
+                            account.addPasskey()
+                                .onSuccess {
+                                    passkeys = keys.copy(list = it)
+                                    onNotice(passkeyAddedText)
+                                }
+                                .onFailure { onNotice(it.message.orEmpty()) }
+                            working = false
+                        }
+                    },
+                )
+            }
         }
 
         FSectionLabel(stringResource(R.string.ui_section_devices))

@@ -237,6 +237,7 @@ internal fun FreedomV2(
                     busy = cloudBusy,
                     statusMessage = cloudStatus,
                     onGoogle = actions.googleSignIn,
+                    onPasskey = { account?.passkeySignIn() },
                     onGuest = actions.continueAsGuest,
                 )
                 FreedomStage.PERMISSION -> VpnPermissionScreen(
@@ -1006,6 +1007,7 @@ private fun WelcomeScreen(
     busy: Boolean,
     statusMessage: String,
     onGoogle: () -> Unit,
+    onPasskey: () -> Unit,
     onGuest: () -> Unit,
 ) {
     val p = FreedomUi.palette
@@ -1050,12 +1052,23 @@ private fun WelcomeScreen(
         )
         Spacer(Modifier.height(10.dp))
         FButton(
-            label = stringResource(R.string.ui_continue_no_account),
-            onClick = onGuest,
+            label = stringResource(R.string.ui_passkey_sign_in),
+            onClick = onPasskey,
             primary = false,
             enabled = !busy,
+            leadingIcon = "key",
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            FTextLink(
+                label = stringResource(R.string.ui_continue_no_account),
+                onClick = { if (!busy) onGuest() },
+                modifier = Modifier.padding(vertical = 10.dp),
+                color = p.text2,
+                fontSize = 14.5f,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.ui_consent),
             color = p.text3,
@@ -1906,7 +1919,7 @@ private fun AccountTab(
                         FChip(label = BRAND_PRO, color = p.gold, outlined = true)
                     } else {
                         Text(
-                            text = stringResource(R.string.ui_per_month, PRO_PRICE_LABEL),
+                            text = stringResource(R.string.ui_per_month, rememberProPrice()),
                             color = p.text2,
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Medium,
@@ -1947,14 +1960,26 @@ private fun AccountTab(
             }
         }
 
-        FSectionLabel(stringResource(R.string.ui_section_app))
+        FSectionLabel(stringResource(R.string.ui_section_security))
         FGroup {
             if (signedIn) {
                 FRow(title = stringResource(R.string.ui_security_devices), icon = "key", onClick = { onOpen(FreedomPage.SECURITY_DEVICES) })
                 FDivider(60.dp)
             }
-            FRow(title = stringResource(R.string.ui_settings), icon = "gear", onClick = { onOpen(FreedomPage.SETTINGS) })
+            FRow(title = stringResource(R.string.ui_security_check), icon = "shieldcheck", onClick = { onOpen(FreedomPage.SECURITY_CHECK) })
+        }
+
+        FSectionLabel(stringResource(R.string.ui_section_app))
+        FGroup {
+            FRow(title = stringResource(R.string.ui_blocker), icon = "shield", onClick = { onOpen(FreedomPage.BLOCKER) })
             FDivider(60.dp)
+            FRow(title = stringResource(R.string.ui_exclude_apps), icon = "apps", onClick = { onOpen(FreedomPage.EXCLUDE_APPS) })
+            FDivider(60.dp)
+            FRow(title = stringResource(R.string.ui_settings), icon = "gear", onClick = { onOpen(FreedomPage.SETTINGS) })
+        }
+
+        FSectionLabel(stringResource(R.string.ui_section_help))
+        FGroup {
             FRow(title = stringResource(R.string.ui_connection_test), icon = "pulse", onClick = { onOpen(FreedomPage.CONNECTION_TEST) })
             FDivider(60.dp)
             FRow(title = stringResource(R.string.ui_privacy_terms), icon = "doc", onClick = { onOpen(FreedomPage.LEGAL) })
@@ -2548,7 +2573,7 @@ private fun PaywallPage(
 
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.ui_per_month, PRO_PRICE_LABEL), color = p.text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
+            Text(stringResource(R.string.ui_per_month, rememberProPrice()), color = p.text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
         }
         Spacer(Modifier.weight(1f))
         Spacer(Modifier.height(20.dp))

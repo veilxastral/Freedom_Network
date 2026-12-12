@@ -312,4 +312,14 @@
     <string name="ui_verify">Підтвердити</string>
     <string name="ui_waiting_network">Очікування мережі</string>
     <string name="ui_waiting_network_sub">Немає з\'єднання. З\'єднання відновиться саме, щойно з\'явиться мережа.</string>
+    <string name="ui_passkey_sign_in">Увійти з ключем доступу</string>
+    <string name="ui_passkeys">Ключі доступу</string>
+    <string name="ui_passkey_add">Додати ключ доступу</string>
+    <string name="ui_passkey_add_sub">Вхід за блокуванням екрана, без пароля</string>
+    <string name="ui_passkey_added">Ключ доступу додано</string>
+    <string name="ui_passkey_removed">Ключ доступу видалено</string>
+    <string name="ui_passkey_last_used">Востаннє використано: %1$s</string>
+    <string name="ui_passkey_never_used">Ще не використовувався</string>
+    <string name="ui_section_security">Безпека</string>
+    <string name="ui_section_help">Довідка</string>
 </resources>
