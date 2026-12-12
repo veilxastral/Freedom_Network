@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 60
     env:
       ANDROID_NDK_VERSION: "30.0.16248370"
-      ANDROID_PLATFORM: "android-37"
+      ANDROID_PLATFORM: "android-37.0"
       GRADLE_VERSION: "9.9.1"
     steps:
       - name: Check out
