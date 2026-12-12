@@ -1,0 +1,109 @@
+# Freedom Network: builds a signed release APK on GitHub.
+# The keystore and its passwords come only from repository secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64   the .p12 file as base64
+#   KEYSTORE_PASSWORD keystore password
+#   KEY_ALIAS         key alias
+#   KEY_PASSWORD      key password
+# Nothing secret is written to the log or kept after the job.
+name: Android release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_NDK_VERSION: "30.0.16248370"
+      ANDROID_PLATFORM: "android-37"
+      GRADLE_VERSION: "9.9.1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android platform, build tools and NDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          BT=$("$SDKM" --list 2>/dev/null | grep -oE 'build-tools;37\.[0-9.]+' | sort -V | tail -1)
+          "$SDKM" --install "platforms;${ANDROID_PLATFORM}" "${BT:-build-tools;37.0.0}" "ndk;${ANDROID_NDK_VERSION}" > /dev/null
+
+      - name: Set up Rust (version pinned in Native/rust-toolchain.toml)
+        working-directory: Native
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-linux-android
+          cargo --version
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Native/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/release.p12"
+          echo "FREEDOM_KEYSTORE=$RUNNER_TEMP/signing/release.p12" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        env:
+          FREEDOM_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          FREEDOM_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          FREEDOM_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle --no-daemon :Android:assembleRelease
+
+      - name: Check the APK is signed with the release key
+        run: |
+          APK=$(ls Android/build/outputs/apk/release/*.apk | head -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          if "$APKSIGNER" verify --print-certs "$APK" | grep -q "CN=Android Debug"; then
+            echo "::error::APK is signed with the debug key; check the signing secrets."
+            exit 1
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreedomNetwork-${{ github.ref_name }}-${{ github.run_number }}
+          path: |
+            Android/build/outputs/apk/release/*.apk
+            Android/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/signing/release.p12"

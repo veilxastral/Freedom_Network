@@ -1,0 +1,1719 @@
+//! Multithreaded HTTP/1.1 Control Plane API for `freedom-server` (runs on `127.0.0.1:8080`
+//! behind Caddy TLS 1.3 at `https://eaquel.blahaj.tr` / `https://eaquelstudios.com`).
+//! Handles Email Auth (Argon2id), Google Sign-In (RS256 JWKS), Rotating Refresh Tokens,
+//! Google Play Subscriptions v2 Verification + RTDN Webhook, Freedom Cloud Tunnel Provisioning,
+//! Freedom Max SID Rotation, and Google Play compliant Web Privacy/Terms/Account-Deletion pages.
+
+use crate::security::{
+    AccessClaims, GoogleJwksCache, generate_random_token_b64,
+    hash_password, issue_access_jwt, sha256_hex, verify_access_jwt,
+    verify_google_play_subscription, verify_password,
+};
+use crate::store::{AccountStore, AdSettingsUpdate, UserRecord, family_tag, now_unix};
+use crate::xray::XrayState;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as B64_STD;
+use freedom::freedom_proto::{FreedomServerStats, FreedomUri, SubscriptionTier, hex_decode_exact};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, VecDeque};
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+use zeroize::Zeroizing;
+
+const MAX_HTTP_BODY_BYTES: usize = 64 * 1024;
+const ACCESS_TOKEN_TTL_SECS: u64 = 15 * 60; // 15 minutes
+const REFRESH_TOKEN_TTL_SECS: u64 = 30 * 86400; // 30 days
+
+#[derive(Clone)]
+pub struct ApiConfig {
+    pub bind_addr: String,
+    pub public_domain: String,
+    pub public_tunnel_host: String,
+    pub primary_tunnel_port: u16,
+    pub max_failover_port: u16,
+    pub trojan_stealth_port: u16,
+    pub server_pubkey: [u8; 32],
+    pub jwt_secret: Zeroizing<[u8; 32]>,
+    pub google_client_ids: Vec<String>,
+    pub play_package_name: String,
+    pub play_service_account_path: String,
+    pub rtdn_webhook_secret: Zeroizing<String>,
+    /// Xray device credentials and share URIs; `None` disables them.
+    pub xray: Option<Arc<XrayState>>,
+}
+
+#[derive(Debug, Default)]
+struct ApiRateLimiter {
+    hits: HashMap<IpAddr, VecDeque<Instant>>,
+}
+
+impl ApiRateLimiter {
+    fn allow(&mut self, ip: IpAddr, max_per_min: usize) -> bool {
+        let now = Instant::now();
+        let window = Duration::from_secs(60);
+        if self.hits.len() > 4096 {
+            self.hits.retain(|_, q| {
+                q.back()
+                    .is_some_and(|t| now.saturating_duration_since(*t) < window)
+            });
+        }
+        let q = self.hits.entry(ip).or_default();
+        while q
+            .front()
+            .is_some_and(|t| now.saturating_duration_since(*t) >= window)
+        {
+            q.pop_front();
+        }
+        if q.len() >= max_per_min {
+            return false;
+        }
+        q.push_back(now);
+        true
+    }
+}
+
+pub struct ControlPlaneServer {
+    local_addr: SocketAddr,
+    stop: Arc<AtomicBool>,
+    handle: Option<JoinHandle<()>>,
+}
+
+impl ControlPlaneServer {
+    pub fn start(
+        cfg: ApiConfig,
+        store: Arc<AccountStore>,
+        tunnel_stats: Arc<FreedomServerStats>,
+    ) -> io::Result<Self> {
+        let listener = TcpListener::bind(&cfg.bind_addr)?;
+        listener.set_nonblocking(true)?;
+        let local_addr = listener.local_addr()?;
+        let stop = Arc::new(AtomicBool::new(false));
+        let jwks = Arc::new(Mutex::new(GoogleJwksCache::default()));
+        let rl = Arc::new(Mutex::new(ApiRateLimiter::default()));
+
+        let ctx = Arc::new(ApiContext {
+            cfg,
+            store,
+            tunnel_stats,
+            jwks,
+            rl,
+            started_at: Instant::now(),
+        });
+        let stop_c = Arc::clone(&stop);
+        let handle = thread::Builder::new()
+            .name("freedom-api-accept".to_owned())
+            .spawn(move || {
+                while !stop_c.load(Ordering::Relaxed) {
+                    match listener.accept() {
+                        Ok((stream, peer)) => {
+                            let c = Arc::clone(&ctx);
+                            let _ = thread::Builder::new()
+                                .name("freedom-api-req".to_owned())
+                                .stack_size(256 * 1024)
+                                .spawn(move || {
+                                    handle_http_conn(stream, peer.ip(), &c);
+                                });
+                        }
+                        Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                            thread::sleep(Duration::from_millis(8));
+                        }
+                        Err(_) => break,
+                    }
+                }
+            })?;
+        Ok(Self {
+            local_addr,
+            stop,
+            handle: Some(handle),
+        })
+    }
+
+    pub fn local_addr(&self) -> SocketAddr {
+        self.local_addr
+    }
+
+    pub fn stop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(h) = self.handle.take() {
+            let _ = h.join();
+        }
+    }
+}
+
+impl Drop for ControlPlaneServer {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+struct ApiContext {
+    cfg: ApiConfig,
+    store: Arc<AccountStore>,
+    tunnel_stats: Arc<FreedomServerStats>,
+    jwks: Arc<Mutex<GoogleJwksCache>>,
+    rl: Arc<Mutex<ApiRateLimiter>>,
+    started_at: Instant,
+}
+
+struct HttpReq {
+    method: String,
+    path: String,
+    query: String,
+    headers: HashMap<String, String>,
+    body: Vec<u8>,
+}
+
+fn handle_http_conn(mut stream: TcpStream, peer_ip: IpAddr, ctx: &ApiContext) {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
+
+    let Some(req) = read_http_request(&mut stream) else {
+        return;
+    };
+
+    // Use X-Forwarded-For when sitting behind local Caddy on 127.0.0.1
+    let client_ip = if peer_ip.is_loopback() {
+        req.headers
+            .get("x-forwarded-for")
+            .and_then(|v| v.split(',').next())
+            .and_then(|s| s.trim().parse::<IpAddr>().ok())
+            .unwrap_or(peer_ip)
+    } else {
+        peer_ip
+    };
+
+    let allowed = ctx
+        .rl
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .allow(client_ip, 120);
+    if !allowed {
+        write_json(
+            &mut stream,
+            429,
+            &serde_json::json!({ "error": "Çok fazla istek — lütfen bir dakika bekleyin" }),
+        );
+        return;
+    }
+
+    dispatch(req, &mut stream, ctx);
+}
+
+fn read_http_request(stream: &mut TcpStream) -> Option<HttpReq> {
+    let mut reader = BufReader::new(stream);
+    let mut req_line = String::new();
+    if reader.read_line(&mut req_line).ok()? == 0 {
+        return None;
+    }
+    let mut parts = req_line.split_whitespace();
+    let method = parts.next()?.to_ascii_uppercase();
+    let full_target = parts.next()?;
+    let (path, query) = match full_target.split_once('?') {
+        Some((p, q)) => (p.to_owned(), q.to_owned()),
+        None => (full_target.to_owned(), String::new()),
+    };
+
+    let mut headers = HashMap::new();
+    for _ in 0..64 {
+        let mut line = String::new();
+        let n = reader.read_line(&mut line).ok()?;
+        if n == 0 || line == "\r\n" || line == "\n" {
+            break;
+        }
+        if let Some((k, v)) = line.split_once(':') {
+            headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_owned());
+        }
+    }
+
+    let content_len: usize = headers
+        .get("content-length")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    if content_len > MAX_HTTP_BODY_BYTES {
+        return None;
+    }
+    let mut body = vec![0u8; content_len];
+    if content_len > 0 {
+        reader.read_exact(&mut body).ok()?;
+    }
+
+    Some(HttpReq {
+        method,
+        path,
+        query,
+        headers,
+        body,
+    })
+}
+
+fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    match (req.method.as_str(), req.path.as_str()) {
+        ("GET", "/health") => {
+            write_json(
+                stream,
+                200,
+                &serde_json::json!({
+                    "status": "ok",
+                    "version": "1.0.0",
+                    "domain": ctx.cfg.public_domain,
+                    "active_sessions": ctx.tunnel_stats.active_sessions.load(Ordering::Relaxed),
+                    "active_devices": ctx.store.registry().total_active_devices(),
+                    "users": ctx.store.user_count(),
+                }),
+            );
+        }
+        ("GET", "/privacy") => {
+            write_html(stream, 200, &render_privacy_html(&ctx.cfg.public_domain))
+        }
+        ("GET", "/terms") => write_html(stream, 200, &render_terms_html(&ctx.cfg.public_domain)),
+        ("GET", "/account/delete") => write_html(
+            stream,
+            200,
+            &render_delete_account_html(&ctx.cfg.public_domain),
+        ),
+        ("GET", "/v1/system/status") => handle_system_status(stream, ctx),
+        ("GET", "/v1/plans") => {
+            write_json(
+                stream,
+                200,
+                &serde_json::json!({
+                    "plans": [
+                        {
+                            "id": "freedom_pro_monthly",
+                            "tier": "pro",
+                            "name": "Freedom Pro",
+                            "price_try": "99,99 ₺",
+                            "price_eur": "€1.99",
+                            "max_devices": 4,
+                            "max_streams": 512,
+                            "max_udp_flows": 256,
+                            "adaptive_padding": false,
+                            "sid_rotation": false,
+                            "multi_port_failover": false,
+                            "features": [
+                                "4 eş zamanlı cihaz (Android + Windows)",
+                                "Sıfır-imzalı AEAD (9929) + Rust Trojan-Stealth TLS 1.3 (9928)",
+                                "Tek bağlantı üzerinden TCP + UDP + DNS çoklama",
+                                "WebRTC/STUN & IPv6 sızıntı kalkanı",
+                                "Düşük gecikme Oyun & VoIP önceliği"
+                            ]
+                        },
+                        {
+                            "id": "freedom_max_monthly",
+                            "tier": "max",
+                            "name": "Freedom Max",
+                            "price_try": "179,99 ₺",
+                            "price_eur": "€3.49",
+                            "max_devices": 6,
+                            "max_streams": 1024,
+                            "max_udp_flows": 512,
+                            "adaptive_padding": true,
+                            "sid_rotation": true,
+                            "multi_port_failover": true,
+                            "features": [
+                                "6 eş zamanlı cihaz (Android + Windows)",
+                                "Öncelikli çekirdek hız & 2x akış/UDP kapasitesi",
+                                "Uyarlanabilir DPI Paket Dolgu Gizleme (0x07 Padding)",
+                                "Anlık Kriptografik SID Rotasyonu",
+                                "Üçlü Port Yedekleme (9929 Ana + 9930 Max + 9928 Trojan-TLS)"
+                            ]
+                        }
+                    ]
+                }),
+            );
+        }
+        ("POST", "/v1/auth/register") => handle_register(&req.body, stream, ctx),
+        ("POST", "/v1/auth/login") => handle_login(&req.body, stream, ctx),
+        ("POST", "/v1/auth/google") => handle_google_login(&req.body, stream, ctx),
+        ("POST", "/v1/auth/refresh") => handle_refresh(&req.body, stream, ctx),
+        ("POST", "/v1/auth/logout") => handle_logout(&req.body, stream, ctx),
+        ("GET", "/v1/account/me") => handle_me(&req, stream, ctx),
+        ("GET", "/v1/account/devices") => handle_list_devices(&req, stream, ctx),
+        ("POST", "/v1/account/devices/revoke") => handle_revoke_device(&req, stream, ctx),
+        ("POST", "/v1/account/devices/revoke-others") => handle_revoke_others(&req, stream, ctx),
+        ("POST", "/v1/account/username") => handle_set_username(&req, stream, ctx),
+        ("POST", "/v1/account/2fa/setup") => handle_totp_setup(&req, stream, ctx),
+        ("POST", "/v1/account/2fa/enable") => handle_totp_enable(&req, stream, ctx),
+        ("POST", "/v1/account/2fa/disable") => handle_totp_disable(&req, stream, ctx),
+        ("DELETE", "/v1/account") => handle_delete_account(&req, stream, ctx),
+        ("POST", "/v1/billing/google/verify") => handle_play_verify(&req, stream, ctx),
+        ("POST", "/v1/billing/google/rtdn") => handle_play_rtdn(&req, stream, ctx),
+        ("POST", "/v1/tunnel/provision") => handle_provision(&req, stream, ctx),
+        ("POST", "/v1/tunnel/rotate-sid") => handle_rotate_sid(&req, stream, ctx),
+        // Admin Control Plane (Superadmin eaquelxonline@gmail.com & promoted admins)
+        ("GET", "/v1/admin/stats") => handle_admin_stats(&req, stream, ctx),
+        ("GET", "/v1/admin/users") => handle_admin_list_users(&req, stream, ctx),
+        ("POST", "/v1/admin/users/role") => handle_admin_set_role(&req, stream, ctx),
+        ("POST", "/v1/admin/users/ban") => handle_admin_set_ban(&req, stream, ctx),
+        ("POST", "/v1/admin/users/grant") => handle_admin_grant_plan(&req, stream, ctx),
+        ("POST", "/v1/admin/maintenance") => handle_admin_set_maintenance(&req, stream, ctx),
+        ("POST", "/v1/admin/announcement") => handle_admin_set_announcement(&req, stream, ctx),
+        // Rewarded "watch to earn Pro" slot (own promo video now, AdMob later)
+        ("GET", "/v1/ads/config") => handle_ads_config(stream, ctx),
+        ("POST", "/v1/ads/start") => handle_ads_start(&req, stream, ctx),
+        ("POST", "/v1/ads/reward") => handle_ads_reward(&req, stream, ctx),
+        ("GET", "/v1/admin/ads") => handle_admin_get_ads(&req, stream, ctx),
+        ("POST", "/v1/admin/ads") => handle_admin_set_ads(&req, stream, ctx),
+        _ => write_json(stream, 404, &serde_json::json!({ "error": "Bulunamadı" })),
+    }
+}
+
+fn is_valid_email(email: &str) -> bool {
+    let e = email.trim();
+    if e.len() < 5 || e.len() > 254 || e.contains(char::is_whitespace) {
+        return false;
+    }
+    let Some((local, dom)) = e.split_once('@') else {
+        return false;
+    };
+    !local.is_empty() && dom.contains('.') && !dom.starts_with('.') && !dom.ends_with('.')
+}
+
+fn authenticate_bearer(req: &HttpReq, ctx: &ApiContext) -> Option<UserRecord> {
+    authenticate_bearer_session(req, ctx).map(|(u, _)| u)
+}
+
+/// The signed-in user and the tag of their session. A session that was signed out
+/// (from this device or another) stops working at once, not when its token expires.
+fn authenticate_bearer_session(req: &HttpReq, ctx: &ApiContext) -> Option<(UserRecord, String)> {
+    let auth = req.headers.get("authorization")?;
+    let token = auth
+        .strip_prefix("Bearer ")
+        .or_else(|| auth.strip_prefix("bearer "))?
+        .trim();
+    let claims = verify_access_jwt(&ctx.cfg.jwt_secret, token, now_unix())?;
+    if !claims.fam.is_empty() && !ctx.store.family_tag_active(claims.sub, &claims.fam) {
+        return None;
+    }
+    let user = ctx.store.find_by_id(claims.sub)?;
+    Some((user, claims.fam))
+}
+
+fn access_jwt_for(user: &UserRecord, fam: String, ctx: &ApiContext) -> Result<String, String> {
+    let now = now_unix();
+    issue_access_jwt(
+        &ctx.cfg.jwt_secret,
+        &AccessClaims {
+            sub: user.id,
+            email: user.email.clone(),
+            tier: user.effective_tier(now).as_str().to_owned(),
+            iat: now,
+            exp: now + ACCESS_TOKEN_TTL_SECS,
+            fam,
+        },
+    )
+}
+
+/// Two-step gate at sign-in. Returns true when the caller may go on; otherwise it has
+/// already answered 401 with `totp_required` so the app can ask for the code.
+fn totp_gate(user: &UserRecord, code: Option<&str>, stream: &mut TcpStream, ctx: &ApiContext) -> bool {
+    if !user.totp_enabled {
+        return true;
+    }
+    let code = code.unwrap_or("").trim();
+    if code.is_empty() {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "İki adımlı doğrulama kodu gerekli", "totp_required": true }),
+        );
+        return false;
+    }
+    if !ctx.store.totp_check(user.id, code) {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Doğrulama kodu hatalı", "totp_required": true, "totp_invalid": true }),
+        );
+        return false;
+    }
+    true
+}
+
+fn build_user_profile_json(user: &UserRecord, ctx: &ApiContext) -> serde_json::Value {
+    let now = now_unix();
+    let eff = user.effective_tier(now);
+    let active_devices = hex_decode_exact::<8>(&user.tunnel_sid_hex)
+        .map(|sid| ctx.store.registry().active_devices_for(&sid))
+        .unwrap_or(0);
+    serde_json::json!({
+        "id": user.id,
+        "email": user.email,
+        "email_verified": user.email_verified,
+        "tier": eff.as_str(),
+        "expires_at": user.subscription_expires_at,
+        "max_devices": eff.max_devices(),
+        "active_devices": active_devices,
+        "adaptive_padding": eff.adaptive_padding(),
+        "sid_rotation": eff == SubscriptionTier::Max,
+        "multi_port_failover": eff == SubscriptionTier::Max,
+        "is_admin": user.is_admin || user.is_superadmin,
+        "is_superadmin": user.is_superadmin,
+        "banned": user.banned,
+        "ban_reason": user.ban_reason,
+        "username": user.username,
+        "totp_enabled": user.totp_enabled,
+        "has_password": !user.password_hash.is_empty(),
+    })
+}
+
+fn issue_session_pair(
+    user: &UserRecord,
+    device_name: &str,
+    ctx: &ApiContext,
+) -> Result<(String, String), String> {
+    let refresh_raw = generate_random_token_b64()?;
+    let family_id = generate_random_token_b64()?;
+    let refresh_hash = sha256_hex(refresh_raw.as_bytes());
+    let access = access_jwt_for(user, family_tag(&family_id), ctx)?;
+    ctx.store.save_refresh_token(
+        refresh_hash,
+        family_id,
+        user.id,
+        REFRESH_TOKEN_TTL_SECS,
+        device_name,
+    )?;
+    Ok((access, refresh_raw))
+}
+
+#[derive(Deserialize)]
+struct RegisterReq {
+    email: String,
+    password: String,
+    #[serde(default)]
+    device_name: String,
+}
+
+fn handle_register(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    let Ok(r) = serde_json::from_slice::<RegisterReq>(body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    if !is_valid_email(&r.email) {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçerli bir e-posta adresi girin" }),
+        );
+        return;
+    }
+    let pw_hash = match hash_password(&r.password) {
+        Ok(h) => h,
+        Err(e) => {
+            write_json(stream, 400, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    let user = match ctx.store.create_email_user(&r.email, pw_hash) {
+        Ok(u) => u,
+        Err(e) => {
+            write_json(stream, 409, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    let user = match ctx.store.mark_email_verified(&user.email) {
+        Ok(u) => u,
+        Err(e) => {
+            write_json(stream, 500, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    match issue_session_pair(&user, &r.device_name, ctx) {
+        Ok((access, refresh)) => write_json(
+            stream,
+            201,
+            &serde_json::json!({
+                "access_token": access,
+                "refresh_token": refresh,
+                "user": build_user_profile_json(&user, ctx),
+            }),
+        ),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct LoginReq {
+    email: String,
+    password: String,
+    #[serde(default)]
+    device_name: String,
+    #[serde(default)]
+    totp_code: Option<String>,
+}
+
+fn handle_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    let Ok(r) = serde_json::from_slice::<LoginReq>(body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    let Some(user) = ctx.store.find_by_email(&r.email) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "E-posta veya parola hatalı" }),
+        );
+        return;
+    };
+    if !verify_password(&r.password, &user.password_hash) {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "E-posta veya parola hatalı" }),
+        );
+        return;
+    }
+    if user.banned {
+        let msg = if user.ban_reason.is_empty() {
+            "Hesabınız yönetici tarafından askıya alındı".to_owned()
+        } else {
+            format!("Hesabınız askıya alındı: {}", user.ban_reason)
+        };
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": msg, "banned": true, "ban_reason": user.ban_reason }),
+        );
+        return;
+    }
+    if !user.email_verified {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({
+                "error": "E-posta doğrulaması gerekli",
+                "requires_verification": true
+            }),
+        );
+        return;
+    }
+    if !totp_gate(&user, r.totp_code.as_deref(), stream, ctx) {
+        return;
+    }
+    match issue_session_pair(&user, &r.device_name, ctx) {
+        Ok((access, refresh)) => write_json(
+            stream,
+            200,
+            &serde_json::json!({
+                "access_token": access,
+                "refresh_token": refresh,
+                "user": build_user_profile_json(&user, ctx),
+            }),
+        ),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct GoogleLoginReq {
+    id_token: String,
+    #[serde(default)]
+    device_name: String,
+    #[serde(default)]
+    totp_code: Option<String>,
+}
+
+fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    let Ok(r) = serde_json::from_slice::<GoogleLoginReq>(body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    let claims = match GoogleJwksCache::verify_id_token(
+        &ctx.jwks,
+        &r.id_token,
+        &ctx.cfg.google_client_ids,
+        now_unix(),
+    ) {
+        Ok(c) => c,
+        Err(e) => {
+            write_json(stream, 401, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    let user = match ctx.store.upsert_google_user(&claims.email, &claims.sub) {
+        Ok(u) => u,
+        Err(e) => {
+            write_json(stream, 500, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    if user.banned {
+        let msg = if user.ban_reason.is_empty() {
+            "Hesabınız yönetici tarafından askıya alındı".to_owned()
+        } else {
+            format!("Hesabınız askıya alındı: {}", user.ban_reason)
+        };
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": msg, "banned": true, "ban_reason": user.ban_reason }),
+        );
+        return;
+    }
+    if !totp_gate(&user, r.totp_code.as_deref(), stream, ctx) {
+        return;
+    }
+    match issue_session_pair(&user, &r.device_name, ctx) {
+        Ok((access, refresh)) => write_json(
+            stream,
+            200,
+            &serde_json::json!({
+                "access_token": access,
+                "refresh_token": refresh,
+                "user": build_user_profile_json(&user, ctx),
+            }),
+        ),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct RefreshReq {
+    refresh_token: String,
+}
+
+fn handle_refresh(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    let Ok(r) = serde_json::from_slice::<RefreshReq>(body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    let old_hash = sha256_hex(r.refresh_token.as_bytes());
+    let Ok(new_raw) = generate_random_token_b64() else {
+        write_json(
+            stream,
+            500,
+            &serde_json::json!({ "error": "Token üretilemedi" }),
+        );
+        return;
+    };
+    let new_hash = sha256_hex(new_raw.as_bytes());
+    let (user_id, family_id) =
+        match ctx
+            .store
+            .rotate_refresh_token(&old_hash, new_hash, REFRESH_TOKEN_TTL_SECS)
+        {
+            Ok(res) => res,
+            Err(e) => {
+                write_json(stream, 401, &serde_json::json!({ "error": e }));
+                return;
+            }
+        };
+    let Some(user) = ctx.store.find_by_id(user_id) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Kullanıcı bulunamadı" }),
+        );
+        return;
+    };
+    if user.banned {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Hesabınız askıya alındı", "banned": true }),
+        );
+        return;
+    }
+    let Ok(access) = access_jwt_for(&user, family_tag(&family_id), ctx) else {
+        write_json(stream, 500, &serde_json::json!({ "error": "JWT hatası" }));
+        return;
+    };
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({
+            "access_token": access,
+            "refresh_token": new_raw,
+            "user": build_user_profile_json(&user, ctx),
+        }),
+    );
+}
+
+fn handle_logout(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    if let Ok(r) = serde_json::from_slice::<RefreshReq>(body) {
+        let hash = sha256_hex(r.refresh_token.as_bytes());
+        // End the whole session on this device, so its access token stops at once too.
+        if let Some((user_id, family_id)) = ctx.store.family_of_refresh(&hash) {
+            let _ = ctx.store.revoke_device(user_id, &family_tag(&family_id));
+        } else {
+            ctx.store.revoke_refresh_token(&hash);
+        }
+    }
+    write_json(stream, 200, &serde_json::json!({ "ok": true }));
+}
+
+fn unauthorized(stream: &mut TcpStream) {
+    write_json(stream, 401, &serde_json::json!({ "error": "Oturum gerekli" }));
+}
+
+fn handle_list_devices(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some((user, fam)) = authenticate_bearer_session(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let devices: Vec<serde_json::Value> = ctx
+        .store
+        .list_devices(user.id)
+        .into_iter()
+        .map(|d| {
+            serde_json::json!({
+                "id": d.id,
+                "name": d.device_name,
+                "created_at": d.created_at,
+                "last_seen": d.last_seen,
+                "current": !fam.is_empty() && d.id == fam,
+            })
+        })
+        .collect();
+    write_json(stream, 200, &serde_json::json!({ "devices": devices }));
+}
+
+#[derive(Deserialize)]
+struct DeviceIdReq {
+    id: String,
+}
+
+fn handle_revoke_device(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some((user, _)) = authenticate_bearer_session(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<DeviceIdReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.revoke_device(user.id, r.id.trim()) {
+        Ok(true) => write_json(stream, 200, &serde_json::json!({ "ok": true })),
+        Ok(false) => write_json(stream, 404, &serde_json::json!({ "error": "Cihaz bulunamadı" })),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn handle_revoke_others(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some((user, fam)) = authenticate_bearer_session(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    if fam.is_empty() {
+        write_json(
+            stream,
+            409,
+            &serde_json::json!({ "error": "Bu cihazda bir kez çıkış yapıp yeniden girin" }),
+        );
+        return;
+    }
+    match ctx.store.revoke_other_devices(user.id, &fam) {
+        Ok(n) => write_json(stream, 200, &serde_json::json!({ "ok": true, "ended": n })),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct UsernameReq {
+    username: String,
+}
+
+fn handle_set_username(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<UsernameReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.set_username(user.id, &r.username) {
+        Ok(u) => write_json(stream, 200, &build_user_profile_json(&u, ctx)),
+        Err(e) => write_json(stream, 409, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn handle_totp_setup(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    match ctx.store.totp_begin(user.id) {
+        Ok((secret, account)) => write_json(
+            stream,
+            200,
+            &serde_json::json!({
+                "secret": secret,
+                "otpauth_uri": crate::totp::otpauth_uri(&secret, &account),
+            }),
+        ),
+        Err(e) => write_json(stream, 409, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct TotpCodeReq {
+    code: String,
+}
+
+fn handle_totp_enable(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<TotpCodeReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.totp_enable(user.id, &r.code) {
+        Ok(u) => write_json(stream, 200, &build_user_profile_json(&u, ctx)),
+        Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn handle_totp_disable(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        unauthorized(stream);
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<TotpCodeReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.totp_disable(user.id, &r.code) {
+        Ok(u) => write_json(stream, 200, &build_user_profile_json(&u, ctx)),
+        Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn handle_me(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Oturum gerekli" }),
+        );
+        return;
+    };
+    write_json(stream, 200, &build_user_profile_json(&user, ctx));
+}
+
+fn handle_delete_account(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Oturum gerekli" }),
+        );
+        return;
+    };
+    if let Err(e) = ctx.store.delete_user(user.id) {
+        write_json(stream, 500, &serde_json::json!({ "error": e }));
+        return;
+    }
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({ "deleted": true, "message": "Hesabınız ve tüm ilişkili veriler kalıcı olarak silindi" }),
+    );
+}
+
+#[derive(Deserialize)]
+struct PlayVerifyReq {
+    purchase_token: String,
+    #[allow(dead_code)]
+    product_id: Option<String>,
+}
+
+fn handle_play_verify(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Oturum gerekli" }),
+        );
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<PlayVerifyReq>(&req.body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    if r.purchase_token.trim().len() < 12 {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz Google Play satın alma belirteci" }),
+        );
+        return;
+    }
+    let verified = match verify_google_play_subscription(
+        &ctx.cfg.play_service_account_path,
+        &ctx.cfg.play_package_name,
+        r.purchase_token.trim(),
+        now_unix(),
+    ) {
+        Ok(v) => v,
+        Err(e) => {
+            write_json(stream, 502, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    let pth = sha256_hex(r.purchase_token.trim().as_bytes());
+    let updated = match ctx.store.set_subscription(
+        user.id,
+        if verified.active {
+            verified.tier
+        } else {
+            SubscriptionTier::Free
+        },
+        verified.expires_at_unix,
+        Some(pth),
+    ) {
+        Ok(u) => u,
+        Err(e) => {
+            write_json(stream, 409, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({
+            "verified": verified.active,
+            "user": build_user_profile_json(&updated, ctx),
+        }),
+    );
+}
+
+#[derive(Deserialize)]
+struct PubSubEnvelope {
+    message: Option<PubSubMessage>,
+}
+
+#[derive(Deserialize)]
+struct PubSubMessage {
+    data: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PlayRtdnPayload {
+    subscription_notification: Option<PlayRtdnSub>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PlayRtdnSub {
+    purchase_token: String,
+}
+
+fn handle_play_rtdn(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if !ctx.cfg.rtdn_webhook_secret.is_empty() {
+        let provided = req
+            .query
+            .split('&')
+            .find_map(|kv| kv.strip_prefix("secret="))
+            .unwrap_or("");
+        if provided != ctx.cfg.rtdn_webhook_secret.as_str() {
+            write_json(stream, 403, &serde_json::json!({ "error": "Forbidden" }));
+            return;
+        }
+    }
+    if let Ok(env) = serde_json::from_slice::<PubSubEnvelope>(&req.body)
+        && let Some(data_b64) = env.message.and_then(|m| m.data)
+        && let Ok(decoded) = B64_STD.decode(data_b64)
+        && let Ok(rtdn) = serde_json::from_slice::<PlayRtdnPayload>(&decoded)
+        && let Some(sub) = rtdn.subscription_notification
+        && let Ok(verified) = verify_google_play_subscription(
+            &ctx.cfg.play_service_account_path,
+            &ctx.cfg.play_package_name,
+            &sub.purchase_token,
+            now_unix(),
+        )
+    {
+        let pth = sha256_hex(sub.purchase_token.as_bytes());
+        let _ = ctx.store.update_by_purchase_hash(
+            &pth,
+            if verified.active {
+                verified.tier
+            } else {
+                SubscriptionTier::Free
+            },
+            verified.expires_at_unix,
+        );
+    }
+    write_json(stream, 200, &serde_json::json!({ "ack": true }));
+}
+
+#[derive(Serialize)]
+struct ProvisionResp {
+    tier: String,
+    primary_uri: String,
+    fallback_uris: Vec<String>,
+    max_devices: u32,
+    active_devices: u32,
+    adaptive_padding: bool,
+    expires_at: u64,
+    /// Xray transports for this device, best first (REALITY, XHTTP, Trojan, Hysteria2).
+    /// The app tries these before `primary_uri`; empty when Xray is not set up.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    xray_uris: Vec<String>,
+}
+
+fn build_provision_resp(user: &UserRecord, ctx: &ApiContext) -> Result<ProvisionResp, String> {
+    if user.banned {
+        return Err(if user.ban_reason.is_empty() {
+            "Hesabınız yönetici tarafından askıya alındı".to_owned()
+        } else {
+            format!("Hesabınız askıya alındı: {}", user.ban_reason)
+        });
+    }
+    let sys = ctx.store.system_state();
+    if sys.maintenance_enabled && !user.is_admin && !user.is_superadmin {
+        return Err(if sys.maintenance_message.is_empty() {
+            "Sunucu şu anda bakımda, lütfen kısa süre sonra tekrar deneyin".to_owned()
+        } else {
+            sys.maintenance_message
+        });
+    }
+    let now = now_unix();
+    let eff = user.effective_tier(now);
+    if eff == SubscriptionTier::Free {
+        return Err(
+            "Freedom Cloud için aktif Freedom Pro (99,99 ₺/ay) veya Freedom Max (179,99 ₺/ay) aboneliği gerekli"
+                .to_owned(),
+        );
+    }
+    let sid = hex_decode_exact::<8>(&user.tunnel_sid_hex)
+        .ok_or_else(|| "Kullanıcı tünel SID bozuk".to_owned())?;
+    let primary = FreedomUri {
+        server_pubkey: ctx.cfg.server_pubkey,
+        host: ctx.cfg.public_tunnel_host.clone(),
+        port: ctx.cfg.primary_tunnel_port,
+        sid,
+        stealth_tls: false,
+        sni: None,
+    }
+    .to_uri();
+
+    let mut fallbacks = Vec::new();
+    // 1. Max Multi-Port AEAD Failover (9930/tcp)
+    if eff == SubscriptionTier::Max && ctx.cfg.max_failover_port > 0 {
+        fallbacks.push(
+            FreedomUri {
+                server_pubkey: ctx.cfg.server_pubkey,
+                host: ctx.cfg.public_tunnel_host.clone(),
+                port: ctx.cfg.max_failover_port,
+                sid,
+                stealth_tls: false,
+                sni: None,
+            }
+            .to_uri(),
+        );
+    }
+    // 2. Rust Trojan-Stealth TLS 1.3 Camouflage (9928/tcp) — available to all Pro & Max users
+    if ctx.cfg.trojan_stealth_port > 0 {
+        fallbacks.push(
+            FreedomUri {
+                server_pubkey: ctx.cfg.server_pubkey,
+                host: ctx.cfg.public_tunnel_host.clone(),
+                port: ctx.cfg.trojan_stealth_port,
+                sid,
+                stealth_tls: true,
+                sni: Some(ctx.cfg.public_domain.clone()),
+            }
+            .to_uri(),
+        );
+    }
+    Ok(ProvisionResp {
+        tier: eff.as_str().to_owned(),
+        primary_uri: primary,
+        fallback_uris: fallbacks,
+        max_devices: eff.max_devices(),
+        active_devices: ctx.store.registry().active_devices_for(&sid),
+        adaptive_padding: eff.adaptive_padding(),
+        expires_at: user.subscription_expires_at,
+        xray_uris: Vec::new(),
+    })
+}
+
+/// Xray URIs for the device that holds this access token, if it is within the plan's device
+/// limit (the same set `xray.rs` exports to the server's Xray client list).
+fn xray_uris_for(user: &UserRecord, fam: &str, ctx: &ApiContext) -> Vec<String> {
+    let Some(x) = ctx.cfg.xray.as_ref() else {
+        return Vec::new();
+    };
+    if fam.is_empty() {
+        return Vec::new();
+    }
+    let allowed = ctx
+        .store
+        .xray_devices(now_unix())
+        .iter()
+        .any(|d| d.user_id == user.id && d.fam_tag == fam);
+    if !allowed {
+        return Vec::new();
+    }
+    x.uris_for(user.id, &user.tunnel_sid_hex, fam)
+}
+
+fn handle_provision(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some((user, fam)) = authenticate_bearer_session(req, ctx) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Oturum gerekli" }),
+        );
+        return;
+    };
+    if user.banned {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Hesabınız yönetici tarafından askıya alındı", "banned": true, "ban_reason": user.ban_reason }),
+        );
+        return;
+    }
+    let sys = ctx.store.system_state();
+    if sys.maintenance_enabled && !user.is_admin && !user.is_superadmin {
+        write_json(
+            stream,
+            503,
+            &serde_json::json!({ "error": sys.maintenance_message, "maintenance": true }),
+        );
+        return;
+    }
+    match build_provision_resp(&user, ctx) {
+        Ok(mut resp) => {
+            resp.xray_uris = xray_uris_for(&user, &fam, ctx);
+            write_json(stream, 200, &resp);
+        }
+        Err(e) => write_json(stream, 402, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn handle_rotate_sid(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some((user, fam)) = authenticate_bearer_session(req, ctx) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Oturum gerekli" }),
+        );
+        return;
+    };
+    if user.banned {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Hesabınız askıya alındı", "banned": true }),
+        );
+        return;
+    }
+    let updated = match ctx.store.rotate_user_sid(user.id) {
+        Ok(u) => u,
+        Err(e) => {
+            write_json(stream, 403, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    match build_provision_resp(&updated, ctx) {
+        Ok(mut resp) => {
+            resp.xray_uris = xray_uris_for(&updated, &fam, ctx);
+            write_json(stream, 200, &resp);
+        }
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+// ==================================================================================
+// PUBLIC SYSTEM STATUS & ADMIN CONTROL PLANE (`eaquelxonline@gmail.com` + ADMINS)
+// ==================================================================================
+
+fn handle_system_status(stream: &mut TcpStream, ctx: &ApiContext) {
+    let sys = ctx.store.system_state();
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({
+            "status": if sys.maintenance_enabled { "maintenance" } else { "ok" },
+            "version": "1.0.0",
+            "domain": ctx.cfg.public_domain,
+            "ports": {
+                "trojan_stealth": ctx.cfg.trojan_stealth_port,
+                "aead_primary": ctx.cfg.primary_tunnel_port,
+                "aead_max_failover": ctx.cfg.max_failover_port,
+            },
+            "maintenance_enabled": sys.maintenance_enabled,
+            "maintenance_message": sys.maintenance_message,
+            "announcement_enabled": sys.announcement_enabled,
+            "announcement_title": sys.announcement_title,
+            "announcement_body": sys.announcement_body,
+            "announcement_level": sys.announcement_level,
+            "announcement_updated_at": sys.announcement_updated_at,
+        }),
+    );
+}
+
+fn require_admin(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) -> Option<UserRecord> {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        write_json(
+            stream,
+            401,
+            &serde_json::json!({ "error": "Oturum gerekli" }),
+        );
+        return None;
+    };
+    if user.banned || (!user.is_admin && !user.is_superadmin) {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Yönetici yetkisi gerekli" }),
+        );
+        return None;
+    }
+    Some(user)
+}
+
+fn read_process_rss_mb() -> u64 {
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(s) = std::fs::read_to_string("/proc/self/status") {
+            for line in s.lines() {
+                if let Some(rest) = line.strip_prefix("VmRSS:")
+                    && let Some(kb_str) = rest.split_whitespace().next()
+                    && let Ok(kb) = kb_str.parse::<u64>()
+                {
+                    return kb / 1024;
+                }
+            }
+        }
+    }
+    0
+}
+
+fn handle_admin_stats(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let (total_users, pro_users, max_users, admin_users, banned_users) =
+        ctx.store.user_stats_counts();
+    let sys = ctx.store.system_state();
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({
+            "total_users": total_users,
+            "pro_users": pro_users,
+            "max_users": max_users,
+            "admin_users": admin_users,
+            "banned_users": banned_users,
+            "active_sessions": ctx.tunnel_stats.active_sessions.load(Ordering::Relaxed),
+            "active_devices": ctx.store.registry().total_active_devices(),
+            "accepted_conns": ctx.tunnel_stats.accepted_conns.load(Ordering::Relaxed),
+            "trojan_stealth_sessions": ctx.tunnel_stats.trojan_stealth_sessions.load(Ordering::Relaxed),
+            "trojan_decoy_served": ctx.tunnel_stats.trojan_decoy_served.load(Ordering::Relaxed),
+            "uptime_secs": ctx.started_at.elapsed().as_secs(),
+            "memory_rss_mb": read_process_rss_mb(),
+            "maintenance_enabled": sys.maintenance_enabled,
+            "maintenance_message": sys.maintenance_message,
+            "announcement_enabled": sys.announcement_enabled,
+            "announcement_title": sys.announcement_title,
+            "announcement_body": sys.announcement_body,
+            "announcement_level": sys.announcement_level,
+        }),
+    );
+}
+
+fn handle_admin_list_users(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let q = req
+        .query
+        .split('&')
+        .find_map(|kv| kv.strip_prefix("q="))
+        .unwrap_or("")
+        .replace("%40", "@")
+        .replace('+', " ");
+    let users: Vec<serde_json::Value> = ctx
+        .store
+        .list_users(&q, 100)
+        .iter()
+        .map(|u| build_user_profile_json(u, ctx))
+        .collect();
+    write_json(
+        stream,
+        200,
+        &serde_json::json!({ "count": users.len(), "users": users }),
+    );
+}
+
+#[derive(Deserialize)]
+struct AdminRoleReq {
+    email: String,
+    is_admin: bool,
+}
+
+fn handle_admin_set_role(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let Ok(r) = serde_json::from_slice::<AdminRoleReq>(&req.body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    match ctx.store.set_admin_by_email(&r.email, r.is_admin) {
+        Ok(u) => write_json(
+            stream,
+            200,
+            &serde_json::json!({ "ok": true, "user": build_user_profile_json(&u, ctx) }),
+        ),
+        Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct AdminBanReq {
+    email: String,
+    banned: bool,
+    #[serde(default)]
+    reason: String,
+}
+
+fn handle_admin_set_ban(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let Ok(r) = serde_json::from_slice::<AdminBanReq>(&req.body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    match ctx.store.set_banned_by_email(&r.email, r.banned, r.reason) {
+        Ok(u) => write_json(
+            stream,
+            200,
+            &serde_json::json!({ "ok": true, "user": build_user_profile_json(&u, ctx) }),
+        ),
+        Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct AdminGrantReq {
+    email: String,
+    tier: String,
+    #[serde(default = "default_grant_days")]
+    days: u64,
+}
+
+fn default_grant_days() -> u64 {
+    30
+}
+
+fn handle_admin_grant_plan(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let Ok(r) = serde_json::from_slice::<AdminGrantReq>(&req.body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    let Some(target) = ctx.store.find_by_email(&r.email) else {
+        write_json(
+            stream,
+            404,
+            &serde_json::json!({ "error": "Kullanıcı bulunamadı" }),
+        );
+        return;
+    };
+    let tier = SubscriptionTier::from_str_lossy(&r.tier);
+    let expires = if tier == SubscriptionTier::Free {
+        0
+    } else {
+        now_unix() + r.days.clamp(1, 3650) * 86_400
+    };
+    match ctx.store.set_subscription(target.id, tier, expires, None) {
+        Ok(u) => write_json(
+            stream,
+            200,
+            &serde_json::json!({ "ok": true, "user": build_user_profile_json(&u, ctx) }),
+        ),
+        Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct AdminMaintenanceReq {
+    enabled: bool,
+    #[serde(default)]
+    message: String,
+}
+
+fn handle_admin_set_maintenance(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let Ok(r) = serde_json::from_slice::<AdminMaintenanceReq>(&req.body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    match ctx.store.set_maintenance(r.enabled, r.message) {
+        Ok(sys) => write_json(stream, 200, &serde_json::json!({ "ok": true, "system": sys })),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct AdminAnnouncementReq {
+    enabled: bool,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    body: String,
+    #[serde(default)]
+    level: String,
+}
+
+fn handle_admin_set_announcement(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let Ok(r) = serde_json::from_slice::<AdminAnnouncementReq>(&req.body) else {
+        write_json(
+            stream,
+            400,
+            &serde_json::json!({ "error": "Geçersiz JSON" }),
+        );
+        return;
+    };
+    match ctx
+        .store
+        .set_announcement(r.enabled, r.title, r.body, r.level)
+    {
+        Ok(sys) => write_json(stream, 200, &serde_json::json!({ "ok": true, "system": sys })),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn ads_config_json(ctx: &ApiContext) -> serde_json::Value {
+    let cfg = ctx.store.system_state().ad_settings(&ctx.cfg.public_domain);
+    serde_json::to_value(cfg).unwrap_or_else(|_| serde_json::json!({ "enabled": false }))
+}
+
+fn handle_ads_config(stream: &mut TcpStream, ctx: &ApiContext) {
+    write_json(stream, 200, &ads_config_json(ctx));
+}
+
+fn handle_ads_start(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        write_json(stream, 401, &serde_json::json!({ "error": "Oturum gerekli" }));
+        return;
+    };
+    let token = match generate_random_token_b64() {
+        Ok(t) => t,
+        Err(e) => {
+            write_json(stream, 500, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    match ctx.store.start_ad_session(user.id, token.clone()) {
+        Ok((min_secs, remaining)) => write_json(
+            stream,
+            200,
+            &serde_json::json!({
+                "session": token,
+                "min_watch_secs": min_secs,
+                "remaining_today": remaining,
+                "config": ads_config_json(ctx),
+            }),
+        ),
+        Err(e) => write_json(stream, 409, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct AdRewardReq {
+    session: String,
+}
+
+fn handle_ads_reward(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some(user) = authenticate_bearer(req, ctx) else {
+        write_json(stream, 401, &serde_json::json!({ "error": "Oturum gerekli" }));
+        return;
+    };
+    let Ok(r) = serde_json::from_slice::<AdRewardReq>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.claim_ad_reward(user.id, r.session.trim()) {
+        Ok((u, remaining)) => write_json(
+            stream,
+            200,
+            &serde_json::json!({
+                "ok": true,
+                "remaining_today": remaining,
+                "user": build_user_profile_json(&u, ctx),
+            }),
+        ),
+        Err(e) => write_json(stream, 409, &serde_json::json!({ "error": e })),
+    }
+}
+
+fn handle_admin_get_ads(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    write_json(stream, 200, &serde_json::json!({ "ok": true, "ads": ads_config_json(ctx) }));
+}
+
+fn handle_admin_set_ads(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let Ok(upd) = serde_json::from_slice::<AdSettingsUpdate>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    match ctx.store.set_ad_settings(upd) {
+        Ok(_) => write_json(stream, 200, &serde_json::json!({ "ok": true, "ads": ads_config_json(ctx) })),
+        Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
+    }
+}
+
+// ==================================================================================
+// HTTP RESPONSE WRITERS & HOSTED PLAY-STORE COMPLIANCE HTML PAGES
+// ==================================================================================
+
+fn status_reason(code: u16) -> &'static str {
+    match code {
+        200 => "OK",
+        201 => "Created",
+        400 => "Bad Request",
+        401 => "Unauthorized",
+        402 => "Payment Required",
+        403 => "Forbidden",
+        404 => "Not Found",
+        409 => "Conflict",
+        429 => "Too Many Requests",
+        500 => "Internal Server Error",
+        502 => "Bad Gateway",
+        _ => "Status",
+    }
+}
+
+fn write_json<T: Serialize>(stream: &mut TcpStream, code: u16, payload: &T) {
+    let body = serde_json::to_vec(payload).unwrap_or_else(|_| b"{}".to_vec());
+    let header = format!(
+        "HTTP/1.1 {code} {}\r\n\
+         Content-Type: application/json; charset=utf-8\r\n\
+         Content-Length: {}\r\n\
+         Cache-Control: no-store\r\n\
+         X-Content-Type-Options: nosniff\r\n\
+         X-Frame-Options: DENY\r\n\
+         Connection: close\r\n\r\n",
+        status_reason(code),
+        body.len()
+    );
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(&body);
+}
+
+fn write_html(stream: &mut TcpStream, code: u16, html: &str) {
+    let body = html.as_bytes();
+    let header = format!(
+        "HTTP/1.1 {code} {}\r\n\
+         Content-Type: text/html; charset=utf-8\r\n\
+         Content-Length: {}\r\n\
+         X-Content-Type-Options: nosniff\r\n\
+         X-Frame-Options: DENY\r\n\
+         Connection: close\r\n\r\n",
+        status_reason(code),
+        body.len()
+    );
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(body);
+}
+
+fn render_privacy_html(domain: &str) -> String {
+    format!(
+        "<!doctype html><html lang=\"tr\"><head><meta charset=\"utf-8\">\
+         <title>Freedom Network — Gizlilik Politikası</title>\
+         <style>body{{font-family:Inter,system-ui,sans-serif;background:#090B0E;color:#F3F4F6;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.65}}h1,h2{{color:#10B981}}a{{color:#34D399}}.card{{background:#12151B;border:1px solid #1F2530;border-radius:14px;padding:24px}}</style>\
+         </head><body><div class=\"card\"><h1>Freedom Network — Gizlilik Politikası</h1>\
+         <p><strong>Sıfır Kayıt (Zero-Log) Taahhüdü:</strong> Freedom Network tarama geçmişinizi, ziyaret ettiğiniz alan adlarını, DNS sorgularınızı, hedef IP adreslerinizi veya trafik içeriğinizi kesinlikle toplamaz, kaydetmez ve üçüncü taraflarla paylaşmaz.</p>\
+         <h2>1. Android VpnService Kullanımı</h2>\
+         <p>Uygulama, yalnızca şifreli DNS koruması, bağlantı bütünlüğü ve (isteğe bağlı olarak seçtiğinizde) şifreli Özel Röle veya Freedom Cloud tünellemesi için cihazınızda yerel şifreli tünel oluşturmak amacıyla Android VpnService API'sini kullanır. Diğer uygulamaların reklamlarını engellemez veya içeriklerine müdahale etmez.</p>\
+         <h2>2. Hesap ve Abonelik Verileri</h2>\
+         <p>Yalnızca Freedom Cloud (Pro/Max) hesabına kaydolmayı seçerseniz e-posta adresiniz, Argon2id ile özetlenmiş parolanız (veya Google hesap kimliğiniz) ve Google Play abonelik durumunuz abonelik doğrulama amacıyla saklanır.</p>\
+         <h2>3. Hesap ve Veri Silme</h2>\
+         <p>Hesabınızı ve ilişkili tüm verileri uygulama içinden veya <a href=\"https://{domain}/account/delete\">https://{domain}/account/delete</a> adresinden anında kalıcı olarak silebilirsiniz.</p>\
+         </div></body></html>"
+    )
+}
+
+fn render_terms_html(domain: &str) -> String {
+    format!(
+        "<!doctype html><html lang=\"tr\"><head><meta charset=\"utf-8\">\
+         <title>Freedom Network — Kullanım Koşulları</title>\
+         <style>body{{font-family:Inter,system-ui,sans-serif;background:#090B0E;color:#F3F4F6;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.65}}h1,h2{{color:#10B981}}.card{{background:#12151B;border:1px solid #1F2530;border-radius:14px;padding:24px}}</style>\
+         </head><body><div class=\"card\"><h1>Freedom Network — Kullanım Koşulları</h1>\
+         <p>Freedom Network ({domain}) kişisel gizlilik ve güvenli ağ erişimi sunar. Ücretsiz Doğrudan DPI ve Özel Röle modları her zaman ücretsizdir. Freedom Pro (4 eş zamanlı cihaz) ve Freedom Max (6 eş zamanlı cihaz + gelişmiş koruma) aylık abonelikler Google Play üzerinden yönetilir ve istenildiği zaman iptal edilebilir.</p>\
+         </div></body></html>"
+    )
+}
+
+fn render_delete_account_html(domain: &str) -> String {
+    format!(
+        "<!doctype html><html lang=\"tr\"><head><meta charset=\"utf-8\">\
+         <title>Freedom Network — Hesap Silme</title>\
+         <style>body{{font-family:Inter,system-ui,sans-serif;background:#090B0E;color:#F3F4F6;max-width:520px;margin:48px auto;padding:0 20px}}h1{{color:#10B981}}input,button{{width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #1F2530;background:#12151B;color:#F3F4F6}}button{{background:#EF4444;border:none;font-weight:700;cursor:pointer}}.card{{background:#12151B;border:1px solid #1F2530;border-radius:14px;padding:24px}}</style>\
+         </head><body><div class=\"card\"><h1>Hesap ve Veri Silme</h1>\
+         <p>Freedom Network ({domain}) hesabınızı, oturum anahtarlarınızı ve abonelik eşleşmenizi kalıcı olarak silmek için giriş yapın. (Google Play aboneliğinizi Play Store → Abonelikler menüsünden ayrıca iptal etmeyi unutmayın.)</p>\
+         <input id=\"em\" type=\"email\" placeholder=\"E-posta adresiniz\">\
+         <input id=\"pw\" type=\"password\" placeholder=\"Parolanız\">\
+         <button onclick=\"delAcc()\">Hesabımı Kalıcı Olarak Sil</button>\
+         <p id=\"msg\"></p>\
+         <script>async function delAcc(){{const m=document.getElementById('msg');m.textContent='İşleniyor...';\
+         const r1=await fetch('/v1/auth/login',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email:em.value,password:pw.value}})}});\
+         const j1=await r1.json();if(!r1.ok){{m.textContent=j1.error||'Giriş başarısız';return;}}\
+         const r2=await fetch('/v1/account',{{method:'DELETE',headers:{{'Authorization':'Bearer '+j1.access_token}}}});\
+         const j2=await r2.json();m.textContent=j2.message||j2.error;}}</script>\
+         </div></body></html>"
+    )
+}

@@ -1,0 +1,25 @@
+# Secrets: never commit
+keystore.properties
+signing/
+ssh/
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+local.properties
+server.toml
+.env
+
+# Build output
+.gradle/
+build/
+**/build/
+Native/target/
+*.apk
+*.aab
+.kotlin/
+.idea/
+*.iml
+.DS_Store
+Android/libs/

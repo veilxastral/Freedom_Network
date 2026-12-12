@@ -1,0 +1,55 @@
+[workspace]
+members = [".", "Server", "WinApp"]
+default-members = ["."]
+resolver = "3"
+
+[package]
+name = "freedom"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Freedom Network v1.0.0 native DPI desynchronization, DNS filtering, freedom:// AEAD multiplex, and network diagnostics core"
+license = "LicenseRef-Proprietary"
+publish = false
+
+# Audited pure-Rust crypto & core dependency graph (zero OpenSSL / C dependencies).
+[dependencies]
+chacha20poly1305 = "0.10"
+getrandom = "0.3"
+hkdf = "0.12"
+sha2 = "0.10"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+zeroize = "1.8"
+
+[lib]
+name = "freedom"
+path = "Core.rs"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+debug = false
+strip = "symbols"
+overflow-checks = true
+incremental = false
+
+[profile.release.package.freedom]
+opt-level = 3
+
+[profile.dev]
+panic = "unwind"
+overflow-checks = true
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+unreachable_pub = "allow"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "freedom-server"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Freedom Network v1.0.0 Unified Commercial VPS Server — Zero-Signature freedom:// AEAD Multiplex (100+ concurrent) + Auth/Google/Email/Play Billing API"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[dependencies]
+argon2 = "0.5"
+base64 = "0.22"
+freedom = { path = ".." }
+getrandom = "0.3"
+hmac = "0.12"
+rsa = { version = "0.9", features = ["sha2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+zeroize = "1.8"
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "freedom-win"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Freedom Network v1.0.0 100% pure-Rust Windows desktop app (egui/eframe + Freedom Cloud + Wintun + Zero-Admin Proxy + DPAPI)"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11"] }
+freedom = { path = ".." }
+getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+zeroize = "1.8"
+
+[target.'cfg(not(windows))'.dependencies]
+chacha20poly1305 = "0.10"
+
+[lints]
+workspace = true
