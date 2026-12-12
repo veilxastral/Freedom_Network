@@ -97,4 +97,5 @@ jobs:
 
       - name: Xray bridge result
         if: always()
-        run: echo "Xray bridge step outcome: ${{ steps.xray.outcome }}"
+        run: |
+          echo "Xray bridge step outcome = ${{ steps.xray.outcome }}"
