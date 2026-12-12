@@ -5220,6 +5220,8 @@ data class VpnSnapshot(
     val echReady: Boolean = true,
     val fastPathSplices: Long = 0L,
     val strictPrivateDnsHost: String? = null,
+    /** True while the tunnel is up but the phone has no usable network (airplane mode, no signal). */
+    val waitingForNetwork: Boolean = false,
 ) {
     val formattedJitter: String
         get() = if (jitterTenthsMs > 0L) String.format(Locale.US, "%.1f ms", jitterTenthsMs / 10.0) else "-- ms"
@@ -5426,6 +5428,7 @@ class FreedomVpnService : VpnService() {
     @Volatile private var dohFallbackRef: DirectDohClient? = null
     @Volatile private var currentSettings: FreedomSettings = FreedomSettings()
     @Volatile private var lastFailClosed: Boolean = false
+    @Volatile private var lastWaitingForNetwork: Boolean = false
     @Volatile private var roamingCallback: ConnectivityManager.NetworkCallback? = null
     @Volatile private var activePhysicalNetwork: Network? = null
     @Volatile private var effectiveTunMtu: Int = OPTIMAL_TUN_MTU
@@ -5691,6 +5694,7 @@ class FreedomVpnService : VpnService() {
             return
         }
         val msg = when {
+            lastWaitingForNetwork -> getString(R.string.ui_waiting_network_sub)
             failClosed -> getString(R.string.status_fail_closed)
             masked -> getString(R.string.notif_body_relay, routeLabel)
             else -> getString(R.string.notif_body_direct)
@@ -6018,7 +6022,12 @@ class FreedomVpnService : VpnService() {
                         echReady = st.echReady,
                         fastPathSplices = st.fastPathSplices,
                         strictPrivateDnsHost = AndroidPlatform.strictPrivateDnsHost(cm, activePhysicalNetwork),
+                        waitingForNetwork = activePhysicalNetwork == null,
                     )
+                }
+                if (activePhysicalNetwork == null) {
+                    lastWaitingForNetwork = true
+                    updateRouteNotification(st.routeLabel, settings.tunnelMode != TunnelMode.DIRECT_DPI, initialFailClosed || st.failClosed)
                 }
                 startMetricsLoop()
             } else {
@@ -6099,10 +6108,22 @@ class FreedomVpnService : VpnService() {
             }
         }
         val strictPrivateDns = AndroidPlatform.strictPrivateDnsHost(cm, bestNet)
+        val waiting = bestNet == null
         VpnStateHolder.update { cur ->
             cur.copy(
                 activeNetworkLabel = AndroidPlatform.activeTransportLabel(this, cm),
                 strictPrivateDnsHost = strictPrivateDns,
+                waitingForNetwork = waiting,
+            )
+        }
+        if (waiting != lastWaitingForNetwork) {
+            lastWaitingForNetwork = waiting
+            CrashLogger.log("FreedomVpnService", if (waiting) "No usable network ($event); waiting" else "Network is back ($event)")
+            val settings = currentSettings
+            updateRouteNotification(
+                VpnStateHolder.snapshot.value.routeLabel,
+                settings.tunnelMode != TunnelMode.DIRECT_DPI,
+                lastFailClosed,
             )
         }
         val hasGlobalV6Now = hasUsableGlobalIpv6(cm, bestNet)
@@ -6126,6 +6147,14 @@ class FreedomVpnService : VpnService() {
             }
             AndroidDohClient.resetPool()
             RustTunBridge.onNetworkChanged(rustTunHandle, currentBest?.networkHandle ?: 0L)
+            // Xray keeps pooled connections on the old network; restart it on the new one so the
+            // Freedom Cloud route comes back at once. A start that failed while offline is retried too.
+            val cloudXray = currentSettings.tunnelMode == TunnelMode.FREEDOM_CLOUD && currentSettings.cloudXrayUris.isNotEmpty()
+            if (cloudXray && currentBest != null && running.get()) {
+                XrayEngine.stop()
+                refreshXrayTransport(currentSettings)
+            }
+            if (!running.get()) return@launch
             if (rustTunHandle > 0L) {
                 RustTunBridge.updateConfig(rustTunHandle, buildRustTunConfig(currentSettings))
             }
@@ -6231,6 +6260,7 @@ class FreedomVpnService : VpnService() {
         Native.fdProtector = null
         cachedAndroidDoh = null
         selfExcludedFromVpn = false
+        lastWaitingForNetwork = false
         runCatching { dohFallbackRef?.close() }
         dohFallbackRef = null
         AndroidDohClient.resetPool()

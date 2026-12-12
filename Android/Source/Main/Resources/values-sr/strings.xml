@@ -310,4 +310,6 @@
     <string name="ui_username_none">Није подешено</string>
     <string name="ui_username_saved">Корисничко име је сачувано</string>
     <string name="ui_verify">Потврди</string>
+    <string name="ui_waiting_network">Чека се мрежа</string>
+    <string name="ui_waiting_network_sub">Нисте повезани. Веза ће се сама вратити када мрежа буде доступна.</string>
 </resources>

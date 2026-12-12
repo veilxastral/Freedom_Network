@@ -310,4 +310,6 @@
     <string name="ui_username_none">Inte angivet</string>
     <string name="ui_username_saved">Användarnamnet sparades</string>
     <string name="ui_verify">Verifiera</string>
+    <string name="ui_waiting_network">Väntar på nätverk</string>
+    <string name="ui_waiting_network_sub">Du är offline. Anslutningen kommer tillbaka av sig själv när ett nätverk finns.</string>
 </resources>

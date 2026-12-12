@@ -310,4 +310,6 @@
     <string name="ui_username_none">Орнатылмаған</string>
     <string name="ui_username_saved">Пайдаланушы аты сақталды</string>
     <string name="ui_verify">Растау</string>
+    <string name="ui_waiting_network">Желі күтілуде</string>
+    <string name="ui_waiting_network_sub">Сіз желіден тыссыз. Желі пайда болғанда байланыс өзі қалпына келеді.</string>
 </resources>

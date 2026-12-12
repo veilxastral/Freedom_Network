@@ -10,6 +10,6 @@ go mod tidy
 go get golang.org/x/mobile/bind
 gomobile init
 mkdir -p "$GITHUB_WORKSPACE/Android/libs"
-gomobile bind -target=android/arm64 -androidapi 24 -trimpath \
+gomobile bind -target=android/arm64 -androidapi 30 -trimpath \
   -ldflags="-s -w -buildid=" -o "$GITHUB_WORKSPACE/Android/libs/fxcore.aar" .
 ls -la "$GITHUB_WORKSPACE/Android/libs"

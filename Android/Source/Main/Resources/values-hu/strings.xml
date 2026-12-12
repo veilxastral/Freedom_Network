@@ -310,4 +310,6 @@
     <string name="ui_username_none">Nincs beállítva</string>
     <string name="ui_username_saved">Felhasználónév mentve</string>
     <string name="ui_verify">Ellenőrzés</string>
+    <string name="ui_waiting_network">Hálózatra várva</string>
+    <string name="ui_waiting_network_sub">Offline vagy. A kapcsolat magától visszaáll, amint elérhető egy hálózat.</string>
 </resources>

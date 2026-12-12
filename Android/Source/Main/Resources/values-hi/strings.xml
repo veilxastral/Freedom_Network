@@ -310,4 +310,6 @@
     <string name="ui_username_none">सेट नहीं है</string>
     <string name="ui_username_saved">उपयोगकर्ता नाम सहेजा गया</string>
     <string name="ui_verify">पुष्टि करें</string>
+    <string name="ui_waiting_network">नेटवर्क की प्रतीक्षा</string>
+    <string name="ui_waiting_network_sub">आप ऑफ़लाइन हैं। नेटवर्क मिलते ही कनेक्शन अपने आप लौट आएगा।</string>
 </resources>

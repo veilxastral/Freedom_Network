@@ -310,4 +310,6 @@
     <string name="ui_username_none">Chưa đặt</string>
     <string name="ui_username_saved">Đã lưu tên người dùng</string>
     <string name="ui_verify">Xác minh</string>
+    <string name="ui_waiting_network">Đang chờ mạng</string>
+    <string name="ui_waiting_network_sub">Bạn đang ngoại tuyến. Kết nối sẽ tự khôi phục khi có mạng.</string>
 </resources>

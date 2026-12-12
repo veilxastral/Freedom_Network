@@ -66,10 +66,53 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
+      # Google Sign-In only works when the APK's signing SHA-1 is registered on the Android OAuth
+      # client in Google Cloud. A fresh runner makes a new random debug key every time, so:
+      # 1) with the release key secrets set, the test APK is signed with the release key;
+      # 2) otherwise one debug key is kept in the Actions cache so its SHA-1 stays the same.
+      - name: Keep one debug signing key between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
+      - name: Signing key for the test APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            mkdir -p "$RUNNER_TEMP/signing"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/release.p12"
+            echo "FREEDOM_KEYSTORE=$RUNNER_TEMP/signing/release.p12" >> "$GITHUB_ENV"
+            echo "::notice title=Signing::Test APK is signed with the release key (repository secrets)."
+          else
+            mkdir -p ~/.android
+            if [ ! -f ~/.android/debug.keystore ]; then
+              keytool -genkeypair -v -keystore ~/.android/debug.keystore -storetype PKCS12 \
+                -storepass android -keypass android -alias androiddebugkey \
+                -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null
+            fi
+            echo "::notice title=Signing::No release key secrets; test APK is signed with the cached debug key."
+          fi
+
       - name: Build debug APK
         env:
           CI_TAIL: "120"
+          FREEDOM_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          FREEDOM_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          FREEDOM_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: .github/ci/run.sh gradle --no-daemon --stacktrace :Android:assembleDebug
+
+      - name: Report the APK's signing SHA-1 and ABIs
+        run: |
+          apk=$(ls Android/build/outputs/apk/debug/*.apk | head -1)
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          sha1=$("$signer" verify --print-certs "$apk" | grep -m1 'SHA-1 digest' | awk '{print $NF}' \
+            | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          abis=$(unzip -l "$apk" | grep -oE 'lib/[^/]+/' | sort -u | tr '\n' ' ')
+          echo "::notice title=Signing SHA-1 (add to the Android OAuth client)::package com.freedom.network SHA-1 $sha1"
+          echo "::notice title=Native ABIs in the APK::${abis:-none}"
+          rm -rf "$RUNNER_TEMP/signing"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -310,4 +310,6 @@
     <string name="ui_username_none">Niet ingesteld</string>
     <string name="ui_username_saved">Gebruikersnaam opgeslagen</string>
     <string name="ui_verify">Verifiëren</string>
+    <string name="ui_waiting_network">Wachten op netwerk</string>
+    <string name="ui_waiting_network_sub">Je bent offline. De verbinding komt vanzelf terug zodra er een netwerk is.</string>
 </resources>

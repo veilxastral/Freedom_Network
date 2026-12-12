@@ -310,4 +310,6 @@
     <string name="ui_username_none">Pole määratud</string>
     <string name="ui_username_saved">Kasutajanimi salvestati</string>
     <string name="ui_verify">Kinnita</string>
+    <string name="ui_waiting_network">Ootan võrku</string>
+    <string name="ui_waiting_network_sub">Oled võrguühenduseta. Ühendus taastub ise, kui võrk on saadaval.</string>
 </resources>

@@ -9559,5 +9559,42 @@ fun main(args: Array<String>) {
     ) {
         exitProcess(runCli(args.toList()))
     }
+    val unsupported = unsupportedWindowsReason()
+    if (unsupported != null) {
+        System.err.println(unsupported)
+        runCatching {
+            javax.swing.JOptionPane.showMessageDialog(
+                null,
+                unsupported,
+                "Freedom Network",
+                javax.swing.JOptionPane.ERROR_MESSAGE,
+            )
+        }
+        exitProcess(2)
+    }
     SwingUtilities.invokeLater { MainWindow().showWindow() }
+}
+
+/**
+ * Freedom Network supports only 64-bit Windows 10 and Windows 11 (both report os.version 10.0).
+ * Returns a user-facing reason when this machine is outside that range, or null when it is fine.
+ * Non-Windows hosts (CI, tests) are not checked.
+ */
+internal fun unsupportedWindowsReason(
+    osName: String = System.getProperty("os.name").orEmpty(),
+    osVersion: String = System.getProperty("os.version").orEmpty(),
+    osArch: String = System.getProperty("os.arch").orEmpty(),
+): String? {
+    if (!osName.startsWith("Windows", ignoreCase = true)) return null
+    val major = osVersion.substringBefore('.').toIntOrNull() ?: 0
+    if (major < 10) {
+        return "Freedom Network yalnızca Windows 10 ve Windows 11 üzerinde çalışır " +
+            "(this app needs Windows 10 or 11). Bu sistem: $osName $osVersion"
+    }
+    val arch = osArch.lowercase(Locale.ROOT)
+    if (arch !in setOf("amd64", "x86_64")) { // freedom.dll is built for x86_64 only
+        return "Freedom Network yalnızca 64 bit Windows üzerinde çalışır " +
+            "(this app needs 64-bit Windows). Bu sistem: $osArch"
+    }
+    return null
 }

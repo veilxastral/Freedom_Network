@@ -310,4 +310,6 @@
     <string name="ui_username_none">Ni nastavljeno</string>
     <string name="ui_username_saved">Uporabniško ime shranjeno</string>
     <string name="ui_verify">Preveri</string>
+    <string name="ui_waiting_network">Čakanje na omrežje</string>
+    <string name="ui_waiting_network_sub">Niste povezani. Povezava se bo sama vzpostavila, ko bo omrežje na voljo.</string>
 </resources>

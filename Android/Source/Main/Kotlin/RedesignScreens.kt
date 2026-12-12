@@ -155,7 +155,7 @@ internal class FreedomActions(
     val setBlocker: (BlockerChoice) -> Unit,
 )
 
-internal enum class FreedomPage { NONE, EXCLUDE_APPS, SECURITY_CHECK, SECURITY_DEVICES, SETTINGS, PAYWALL, CONNECTION_TEST, BLOCKER }
+internal enum class FreedomPage { NONE, EXCLUDE_APPS, SECURITY_CHECK, SECURITY_DEVICES, SETTINGS, PAYWALL, CONNECTION_TEST, BLOCKER, LEGAL }
 
 private enum class FreedomStage { WELCOME, PERMISSION, MAIN }
 
@@ -646,6 +646,7 @@ private fun MainShell(
                 FreedomPage.BLOCKER -> Box(pageModifier) {
                     BlockerPage(settings = settings, vpn = vpn, onChange = actions.setBlocker, onBack = back)
                 }
+                FreedomPage.LEGAL -> LegalPage(initialTab = LEGAL_TAB_PRIVACY, onBack = back)
             }
         }
     }
@@ -800,9 +801,9 @@ private fun WelcomeScreen(
     val p = FreedomUi.palette
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
-    var showTerms by remember { mutableStateOf(false) }
-    var showPrivacy by remember { mutableStateOf(false) }
+    var legalTab by remember { mutableStateOf<Int?>(null) }
 
+    Box(Modifier.fillMaxSize()) {
     FFillScrollColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -857,25 +858,13 @@ private fun WelcomeScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            FTextLink(stringResource(R.string.auth_terms_link), { showTerms = true }, color = p.text2, fontSize = 12.5f)
-            FTextLink(stringResource(R.string.auth_privacy_link), { showPrivacy = true }, color = p.text2, fontSize = 12.5f)
+            FTextLink(stringResource(R.string.auth_terms_link), { legalTab = LEGAL_TAB_TERMS }, color = p.text2, fontSize = 12.5f)
+            FTextLink(stringResource(R.string.auth_privacy_link), { legalTab = LEGAL_TAB_PRIVACY }, color = p.text2, fontSize = 12.5f)
         }
         Spacer(Modifier.height(12.dp))
     }
 
-    if (showTerms) {
-        InfoDialog(
-            title = stringResource(R.string.auth_terms_link),
-            body = stringResource(R.string.auth_terms_body),
-            onDismiss = { showTerms = false },
-        )
-    }
-    if (showPrivacy) {
-        InfoDialog(
-            title = stringResource(R.string.auth_privacy_link),
-            body = stringResource(R.string.auth_privacy_body),
-            onDismiss = { showPrivacy = false },
-        )
+    LegalOverlay(openTab = legalTab, onClose = { legalTab = null })
     }
 }
 
@@ -1060,14 +1049,19 @@ private fun HomeTab(
     }
 
     val modeName = stringResource(if (vpn.tunnelMode != TunnelMode.DIRECT_DPI) R.string.ui_mode_vpn else R.string.ui_mode_bypass)
-    val statusLabel = when (state) {
+    // Tunnel up but no usable network (airplane mode, lost signal): say so instead of "connected".
+    val offline = state == VpnState.CONNECTED && vpn.waitingForNetwork
+    val statusLabel = when {
+        offline -> stringResource(R.string.diag_offline)
+        else -> when (state) {
         VpnState.IDLE -> stringResource(R.string.ui_status_unprotected)
         VpnState.CONNECTING -> stringResource(R.string.status_connecting)
         VpnState.CONNECTED -> stringResource(R.string.ui_status_protected)
         VpnState.ERROR -> stringResource(R.string.status_error)
+        }
     }
     val statusColor by animateColorAsState(
-        targetValue = when (state) {
+        targetValue = if (offline) p.warn else when (state) {
             VpnState.CONNECTED -> p.accent
             VpnState.CONNECTING -> p.warn
             VpnState.ERROR -> p.danger
@@ -1077,13 +1071,13 @@ private fun HomeTab(
         label = "statusColor",
     )
     val headline = when (state) {
-        VpnState.CONNECTED -> stringResource(R.string.status_connected)
+        VpnState.CONNECTED -> if (offline) stringResource(R.string.ui_waiting_network) else stringResource(R.string.status_connected)
         VpnState.CONNECTING -> stringResource(R.string.status_connecting)
         else -> stringResource(R.string.ui_not_connected)
     }
     val networkLabel = vpn.activeNetworkLabel.ifBlank { diagnostics.networkLabel }
     val subtitle = when (state) {
-        VpnState.CONNECTED -> "$modeName · ${formatElapsed(now - vpn.connectedSinceMs)}"
+        VpnState.CONNECTED -> if (offline) stringResource(R.string.ui_waiting_network_sub) else "$modeName · ${formatElapsed(now - vpn.connectedSinceMs)}"
         VpnState.CONNECTING -> stringResource(R.string.ui_connecting_hint)
         VpnState.ERROR -> vpn.failClosedMessage ?: stringResource(R.string.status_fail_closed)
         VpnState.IDLE -> networkLabel.ifBlank { stringResource(R.string.ui_tap_to_connect) }
@@ -1625,7 +1619,6 @@ private fun AccountTab(
     val p = FreedomUi.palette
     val signedIn = settings.cloudAccessToken.isNotBlank()
     val email = profile?.email?.ifBlank { null } ?: settings.cloudEmail.ifBlank { null }
-    var showPrivacy by remember { mutableStateOf(false) }
     var confirmSignOut by remember { mutableStateOf(false) }
 
     Column(
@@ -1754,7 +1747,7 @@ private fun AccountTab(
             FDivider(60.dp)
             FRow(title = stringResource(R.string.ui_connection_test), icon = "pulse", onClick = { onOpen(FreedomPage.CONNECTION_TEST) })
             FDivider(60.dp)
-            FRow(title = stringResource(R.string.ui_privacy_terms), icon = "doc", onClick = { showPrivacy = true })
+            FRow(title = stringResource(R.string.ui_privacy_terms), icon = "doc", onClick = { onOpen(FreedomPage.LEGAL) })
         }
 
         if (signedIn) {
@@ -1772,13 +1765,6 @@ private fun AccountTab(
         Spacer(Modifier.height(24.dp))
     }
 
-    if (showPrivacy) {
-        InfoDialog(
-            title = stringResource(R.string.ui_privacy_terms),
-            body = stringResource(R.string.auth_privacy_body) + "\n\n" + stringResource(R.string.auth_terms_body),
-            onDismiss = { showPrivacy = false },
-        )
-    }
     if (confirmSignOut) {
         ConfirmDialog(
             title = stringResource(R.string.ui_sign_out),

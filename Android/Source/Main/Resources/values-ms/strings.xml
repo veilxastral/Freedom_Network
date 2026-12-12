@@ -310,4 +310,6 @@
     <string name="ui_username_none">Belum ditetapkan</string>
     <string name="ui_username_saved">Nama pengguna disimpan</string>
     <string name="ui_verify">Sahkan</string>
+    <string name="ui_waiting_network">Menunggu rangkaian</string>
+    <string name="ui_waiting_network_sub">Anda di luar talian. Sambungan akan kembali sendiri apabila rangkaian tersedia.</string>
 </resources>

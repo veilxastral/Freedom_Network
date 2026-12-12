@@ -310,4 +310,6 @@
     <string name="ui_username_none">Non défini</string>
     <string name="ui_username_saved">Nom d’utilisateur enregistré</string>
     <string name="ui_verify">Valider</string>
+    <string name="ui_waiting_network">En attente du réseau</string>
+    <string name="ui_waiting_network_sub">Vous êtes hors ligne. La connexion reviendra d\'elle-même dès qu\'un réseau sera disponible.</string>
 </resources>

@@ -310,4 +310,6 @@
     <string name="ui_username_none">سیٹ نہیں</string>
     <string name="ui_username_saved">صارف نام محفوظ ہو گیا</string>
     <string name="ui_verify">تصدیق کریں</string>
+    <string name="ui_waiting_network">نیٹ ورک کا انتظار</string>
+    <string name="ui_waiting_network_sub">آپ آف لائن ہیں۔ نیٹ ورک دستیاب ہوتے ہی کنکشن خود بحال ہو جائے گا۔</string>
 </resources>

@@ -310,4 +310,6 @@
     <string name="ui_username_none">Ei asetettu</string>
     <string name="ui_username_saved">Käyttäjänimi tallennettu</string>
     <string name="ui_verify">Vahvista</string>
+    <string name="ui_waiting_network">Odotetaan verkkoa</string>
+    <string name="ui_waiting_network_sub">Olet offline-tilassa. Yhteys palaa itsestään, kun verkko on käytettävissä.</string>
 </resources>

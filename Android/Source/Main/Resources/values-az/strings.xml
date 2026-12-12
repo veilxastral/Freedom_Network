@@ -310,4 +310,6 @@
     <string name="ui_username_none">Təyin edilməyib</string>
     <string name="ui_username_saved">İstifadəçi adı yadda saxlanıldı</string>
     <string name="ui_verify">Təsdiqlə</string>
+    <string name="ui_waiting_network">Şəbəkə gözlənilir</string>
+    <string name="ui_waiting_network_sub">Oflaynsınız. Şəbəkə olduqda bağlantı özü bərpa olunacaq.</string>
 </resources>

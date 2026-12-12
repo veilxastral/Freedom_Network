@@ -310,4 +310,6 @@
     <string name="ui_username_none">Belum diatur</string>
     <string name="ui_username_saved">Nama pengguna disimpan</string>
     <string name="ui_verify">Verifikasi</string>
+    <string name="ui_waiting_network">Menunggu jaringan</string>
+    <string name="ui_waiting_network_sub">Anda sedang offline. Koneksi akan kembali sendiri saat jaringan tersedia.</string>
 </resources>

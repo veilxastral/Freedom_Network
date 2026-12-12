@@ -310,4 +310,6 @@
     <string name="ui_username_none">Nije postavljeno</string>
     <string name="ui_username_saved">Korisničko ime je spremljeno</string>
     <string name="ui_verify">Potvrdi</string>
+    <string name="ui_waiting_network">Čekanje mreže</string>
+    <string name="ui_waiting_network_sub">Niste povezani. Veza će se sama vratiti kad mreža bude dostupna.</string>
 </resources>

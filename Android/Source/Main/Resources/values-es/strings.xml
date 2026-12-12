@@ -310,4 +310,6 @@
     <string name="ui_username_none">Sin definir</string>
     <string name="ui_username_saved">Nombre de usuario guardado</string>
     <string name="ui_verify">Verificar</string>
+    <string name="ui_waiting_network">Esperando red</string>
+    <string name="ui_waiting_network_sub">Estás sin conexión. La conexión volverá sola cuando haya una red disponible.</string>
 </resources>

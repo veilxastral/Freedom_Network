@@ -310,4 +310,6 @@
     <string name="ui_username_none">Nenustatyta</string>
     <string name="ui_username_saved">Naudotojo vardas išsaugotas</string>
     <string name="ui_verify">Patvirtinti</string>
+    <string name="ui_waiting_network">Laukiama tinklo</string>
+    <string name="ui_waiting_network_sub">Esate neprisijungę. Ryšys atsistatys pats, kai tik bus pasiekiamas tinklas.</string>
 </resources>

@@ -310,4 +310,6 @@
     <string name="ui_username_none">Ikke angivet</string>
     <string name="ui_username_saved">Brugernavn gemt</string>
     <string name="ui_verify">Bekræft</string>
+    <string name="ui_waiting_network">Venter på netværk</string>
+    <string name="ui_waiting_network_sub">Du er offline. Forbindelsen vender selv tilbage, når der er netværk.</string>
 </resources>

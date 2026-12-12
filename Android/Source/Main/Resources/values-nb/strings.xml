@@ -310,4 +310,6 @@
     <string name="ui_username_none">Ikke angitt</string>
     <string name="ui_username_saved">Brukernavn lagret</string>
     <string name="ui_verify">Bekreft</string>
+    <string name="ui_waiting_network">Venter på nettverk</string>
+    <string name="ui_waiting_network_sub">Du er frakoblet. Tilkoblingen kommer tilbake av seg selv når det finnes nettverk.</string>
 </resources>

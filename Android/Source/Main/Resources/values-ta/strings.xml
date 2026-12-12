@@ -310,4 +310,6 @@
     <string name="ui_username_none">அமைக்கப்படவில்லை</string>
     <string name="ui_username_saved">பயனர்பெயர் சேமிக்கப்பட்டது</string>
     <string name="ui_verify">சரிபார்</string>
+    <string name="ui_waiting_network">நெட்வொர்க்கிற்காக காத்திருக்கிறது</string>
+    <string name="ui_waiting_network_sub">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள். நெட்வொர்க் கிடைத்ததும் இணைப்பு தானாகவே திரும்பும்.</string>
 </resources>

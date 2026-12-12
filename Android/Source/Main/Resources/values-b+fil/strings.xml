@@ -310,4 +310,6 @@
     <string name="ui_username_none">Hindi nakatakda</string>
     <string name="ui_username_saved">Na-save ang username</string>
     <string name="ui_verify">I-verify</string>
+    <string name="ui_waiting_network">Naghihintay ng network</string>
+    <string name="ui_waiting_network_sub">Offline ka. Kusang babalik ang koneksyon kapag may network na.</string>
 </resources>

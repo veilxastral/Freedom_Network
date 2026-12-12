@@ -83,6 +83,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
@@ -579,36 +580,99 @@ object FreedomCloudApi {
 
 /**
  * Modern Android Credential Manager Sign in with Google helper.
+ *
+ * The button uses [GetSignInWithGoogleOption] (the full "Sign in with Google" sheet, which also
+ * lets the user add an account). If that sheet is unavailable it falls back to the One Tap style
+ * [GetGoogleIdOption]. Errors are turned into plain Turkish messages; a Google Cloud setup problem
+ * (this build's signing key not registered on the Android OAuth client) shows the package name and
+ * the SHA-1 that has to be added, so it can be fixed without guessing.
  */
 object FreedomGoogleSignIn {
+    private const val TAG = "GoogleSignIn"
+
     suspend fun requestIdToken(activity: Activity, webClientId: String): Result<String> {
-        if (webClientId.isBlank()) {
+        val clientId = webClientId.trim()
+        if (clientId.isBlank()) {
             return Result.failure(
                 IllegalStateException(
-                    "Google Web Client ID yapılandırılmamış — Hesap ayarlarından girin veya E-posta ile giriş yapın",
+                    "Google Web Client ID yapılandırılmamış — Hesap ayarlarından girin veya hesapsız devam edin",
                 ),
             )
         }
-        return runCatching {
-            val cm = CredentialManager.create(activity)
-            val opt = GetGoogleIdOption.Builder()
+        val cm = CredentialManager.create(activity)
+        val buttonOption = GetSignInWithGoogleOption.Builder(clientId).build()
+        val first = runCatching {
+            cm.getCredential(context = activity, request = GetCredentialRequest.Builder().addCredentialOption(buttonOption).build())
+        }
+        val response = first.getOrElse { e1 ->
+            if (e1 is androidx.credentials.exceptions.GetCredentialCancellationException) {
+                return Result.failure(IllegalStateException("Google ile giriş iptal edildi"))
+            }
+            CrashLogger.log(TAG, "Sign in with Google sheet failed: ${e1.javaClass.simpleName}: ${e1.message?.take(200)}")
+            // Second try: One Tap style picker with every account on the device.
+            val oneTap = GetGoogleIdOption.Builder()
                 .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(webClientId.trim())
+                .setServerClientId(clientId)
                 .setAutoSelectEnabled(false)
                 .build()
-            val req = GetCredentialRequest.Builder()
-                .addCredentialOption(opt)
-                .build()
-            val res = try {
-                cm.getCredential(context = activity, request = req)
-            } catch (_: androidx.credentials.exceptions.NoCredentialException) {
-                throw IllegalStateException("Bu cihazda uygun Google hesabı bulunamadı — E-posta ile giriş yapabilirsiniz")
-            } catch (e: androidx.credentials.exceptions.GetCredentialException) {
-                throw IllegalStateException(e.errorMessage?.toString() ?: "Google ile giriş iptal edildi")
+            runCatching {
+                cm.getCredential(context = activity, request = GetCredentialRequest.Builder().addCredentialOption(oneTap).build())
+            }.getOrElse { e2 ->
+                CrashLogger.log(TAG, "One Tap fallback failed: ${e2.javaClass.simpleName}: ${e2.message?.take(200)}")
+                return Result.failure(IllegalStateException(describeFailure(activity, e1, e2)))
             }
-            val googleCred = GoogleIdTokenCredential.createFrom(res.credential.data)
-            googleCred.idToken
         }
+        return runCatching {
+            val data = response.credential.data
+            GoogleIdTokenCredential.createFrom(data).idToken
+        }.recoverCatching {
+            throw IllegalStateException("Google beklenmeyen bir yanıt verdi — lütfen tekrar deneyin")
+        }
+    }
+
+    private fun describeFailure(activity: Activity, first: Throwable, second: Throwable): String {
+        val all = listOf(first, second)
+        val text = all.joinToString(" | ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }
+        if (all.any { it is androidx.credentials.exceptions.GetCredentialCancellationException }) {
+            return "Google ile giriş iptal edildi"
+        }
+        if (all.any { it is androidx.credentials.exceptions.GetCredentialProviderConfigurationException }) {
+            return "Bu cihazda Google Play Hizmetleri güncel değil veya kapalı. Play Hizmetleri'ni güncelleyip tekrar deneyin."
+        }
+        val developerError = text.contains("28444") || text.contains("Developer console", ignoreCase = true) ||
+            text.contains("[10]") || text.contains(" 10:") || text.contains("DEVELOPER_ERROR", ignoreCase = true)
+        val sha1 = signingSha1(activity) ?: "okunamadı"
+        if (developerError) {
+            return "Google bu uygulama sürümünü tanımadı. Google Cloud'daki Android OAuth istemcisine şu paket ve " +
+                "SHA-1 eklenmeli — paket: ${activity.packageName} · SHA-1: $sha1"
+        }
+        if (all.any { it is androidx.credentials.exceptions.NoCredentialException }) {
+            return "Google hesabı seçilemedi. Telefonda Google hesabı yoksa ayarlardan ekleyin; varsa bu sürümün imzası " +
+                "Google Cloud'a kayıtlı olmayabilir — paket: ${activity.packageName} · SHA-1: $sha1"
+        }
+        if (text.contains("network", ignoreCase = true) || text.contains("7:")) {
+            return "Google'a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+        }
+        return "Google ile giriş açılamadı (${first.javaClass.simpleName}). Lütfen tekrar deneyin."
+    }
+
+    /** SHA-1 of the certificate this APK is signed with, as AA:BB:… (what Google Cloud asks for). */
+    fun signingSha1(context: Context): String? {
+        val cert = runCatching {
+            val pm = context.packageManager
+            val info = pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+            val signing = info.signingInfo
+            val certs = when {
+                signing == null -> null
+                signing.hasMultipleSigners() -> signing.apkContentsSigners
+                else -> signing.signingCertificateHistory
+            }
+            certs?.lastOrNull()
+        }.getOrNull() ?: return null
+        return runCatching {
+            java.security.MessageDigest.getInstance("SHA-1").digest(cert.toByteArray())
+                .joinToString(":") { "%02X".format(it) }
+        }.getOrNull()
     }
 }
 

@@ -310,4 +310,6 @@
     <string name="ui_username_none">تنظیم نشده</string>
     <string name="ui_username_saved">نام کاربری ذخیره شد</string>
     <string name="ui_verify">تأیید</string>
+    <string name="ui_waiting_network">در انتظار شبکه</string>
+    <string name="ui_waiting_network_sub">آفلاین هستید. با در دسترس بودن شبکه، اتصال خودبه‌خود برمی‌گردد.</string>
 </resources>

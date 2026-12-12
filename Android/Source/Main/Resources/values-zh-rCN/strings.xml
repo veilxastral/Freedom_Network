@@ -310,4 +310,6 @@
     <string name="ui_username_none">未设置</string>
     <string name="ui_username_saved">用户名已保存</string>
     <string name="ui_verify">验证</string>
+    <string name="ui_waiting_network">正在等待网络</string>
+    <string name="ui_waiting_network_sub">你已离线。有网络时会自动恢复连接。</string>
 </resources>

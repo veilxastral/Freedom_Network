@@ -310,4 +310,6 @@
     <string name="ui_username_none">Nenastaveno</string>
     <string name="ui_username_saved">Uživatelské jméno uloženo</string>
     <string name="ui_verify">Ověřit</string>
+    <string name="ui_waiting_network">Čekání na síť</string>
+    <string name="ui_waiting_network_sub">Jste offline. Připojení se obnoví samo, jakmile bude síť dostupná.</string>
 </resources>

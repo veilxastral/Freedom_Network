@@ -90,6 +90,12 @@ android {
     }
 
     buildTypes {
+        named("debug") {
+            // When the release key is available (local keystore.properties or CI secrets), sign test
+            // builds with it too, so Google Sign-In sees the SHA-1 registered in Google Cloud.
+            // Otherwise the standard debug key is used (CI keeps it stable between runs).
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
         named("release") {
             isMinifyEnabled = true
             isShrinkResources = true

@@ -310,4 +310,6 @@
     <string name="ui_username_none">未設定</string>
     <string name="ui_username_saved">ユーザー名を保存しました</string>
     <string name="ui_verify">確認</string>
+    <string name="ui_waiting_network">ネットワークを待機中</string>
+    <string name="ui_waiting_network_sub">オフラインです。ネットワークが使えるようになると自動で再接続します。</string>
 </resources>

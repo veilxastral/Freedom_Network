@@ -310,4 +310,6 @@
     <string name="ui_username_none">సెట్ చేయలేదు</string>
     <string name="ui_username_saved">యూజర్‌నేమ్ సేవ్ అయింది</string>
     <string name="ui_verify">ధృవీకరించండి</string>
+    <string name="ui_waiting_network">నెట్‌వర్క్ కోసం వేచి ఉంది</string>
+    <string name="ui_waiting_network_sub">మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. నెట్‌వర్క్ అందుబాటులోకి రాగానే కనెక్షన్ దానంతట అదే తిరిగి వస్తుంది.</string>
 </resources>

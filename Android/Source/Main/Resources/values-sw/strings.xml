@@ -310,4 +310,6 @@
     <string name="ui_username_none">Haijawekwa</string>
     <string name="ui_username_saved">Jina la mtumiaji limehifadhiwa</string>
     <string name="ui_verify">Thibitisha</string>
+    <string name="ui_waiting_network">Inasubiri mtandao</string>
+    <string name="ui_waiting_network_sub">Uko nje ya mtandao. Muunganisho utarudi wenyewe mtandao ukipatikana.</string>
 </resources>

@@ -310,4 +310,6 @@
     <string name="ui_username_none">Nav iestatīts</string>
     <string name="ui_username_saved">Lietotājvārds saglabāts</string>
     <string name="ui_verify">Verificēt</string>
+    <string name="ui_waiting_network">Gaida tīklu</string>
+    <string name="ui_waiting_network_sub">Jūs esat bezsaistē. Savienojums atjaunosies pats, kad būs pieejams tīkls.</string>
 </resources>

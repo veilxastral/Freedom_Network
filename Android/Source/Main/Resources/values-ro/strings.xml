@@ -310,4 +310,6 @@
     <string name="ui_username_none">Nesetat</string>
     <string name="ui_username_saved">Numele de utilizator a fost salvat</string>
     <string name="ui_verify">Verifică</string>
+    <string name="ui_waiting_network">Se așteaptă rețeaua</string>
+    <string name="ui_waiting_network_sub">Ești offline. Conexiunea va reveni singură când va exista o rețea.</string>
 </resources>

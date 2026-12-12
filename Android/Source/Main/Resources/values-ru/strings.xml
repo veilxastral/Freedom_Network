@@ -310,4 +310,6 @@
     <string name="ui_username_none">Не задано</string>
     <string name="ui_username_saved">Имя пользователя сохранено</string>
     <string name="ui_verify">Подтвердить</string>
+    <string name="ui_waiting_network">Ожидание сети</string>
+    <string name="ui_waiting_network_sub">Нет подключения. Соединение восстановится само, когда появится сеть.</string>
 </resources>

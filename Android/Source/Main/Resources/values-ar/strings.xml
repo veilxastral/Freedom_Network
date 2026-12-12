@@ -310,4 +310,6 @@
     <string name="ui_username_none">غير محدد</string>
     <string name="ui_username_saved">تم حفظ اسم المستخدم</string>
     <string name="ui_verify">تحقق</string>
+    <string name="ui_waiting_network">في انتظار الشبكة</string>
+    <string name="ui_waiting_network_sub">أنت غير متصل. سيعود الاتصال تلقائيًا عند توفر شبكة.</string>
 </resources>

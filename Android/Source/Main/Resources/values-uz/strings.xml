@@ -310,4 +310,6 @@
     <string name="ui_username_none">Belgilanmagan</string>
     <string name="ui_username_saved">Foydalanuvchi nomi saqlandi</string>
     <string name="ui_verify">Tasdiqlash</string>
+    <string name="ui_waiting_network">Tarmoq kutilmoqda</string>
+    <string name="ui_waiting_network_sub">Siz oflaynsiz. Tarmoq paydo bo\'lishi bilan ulanish o\'zi tiklanadi.</string>
 </resources>

@@ -310,4 +310,6 @@
     <string name="ui_username_none">Belirlenmedi</string>
     <string name="ui_username_saved">Kullanıcı adı kaydedildi</string>
     <string name="ui_verify">Doğrula</string>
+    <string name="ui_waiting_network">Ağ bekleniyor</string>
+    <string name="ui_waiting_network_sub">Çevrimdışısın. Bir ağ bulununca bağlantı kendiliğinden geri gelir.</string>
 </resources>

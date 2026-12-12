@@ -310,4 +310,6 @@
     <string name="ui_username_none">לא הוגדר</string>
     <string name="ui_username_saved">שם המשתמש נשמר</string>
     <string name="ui_verify">אימות</string>
+    <string name="ui_waiting_network">ממתין לרשת</string>
+    <string name="ui_waiting_network_sub">אין חיבור. החיבור יחזור מעצמו כשתהיה רשת זמינה.</string>
 </resources>

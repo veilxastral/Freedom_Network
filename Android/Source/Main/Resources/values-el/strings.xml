@@ -310,4 +310,6 @@
     <string name="ui_username_none">Δεν έχει οριστεί</string>
     <string name="ui_username_saved">Το όνομα χρήστη αποθηκεύτηκε</string>
     <string name="ui_verify">Επαλήθευση</string>
+    <string name="ui_waiting_network">Αναμονή για δίκτυο</string>
+    <string name="ui_waiting_network_sub">Είστε εκτός σύνδεσης. Η σύνδεση θα επανέλθει μόνη της μόλις υπάρξει δίκτυο.</string>
 </resources>
