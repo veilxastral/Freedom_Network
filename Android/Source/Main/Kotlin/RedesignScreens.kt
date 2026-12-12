@@ -10,6 +10,9 @@ import android.os.Process
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -496,6 +499,7 @@ private fun MainShell(
         actions.selectTab(tab)
     }
 
+    val tabShiftPx = with(LocalDensity.current) { FMotion.TAB_SHIFT.roundToPx() }
     val tabsContent: @Composable (Modifier) -> Unit = { contentModifier ->
         AnimatedContent(
             targetState = tabTarget,
@@ -503,7 +507,11 @@ private fun MainShell(
                 if (reduceMotion) {
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    fadeIn(tween(220, delayMillis = 60, easing = FEase)) togetherWith fadeOut(tween(110))
+                    val forward = tabOrder(targetState) >= tabOrder(initialState)
+                    val dir = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
+                    val slide = FMotion.standard(IntOffset.VisibilityThreshold)
+                    (fadeIn(FMotion.fast(delayMillis = 40)) + slideInHorizontally(slide) { dir * tabShiftPx }) togetherWith
+                        (fadeOut(tween(110, easing = FExitEase)) + slideOutHorizontally(slide) { -dir * tabShiftPx })
                 }
             },
             label = "tabs",
@@ -714,7 +722,9 @@ private fun MainShell(
                                             if (reduceMotion) {
                                                 EnterTransition.None togetherWith ExitTransition.None
                                             } else {
-                                                fadeIn(tween(220, delayMillis = 40, easing = FEase)) togetherWith fadeOut(tween(110))
+                                                val slide = FMotion.standard(IntOffset.VisibilityThreshold)
+                                                (fadeIn(FMotion.fast(delayMillis = 40)) + slideInVertically(slide) { tabShiftPx }) togetherWith
+                                                    fadeOut(tween(110, easing = FExitEase))
                                             }
                                         },
                                         label = "detail",
@@ -738,11 +748,12 @@ private fun MainShell(
                         if (reduceMotion) {
                             EnterTransition.None togetherWith ExitTransition.None
                         } else if (targetState != FreedomPage.NONE) {
-                            (slideInHorizontally(tween(300, easing = FEase)) { dir * it / 8 } + fadeIn(tween(220, easing = FEase))) togetherWith
-                                fadeOut(tween(120))
+                            (slideInHorizontally(FMotion.standard(IntOffset.VisibilityThreshold)) { dir * it / 8 } +
+                                fadeIn(tween(200, easing = FEase))) togetherWith
+                                fadeOut(tween(120, easing = FExitEase))
                         } else {
                             fadeIn(tween(1)) togetherWith
-                                (slideOutHorizontally(tween(240, easing = FEase)) { dir * it / 8 } + fadeOut(tween(200)))
+                                (slideOutHorizontally(FMotion.exit()) { dir * it / 8 } + fadeOut(FMotion.exit()))
                         }
                     },
                     label = "subpage",
@@ -821,11 +832,11 @@ private fun navItems(showAdmin: Boolean): List<NavItem> = buildList {
 
 /** One tab button, shared by the bottom bar and the side rail. */
 @Composable
-private fun NavButton(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -> Unit, modifier: Modifier) {
+private fun NavButton(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -> Unit, topPad: Dp, modifier: Modifier) {
     val p = FreedomUi.palette
     val tint by animateColorAsState(
         targetValue = if (selected) p.text else p.text3,
-        animationSpec = if (LocalReduceMotion.current) snap() else tween(200, easing = FEase),
+        animationSpec = if (LocalReduceMotion.current) snap() else FMotion.fast(),
         label = "navTint",
     )
     val source = remember { MutableInteractionSource() }
@@ -840,19 +851,21 @@ private fun NavButton(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -
             )
             .semantics { contentDescription = item.label },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
     ) {
-        FIcon(
-            name = item.icon,
-            tint = tint,
-            size = 22.dp,
-            stroke = if (selected) 1.8f else 1.6f,
-            modifier = Modifier.graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(topPad))
+        Box(Modifier.height(NAV_PILL_HEIGHT), contentAlignment = Alignment.Center) {
+            FIcon(
+                name = item.icon,
+                tint = tint,
+                size = 22.dp,
+                stroke = if (selected) 1.8f else 1.6f,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            )
+        }
+        Spacer(Modifier.height(2.dp))
         Text(
             text = item.label,
             color = tint,
@@ -883,15 +896,28 @@ private fun FreedomNavRail(
         ) {
             FreedomMark(tint = p.text, size = 28.dp)
             Spacer(Modifier.height(28.dp))
-            for (item in navItems(showAdmin)) key(item.tab) {
-                NavButton(
-                    item = item,
-                    selected = item.tab == current,
-                    onSelect = onSelect,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(72.dp),
-                )
+            val items = navItems(showAdmin)
+            val index = items.indexOfFirst { it.tab == current }.coerceAtLeast(0)
+            val pillY by animateDpAsState(
+                targetValue = NAV_RAIL_ITEM_HEIGHT * index + NAV_RAIL_TOP_PAD,
+                animationSpec = fSpring(Dp.VisibilityThreshold),
+                label = "railPill",
+            )
+            Box(Modifier.fillMaxWidth()) {
+                NavPill(Modifier.align(Alignment.TopCenter).offset { IntOffset(0, pillY.roundToPx()) })
+                Column(Modifier.fillMaxWidth()) {
+                    for (item in items) key(item.tab) {
+                        NavButton(
+                            item = item,
+                            selected = item.tab == current,
+                            onSelect = onSelect,
+                            topPad = NAV_RAIL_TOP_PAD,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(NAV_RAIL_ITEM_HEIGHT),
+                        )
+                    }
+                }
             }
         }
         Box(
@@ -923,25 +949,62 @@ private fun FreedomNavBar(
                 .height(1.dp)
                 .background(p.line),
         )
-        Row(
+        val items = navItems(showAdmin)
+        val index = items.indexOfFirst { it.tab == current }.coerceAtLeast(0)
+        BoxWithConstraints(
             modifier = Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .height(64.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            for (item in navItems(showAdmin)) key(item.tab) {
-                NavButton(
-                    item = item,
-                    selected = item.tab == current,
-                    onSelect = onSelect,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
+            val itemWidth = maxWidth / items.size
+            // offset {} follows the layout direction, like the Row below, so RTL needs nothing extra.
+            val pillX by animateDpAsState(
+                targetValue = itemWidth * index + (itemWidth - NAV_PILL_WIDTH) / 2,
+                animationSpec = fSpring(Dp.VisibilityThreshold),
+                label = "navPill",
+            )
+            NavPill(Modifier.offset(x = pillX, y = NAV_BAR_TOP_PAD))
+            Row(Modifier.fillMaxSize()) {
+                for (item in items) key(item.tab) {
+                    NavButton(
+                        item = item,
+                        selected = item.tab == current,
+                        onSelect = onSelect,
+                        topPad = NAV_BAR_TOP_PAD,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    )
+                }
             }
         }
     }
+}
+
+private val NAV_PILL_WIDTH = 56.dp
+private val NAV_PILL_HEIGHT = 32.dp
+private val NAV_BAR_TOP_PAD = 8.dp
+private val NAV_RAIL_TOP_PAD = 12.dp
+private val NAV_RAIL_ITEM_HEIGHT = 72.dp
+
+/** The pill behind the selected tab's icon; it slides to the new tab on a spring. */
+@Composable
+private fun NavPill(modifier: Modifier) {
+    Box(
+        modifier
+            .size(NAV_PILL_WIDTH, NAV_PILL_HEIGHT)
+            .clip(CircleShape)
+            .background(FreedomUi.palette.surface2),
+    )
+}
+
+/** Position of a tab in the navigation order, so tab changes can slide the right way. */
+private fun tabOrder(tab: FreedomTab): Int = when (tab) {
+    FreedomTab.KONTROL, FreedomTab.TESHIS -> 0
+    FreedomTab.KALKAN -> 1
+    FreedomTab.HESAP -> 2
+    FreedomTab.ADMIN -> 3
 }
 
 // ==================================================================================

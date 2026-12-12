@@ -36,6 +36,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -233,6 +236,47 @@ val FreedomTypography: Typography = Typography().let { t ->
 
 /** Standard ease for state changes (fast out, gentle settle). */
 internal val FEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+/** Ease for content that leaves: moves off quickly, then settles. */
+internal val FExitEase = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+
+/**
+ * The app's motion values in one place, so every screen moves with the same rhythm.
+ * Position, size and scale use springs (they can be interrupted and retargeted mid-flight);
+ * colour and alpha use short tweens. Every helper below collapses to an instant change when
+ * reduce motion is on (the in-app setting or the system animator scale set to off).
+ */
+internal object FMotion {
+    /** Press feedback, colour and icon changes. */
+    const val FAST_MS = 140
+    /** Content that leaves the screen. */
+    const val EXIT_MS = 180
+    /** Delay between items when a list first appears, and how many items get one. */
+    const val STAGGER_MS = 35
+    const val STAGGER_MAX_ITEMS = 6
+    /** Distance content travels when the tab changes. */
+    val TAB_SHIFT = 8.dp
+
+    fun <T> standard(visibilityThreshold: T? = null): SpringSpec<T> =
+        spring(dampingRatio = 0.85f, stiffness = 380f, visibilityThreshold = visibilityThreshold)
+
+    fun <T> emphasis(visibilityThreshold: T? = null): SpringSpec<T> =
+        spring(dampingRatio = 0.72f, stiffness = 300f, visibilityThreshold = visibilityThreshold)
+
+    fun <T> fast(delayMillis: Int = 0): TweenSpec<T> = tween(FAST_MS, delayMillis, FEase)
+
+    fun <T> exit(): TweenSpec<T> = tween(EXIT_MS, easing = FExitEase)
+}
+
+/** Standard spring, or an instant change under reduce motion. */
+@Composable
+internal fun <T> fSpring(visibilityThreshold: T? = null): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) snap() else FMotion.standard(visibilityThreshold)
+
+/** Emphasised spring (connect button, moments of success), or instant under reduce motion. */
+@Composable
+internal fun <T> fSpringEmphasis(visibilityThreshold: T? = null): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) snap() else FMotion.emphasis(visibilityThreshold)
 
 internal const val PRO_PRICE_LABEL = "$2.99"
 internal const val BRAND_PRO = "Pro"
