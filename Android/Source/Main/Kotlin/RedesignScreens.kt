@@ -95,7 +95,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -105,6 +108,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -481,179 +485,420 @@ private fun MainShell(
     }
     val watchVideo = { reward.start(signedIn) }
 
+    val tabTarget = when {
+        activeTab == FreedomTab.TESHIS -> FreedomTab.KONTROL
+        activeTab == FreedomTab.ADMIN && !settings.showsAdmin -> FreedomTab.KONTROL
+        else -> activeTab
+    }
+    val selectTab: (FreedomTab) -> Unit = { tab ->
+        page = FreedomPage.NONE
+        actions.selectTab(tab)
+    }
+
+    val tabsContent: @Composable (Modifier) -> Unit = { contentModifier ->
+        AnimatedContent(
+            targetState = tabTarget,
+            transitionSpec = {
+                if (reduceMotion) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    fadeIn(tween(220, delayMillis = 60, easing = FEase)) togetherWith fadeOut(tween(110))
+                }
+            },
+            label = "tabs",
+            modifier = contentModifier,
+        ) { tab ->
+            when (tab) {
+                FreedomTab.KONTROL, FreedomTab.TESHIS -> HomeTab(
+                    vpn = vpn,
+                    settings = settings,
+                    diagnostics = diagnostics,
+                    proActive = proActive,
+                    profile = profile,
+                    onToggle = actions.toggleVpn,
+                    onSelectFree = { actions.selectRoute(TunnelMode.DIRECT_DPI) },
+                    onSelectVpn = {
+                        if (proActive) actions.selectRoute(TunnelMode.FREEDOM_CLOUD) else openPaywall()
+                    },
+                    onOpenPaywall = openPaywall,
+                )
+                FreedomTab.KALKAN -> ShieldTab(
+                    settings = settings,
+                    leakAudit = leakAudit,
+                    proActive = proActive,
+                    onSetStrictDns = actions.setStrictDns,
+                    onSetWebRtc = { on ->
+                        if (settings.tunnelMode == TunnelMode.DIRECT_DPI && on && !proActive) openPaywall() else actions.setWebRtc(on)
+                    },
+                    onSetBypassGames = actions.setBypassGames,
+                    onOpen = { page = it },
+                )
+                FreedomTab.HESAP -> AccountTab(
+                    settings = settings,
+                    profile = profile,
+                    proActive = proActive,
+                    busy = cloudBusy,
+                    rewardWorking = reward.working,
+                    onGoogle = actions.googleSignIn,
+                    onGoPro = goPro,
+                    onWatchVideo = watchVideo,
+                    onSignOut = actions.signOut,
+                    onOpen = { target ->
+                        if (target == FreedomPage.CONNECTION_TEST) actions.openConnectionTest()
+                        page = target
+                    },
+                )
+                FreedomTab.ADMIN -> AdminPanelScreen(
+                    stats = adminStats,
+                    users = adminUsers,
+                    busy = cloudBusy,
+                    statusMessage = adminStatus,
+                    onRefresh = actions.adminRefresh,
+                    onToggleAdmin = actions.adminToggleRole,
+                    onToggleBan = actions.adminToggleBan,
+                    onGrantPlan = actions.adminGrantPlan,
+                    onSaveMaintenance = actions.adminSaveMaintenance,
+                    onSaveAnnouncement = actions.adminSaveAnnouncement,
+                )
+            }
+        }
+    }
+
+    val subpageContent: @Composable (FreedomPage) -> Unit = { target ->
+        val back = { page = FreedomPage.NONE }
+        val pageModifier = Modifier
+            .fillMaxSize()
+            .background(p.bg)
+            .systemBarsPadding()
+            .displayCutoutPadding()
+        when (target) {
+            FreedomPage.NONE -> Box(Modifier)
+            FreedomPage.EXCLUDE_APPS -> Box(pageModifier) {
+                ExcludeAppsPage(excluded = settings.bypassApps, onChange = actions.setBypassApps, onBack = back)
+            }
+            FreedomPage.SECURITY_CHECK -> Box(pageModifier) {
+                SecurityCheckPage(audit = leakAudit, onRun = actions.runLeakAudit, onBack = back)
+            }
+            FreedomPage.SECURITY_DEVICES -> Box(pageModifier) {
+                SecurityDevicesPage(
+                    profile = profile,
+                    signedIn = signedIn,
+                    account = account,
+                    onNotice = onNotice,
+                    onDeleteAccount = actions.deleteAccount,
+                    onBack = back,
+                )
+            }
+            FreedomPage.SETTINGS -> Box(pageModifier) {
+                SettingsPage(
+                    settings = settings,
+                    currentLanguageTag = currentLanguageTag,
+                    themeMode = themeMode,
+                    autoConnect = autoConnect,
+                    actions = actions,
+                    onBack = back,
+                )
+            }
+            FreedomPage.PAYWALL -> Box(pageModifier) {
+                PaywallPage(
+                    proActive = proActive,
+                    rewardAvailable = reward.available || !signedIn,
+                    working = reward.working,
+                    onGoPro = goPro,
+                    onWatchVideo = watchVideo,
+                    onClose = back,
+                )
+            }
+            FreedomPage.CONNECTION_TEST -> Box(pageModifier) {
+                ConnectionTestPage(
+                    settings = settings,
+                    vpn = vpn,
+                    diagnostics = diagnostics,
+                    onSaveTargets = actions.saveDiagnosticTargets,
+                    onRun = actions.runDiagnostics,
+                    onCopyReport = actions.copyDiagnosticReport,
+                    onBack = back,
+                )
+            }
+            FreedomPage.BLOCKER -> Box(pageModifier) {
+                BlockerPage(settings = settings, vpn = vpn, onChange = actions.setBlocker, onBack = back)
+            }
+            FreedomPage.LEGAL -> LegalPage(initialTab = LEGAL_TAB_PRIVACY, onBack = back)
+        }
+    }
+
+    val fold = rememberFold()
+    val density = LocalDensity.current
+    var origin by remember { mutableStateOf(Offset.Zero) }
+
     Box(Modifier.fillMaxSize()) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .displayCutoutPadding(),
+                .displayCutoutPadding()
+                .onGloballyPositioned { origin = it.positionInWindow() },
         ) {
-            LiveAnnouncementBanner(status = systemStatus)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                AnimatedContent(
-                    targetState = when {
-                        activeTab == FreedomTab.TESHIS -> FreedomTab.KONTROL
-                        activeTab == FreedomTab.ADMIN && !settings.showsAdmin -> FreedomTab.KONTROL
-                        else -> activeTab
-                    },
-                    transitionSpec = {
-                        if (reduceMotion) {
-                            EnterTransition.None togetherWith ExitTransition.None
-                        } else {
-                            fadeIn(tween(220, delayMillis = 60, easing = FEase)) togetherWith fadeOut(tween(110))
+            val localFold = fold?.toLocal(origin, density)
+            val layout = shellLayoutFor(maxWidth, maxHeight, localFold)
+            val showAdmin = settings.showsAdmin
+            when (layout) {
+                ShellLayout.COMPACT -> Column(Modifier.fillMaxSize()) {
+                    LiveAnnouncementBanner(status = systemStatus)
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        tabsContent(Modifier.widthIn(max = 560.dp))
+                    }
+                    FreedomNavBar(activeTab = activeTab, showAdmin = showAdmin, onSelect = selectTab)
+                }
+                ShellLayout.TABLETOP -> Column(Modifier.fillMaxSize()) {
+                    // Half-open on a table: everything to read sits above the hinge, the tab bar
+                    // sits on the flat half below it, and nothing is drawn across the crease.
+                    val fl = localFold ?: return@Column
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(fl.start),
+                    ) {
+                        LiveAnnouncementBanner(status = systemStatus)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.TopCenter,
+                        ) {
+                            tabsContent(Modifier.widthIn(max = 560.dp))
                         }
-                    },
-                    label = "tabs",
-                    modifier = Modifier.widthIn(max = 560.dp),
-                ) { tab ->
-                    when (tab) {
-                        FreedomTab.KONTROL, FreedomTab.TESHIS -> HomeTab(
-                            vpn = vpn,
-                            settings = settings,
-                            diagnostics = diagnostics,
-                            proActive = proActive,
-                            profile = profile,
-                            onToggle = actions.toggleVpn,
-                            onSelectFree = { actions.selectRoute(TunnelMode.DIRECT_DPI) },
-                            onSelectVpn = {
-                                if (proActive) actions.selectRoute(TunnelMode.FREEDOM_CLOUD) else openPaywall()
-                            },
-                            onOpenPaywall = openPaywall,
-                        )
-                        FreedomTab.KALKAN -> ShieldTab(
-                            settings = settings,
-                            leakAudit = leakAudit,
-                            proActive = proActive,
-                            onSetStrictDns = actions.setStrictDns,
-                            onSetWebRtc = { on ->
-                                if (settings.tunnelMode == TunnelMode.DIRECT_DPI && on && !proActive) openPaywall() else actions.setWebRtc(on)
-                            },
-                            onSetBypassGames = actions.setBypassGames,
-                            onOpen = { page = it },
-                        )
-                        FreedomTab.HESAP -> AccountTab(
-                            settings = settings,
-                            profile = profile,
-                            proActive = proActive,
-                            busy = cloudBusy,
-                            rewardWorking = reward.working,
-                            onGoogle = actions.googleSignIn,
-                            onGoPro = goPro,
-                            onWatchVideo = watchVideo,
-                            onSignOut = actions.signOut,
-                            onOpen = { target ->
-                                if (target == FreedomPage.CONNECTION_TEST) actions.openConnectionTest()
-                                page = target
-                            },
-                        )
-                        FreedomTab.ADMIN -> AdminPanelScreen(
-                            stats = adminStats,
-                            users = adminUsers,
-                            busy = cloudBusy,
-                            statusMessage = adminStatus,
-                            onRefresh = actions.adminRefresh,
-                            onToggleAdmin = actions.adminToggleRole,
-                            onToggleBan = actions.adminToggleBan,
-                            onGrantPlan = actions.adminGrantPlan,
-                            onSaveMaintenance = actions.adminSaveMaintenance,
-                            onSaveAnnouncement = actions.adminSaveAnnouncement,
-                        )
+                    }
+                    Spacer(Modifier.height(fl.end - fl.start))
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FreedomNavBar(activeTab = activeTab, showAdmin = showAdmin, onSelect = selectTab)
+                    }
+                }
+                ShellLayout.RAIL, ShellLayout.TWO_PANE -> Row(Modifier.fillMaxSize()) {
+                    FreedomNavRail(activeTab = activeTab, showAdmin = showAdmin, onSelect = selectTab)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    ) {
+                        LiveAnnouncementBanner(status = systemStatus)
+                        if (layout == ShellLayout.RAIL) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.TopCenter,
+                            ) {
+                                tabsContent(Modifier.widthIn(max = 600.dp))
+                            }
+                        } else {
+                            TwoPane(
+                                fold = localFold?.takeIf { it.vertical && it.separating },
+                                railWidth = NAV_RAIL_WIDTH,
+                                list = { tabsContent(Modifier.fillMaxSize()) },
+                                detail = {
+                                    AnimatedContent(
+                                        targetState = page,
+                                        transitionSpec = {
+                                            if (reduceMotion) {
+                                                EnterTransition.None togetherWith ExitTransition.None
+                                            } else {
+                                                fadeIn(tween(220, delayMillis = 40, easing = FEase)) togetherWith fadeOut(tween(110))
+                                            }
+                                        },
+                                        label = "detail",
+                                    ) { target ->
+                                        if (target == FreedomPage.NONE) DetailPlaceholder() else subpageContent(target)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
-            FreedomNavBar(
-                activeTab = activeTab,
-                showAdmin = settings.showsAdmin,
-                onSelect = { tab ->
-                    page = FreedomPage.NONE
-                    actions.selectTab(tab)
-                },
-            )
-        }
 
-        // Subpages slide in a few dp from the trailing edge and fade; back slides them away.
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                val dir = if (rtl) -1 else 1
-                if (reduceMotion) {
-                    EnterTransition.None togetherWith ExitTransition.None
-                } else if (targetState != FreedomPage.NONE) {
-                    (slideInHorizontally(tween(300, easing = FEase)) { dir * it / 8 } + fadeIn(tween(220, easing = FEase))) togetherWith
-                        fadeOut(tween(120))
-                } else {
-                    fadeIn(tween(1)) togetherWith
-                        (slideOutHorizontally(tween(240, easing = FEase)) { dir * it / 8 } + fadeOut(tween(200)))
-                }
-            },
-            label = "subpage",
-        ) { target ->
-            val back = { page = FreedomPage.NONE }
-            val pageModifier = Modifier
-                .fillMaxSize()
-                .background(p.bg)
-                .systemBarsPadding()
-                .displayCutoutPadding()
-            when (target) {
-                FreedomPage.NONE -> Box(Modifier)
-                FreedomPage.EXCLUDE_APPS -> Box(pageModifier) {
-                    ExcludeAppsPage(excluded = settings.bypassApps, onChange = actions.setBypassApps, onBack = back)
-                }
-                FreedomPage.SECURITY_CHECK -> Box(pageModifier) {
-                    SecurityCheckPage(audit = leakAudit, onRun = actions.runLeakAudit, onBack = back)
-                }
-                FreedomPage.SECURITY_DEVICES -> Box(pageModifier) {
-                    SecurityDevicesPage(
-                        profile = profile,
-                        signedIn = signedIn,
-                        account = account,
-                        onNotice = onNotice,
-                        onDeleteAccount = actions.deleteAccount,
-                        onBack = back,
-                    )
-                }
-                FreedomPage.SETTINGS -> Box(pageModifier) {
-                    SettingsPage(
-                        settings = settings,
-                        currentLanguageTag = currentLanguageTag,
-                        themeMode = themeMode,
-                        autoConnect = autoConnect,
-                        actions = actions,
-                        onBack = back,
-                    )
-                }
-                FreedomPage.PAYWALL -> Box(pageModifier) {
-                    PaywallPage(
-                        proActive = proActive,
-                        rewardAvailable = reward.available || !signedIn,
-                        working = reward.working,
-                        onGoPro = goPro,
-                        onWatchVideo = watchVideo,
-                        onClose = back,
-                    )
-                }
-                FreedomPage.CONNECTION_TEST -> Box(pageModifier) {
-                    ConnectionTestPage(
-                        settings = settings,
-                        vpn = vpn,
-                        diagnostics = diagnostics,
-                        onSaveTargets = actions.saveDiagnosticTargets,
-                        onRun = actions.runDiagnostics,
-                        onCopyReport = actions.copyDiagnosticReport,
-                        onBack = back,
-                    )
-                }
-                FreedomPage.BLOCKER -> Box(pageModifier) {
-                    BlockerPage(settings = settings, vpn = vpn, onChange = actions.setBlocker, onBack = back)
-                }
-                FreedomPage.LEGAL -> LegalPage(initialTab = LEGAL_TAB_PRIVACY, onBack = back)
+            // On narrow screens subpages slide in a few dp from the trailing edge and fade;
+            // back slides them away. In two-pane they open on the right instead.
+            if (layout != ShellLayout.TWO_PANE) {
+                AnimatedContent(
+                    targetState = page,
+                    transitionSpec = {
+                        val dir = if (rtl) -1 else 1
+                        if (reduceMotion) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else if (targetState != FreedomPage.NONE) {
+                            (slideInHorizontally(tween(300, easing = FEase)) { dir * it / 8 } + fadeIn(tween(220, easing = FEase))) togetherWith
+                                fadeOut(tween(120))
+                        } else {
+                            fadeIn(tween(1)) togetherWith
+                                (slideOutHorizontally(tween(240, easing = FEase)) { dir * it / 8 } + fadeOut(tween(200)))
+                        }
+                    },
+                    label = "subpage",
+                ) { target -> subpageContent(target) }
             }
         }
+    }
+}
+
+private val NAV_RAIL_WIDTH = 88.dp
+
+/** List on the start side, details on the end side; split at the hinge when there is one. */
+@Composable
+private fun TwoPane(
+    fold: LocalFold?,
+    railWidth: Dp,
+    list: @Composable () -> Unit,
+    detail: @Composable () -> Unit,
+) {
+    val p = FreedomUi.palette
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val hingeStart = fold?.let { it.start - railWidth }
+        val hingeWidth = fold?.let { (it.end - it.start).coerceAtLeast(0.dp) } ?: 0.dp
+        val useHinge = hingeStart != null && hingeStart >= 280.dp && maxWidth - hingeStart - hingeWidth >= 280.dp
+        val listWidth = when {
+            useHinge -> hingeStart!!
+            else -> (maxWidth * 0.42f).coerceIn(320.dp, 480.dp)
+        }
+        Row(Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .width(listWidth)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.TopCenter,
+            ) { list() }
+            if (useHinge) {
+                Spacer(Modifier.width(hingeWidth))
+            } else {
+                Box(
+                    Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .background(p.line),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Box(Modifier.widthIn(max = 640.dp)) { detail() }
+            }
+        }
+    }
+}
+
+/** What the detail pane shows before anything is opened: the mark, quietly. */
+@Composable
+private fun DetailPlaceholder() {
+    val p = FreedomUi.palette
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        FreedomMark(tint = p.line, size = 72.dp)
+    }
+}
+
+private data class NavItem(val tab: FreedomTab, val icon: String, val label: String)
+
+@Composable
+private fun navItems(showAdmin: Boolean): List<NavItem> = buildList {
+    add(NavItem(FreedomTab.KONTROL, "power", stringResource(R.string.ui_tab_connection)))
+    add(NavItem(FreedomTab.KALKAN, "shield", stringResource(R.string.tab_shield)))
+    add(NavItem(FreedomTab.HESAP, "user", stringResource(R.string.tab_account)))
+    if (showAdmin) add(NavItem(FreedomTab.ADMIN, "gear", FreedomTab.ADMIN.overrideLabel ?: stringResource(FreedomTab.ADMIN.labelRes)))
+}
+
+/** One tab button, shared by the bottom bar and the side rail. */
+@Composable
+private fun NavButton(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -> Unit, modifier: Modifier) {
+    val p = FreedomUi.palette
+    val tint by animateColorAsState(
+        targetValue = if (selected) p.text else p.text3,
+        animationSpec = if (LocalReduceMotion.current) snap() else tween(200, easing = FEase),
+        label = "navTint",
+    )
+    val source = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(source, 0.9f)
+    Column(
+        modifier = modifier
+            .clickable(
+                interactionSource = source,
+                indication = null,
+                role = Role.Tab,
+                onClick = { onSelect(item.tab) },
+            )
+            .semantics { contentDescription = item.label },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        FIcon(
+            name = item.icon,
+            tint = tint,
+            size = 22.dp,
+            stroke = if (selected) 1.8f else 1.6f,
+            modifier = Modifier.graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = item.label,
+            color = tint,
+            fontSize = 11.5.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun FreedomNavRail(
+    activeTab: FreedomTab,
+    showAdmin: Boolean,
+    onSelect: (FreedomTab) -> Unit,
+) {
+    val p = FreedomUi.palette
+    val current = if (activeTab == FreedomTab.TESHIS) FreedomTab.KONTROL else activeTab
+    Row(Modifier.fillMaxHeight()) {
+        Column(
+            modifier = Modifier
+                .width(NAV_RAIL_WIDTH)
+                .fillMaxHeight()
+                .background(p.bg)
+                .padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            FreedomMark(tint = p.text, size = 28.dp)
+            Spacer(Modifier.height(28.dp))
+            for (item in navItems(showAdmin)) key(item.tab) {
+                NavButton(
+                    item = item,
+                    selected = item.tab == current,
+                    onSelect = onSelect,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(72.dp),
+                )
+            }
+        }
+        Box(
+            Modifier
+                .width(1.dp)
+                .fillMaxHeight()
+                .background(p.line),
+        )
     }
 }
 
@@ -664,12 +909,6 @@ private fun FreedomNavBar(
     onSelect: (FreedomTab) -> Unit,
 ) {
     val p = FreedomUi.palette
-    val tabs = buildList {
-        add(Triple(FreedomTab.KONTROL, "power", stringResource(R.string.ui_tab_connection)))
-        add(Triple(FreedomTab.KALKAN, "shield", stringResource(R.string.tab_shield)))
-        add(Triple(FreedomTab.HESAP, "user", stringResource(R.string.tab_account)))
-        if (showAdmin) add(Triple(FreedomTab.ADMIN, "gear", FreedomTab.ADMIN.overrideLabel ?: stringResource(FreedomTab.ADMIN.labelRes)))
-    }
     val current = if (activeTab == FreedomTab.TESHIS) FreedomTab.KONTROL else activeTab
     Column(
         modifier = Modifier
@@ -690,49 +929,15 @@ private fun FreedomNavBar(
                 .height(64.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            for ((tab, icon, label) in tabs) key(tab) {
-                val selected = tab == current
-                val tint by animateColorAsState(
-                    targetValue = if (selected) p.text else p.text3,
-                    animationSpec = if (LocalReduceMotion.current) snap() else tween(200, easing = FEase),
-                    label = "navTint",
-                )
-                val source = remember { MutableInteractionSource() }
-                val scale = rememberPressScale(source, 0.9f)
-                Column(
+            for (item in navItems(showAdmin)) key(item.tab) {
+                NavButton(
+                    item = item,
+                    selected = item.tab == current,
+                    onSelect = onSelect,
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
-                        .clickable(
-                            interactionSource = source,
-                            indication = null,
-                            role = Role.Tab,
-                            onClick = { onSelect(tab) },
-                        )
-                        .semantics { contentDescription = label },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    FIcon(
-                        name = icon,
-                        tint = tint,
-                        size = 22.dp,
-                        stroke = if (selected) 1.8f else 1.6f,
-                        modifier = Modifier.graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                        },
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = label,
-                        color = tint,
-                        fontSize = 11.5.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                        .fillMaxHeight(),
+                )
             }
         }
     }

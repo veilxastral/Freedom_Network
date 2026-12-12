@@ -18,7 +18,8 @@ import android.net.TrafficStats
 import android.os.Build
 import android.os.Process
 import android.view.HapticFeedbackConstants
-import androidx.activity.compose.BackHandler
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -90,6 +91,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -133,6 +135,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.coroutines.cancellation.CancellationException
 
 // ==================================================================================
 // TOKENS
@@ -754,10 +757,38 @@ internal fun FSubpage(
 ) {
     val p = FreedomUi.palette
     val backLabel = stringResource(R.string.ui_back)
-    BackHandler(onBack = onBack)
+    val reduceMotion = LocalReduceMotion.current
+    // Predictive back (Android 14+): while the back gesture is held the page shrinks and leans
+    // toward the edge it is being swiped from, so the user sees where back will take them.
+    // Older versions and a cancelled gesture simply leave the page as it was.
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    var fromLeftEdge by remember { mutableStateOf(true) }
+    PredictiveBackHandler { events ->
+        try {
+            events.collect { e ->
+                backProgress = e.progress
+                fromLeftEdge = e.swipeEdge == BackEventCompat.EDGE_LEFT
+            }
+            onBack()
+        } catch (e: CancellationException) {
+            backProgress = 0f
+            throw e
+        }
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
+            .graphicsLayer {
+                val t = if (reduceMotion) 0f else backProgress
+                if (t > 0f) {
+                    val s = 1f - 0.08f * t
+                    scaleX = s
+                    scaleY = s
+                    translationX = (if (fromLeftEdge) 1f else -1f) * 16.dp.toPx() * t
+                    shape = RoundedCornerShape(28.dp * t)
+                    clip = true
+                }
+            }
             .background(p.bg),
     ) {
         Box(
