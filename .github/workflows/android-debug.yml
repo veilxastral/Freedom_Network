@@ -23,29 +23,22 @@ jobs:
       GRADLE_VERSION: "9.9.1"
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Install Android platform, build tools and NDK
-        run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses > /dev/null || true
-          BT=$("$SDKM" --list 2>/dev/null | grep -oE 'build-tools;37\.[0-9.]+' | sort -V | tail -1)
-          echo "build tools: ${BT:-none found}"
-          "$SDKM" --install "platforms;${ANDROID_PLATFORM}" "${BT:-build-tools;37.0.0}" "ndk;${ANDROID_NDK_VERSION}" > /dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
-          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/platforms"
+        run: .github/ci/run.sh .github/ci/sdk.sh
 
       - name: Set up Rust (version pinned in Native/rust-toolchain.toml)
         working-directory: Native
         run: |
-          rustup toolchain install
-          rustup target add aarch64-linux-android
+          ../.github/ci/run.sh rustup toolchain install
+          ../.github/ci/run.sh rustup target add aarch64-linux-android
           cargo --version
 
       - name: Cache Cargo
@@ -58,7 +51,7 @@ jobs:
           key: cargo-debug-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version: "stable"
           cache: false
@@ -66,18 +59,7 @@ jobs:
       - name: Build Xray bridge (fxcore.aar)
         id: xray
         continue-on-error: true
-        working-directory: Native/XrayMobile
-        run: |
-          go install golang.org/x/mobile/cmd/gomobile@latest
-          go install golang.org/x/mobile/cmd/gobind@latest
-          export PATH="$PATH:$(go env GOPATH)/bin"
-          go mod tidy
-          go get golang.org/x/mobile/bind
-          gomobile init
-          mkdir -p "$GITHUB_WORKSPACE/Android/libs"
-          gomobile bind -target=android/arm64 -androidapi 24 -trimpath \
-            -ldflags="-s -w -buildid=" -o "$GITHUB_WORKSPACE/Android/libs/fxcore.aar" .
-          ls -la "$GITHUB_WORKSPACE/Android/libs"
+        run: .github/ci/run.sh .github/ci/xray.sh
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -85,7 +67,9 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
       - name: Build debug APK
-        run: gradle --no-daemon --stacktrace :Android:assembleDebug
+        env:
+          CI_TAIL: "120"
+        run: .github/ci/run.sh gradle --no-daemon --stacktrace :Android:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
