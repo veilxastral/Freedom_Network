@@ -35,6 +35,12 @@
     <Content Include="Assets\AppMark.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- The Rust connection engine (Native/WinBridge), built by CI before this project. -->
+    <Content Include="..\..\Native\target\x86_64-pc-windows-msvc\release\freedom_win.dll"
+             Condition="Exists('..\..\Native\target\x86_64-pc-windows-msvc\release\freedom_win.dll')"
+             Link="freedom_win.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\AppIcon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

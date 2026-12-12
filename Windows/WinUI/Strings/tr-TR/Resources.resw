@@ -11,15 +11,40 @@
   <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Korumayı bağla</value></data>
   <data name="NotConnected.Text" xml:space="preserve"><value>Bağlı değil</value></data>
   <data name="ClickToConnect.Text" xml:space="preserve"><value>Bağlanmak için tıkla</value></data>
-  <data name="EngineNotice.Title" xml:space="preserve"><value>Bu test sürümünde henüz yok</value></data>
-  <data name="EngineNotice.Message" xml:space="preserve"><value>Bağlantı motoru bir sonraki güncellemede geliyor. Mod ve Kalkan seçimlerin şimdiden kaydediliyor.</value></data>
   <data name="SectionMode.Text" xml:space="preserve"><value>Mod</value></data>
   <data name="ModeBypass.Text" xml:space="preserve"><value>Engel aşma</value></data>
   <data name="ModeBypassSub.Text" xml:space="preserve"><value>Ücretsiz · bu bilgisayarda</value></data>
   <data name="ModeVpn.Text" xml:space="preserve"><value>Tam VPN</value></data>
   <data name="ModeVpnSub.Text" xml:space="preserve"><value>Tüm trafik şifreli</value></data>
-  <data name="Download.Text" xml:space="preserve"><value>İndirme</value></data>
-  <data name="Upload.Text" xml:space="preserve"><value>Yükleme</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Süre</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Bağlantılar</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Gecikme</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Korumasız</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Bağlanıyor…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Korunuyor</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Trafik kilitli</value></data>
+  <data name="PillError" xml:space="preserve"><value>Bağlantı hatası</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Bağlı değil</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Bağlanıyor…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Bağlı</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Trafik kilitli</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Bağlanmak için tıkla</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Yeniden denemek için tıkla</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Genelde birkaç saniye sürer.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Engel aşma, tarayıcılar gibi Windows proxy ayarını izleyen uygulamalarda açık.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Sunucuya ulaşılamıyor, güvenliğin için trafik durduruldu.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Korumayı bağla</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Korumayı kes</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Bağlantı motoru bulunamadı</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll, FreedomNetwork.exe ile aynı klasörde olmalı. Zip'in tamamını yeniden çıkar.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Tam VPN için Pro gerekiyor</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Giriş yakında gelecek bir güncellemeyle açılacak. O zamana kadar Engel aşma'yı seç.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Bağlanılamadı</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Motor başlamayı reddetti.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Motordan yanıt gelmedi</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Yeniden dene. Tekrarlarsa uygulamayı yeniden başlat.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows proxy ayarı değiştirilemedi</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Muhtemelen bir kurum politikası. Bu bilgisayardaki uygulamalar Freedom Network'ten geçmiyor.</value></data>
   <data name="NavShieldTitle.Text" xml:space="preserve"><value>Kalkan</value></data>
   <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Şu anki koruma</value></data>
   <data name="ShieldAllOn" xml:space="preserve"><value>Tüm korumalar açık.</value></data>

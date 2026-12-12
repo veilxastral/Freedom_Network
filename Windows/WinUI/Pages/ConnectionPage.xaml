@@ -5,6 +5,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="Transparent">
 
+    <Page.Resources>
+        <Storyboard x:Key="Breathe" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity"
+                             From="1" To="0.45" Duration="0:0:0.9">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Page.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" Padding="{StaticResource FnPagePadding}" Spacing="24">
             <StackPanel.ChildrenTransitions>
@@ -40,11 +51,11 @@
             <StackPanel HorizontalAlignment="Center" Spacing="4">
                 <TextBlock x:Name="HeadlineText" x:Uid="NotConnected" HorizontalAlignment="Center"
                            FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
-                <TextBlock x:Uid="ClickToConnect" HorizontalAlignment="Center"
-                           FontSize="14" Foreground="{ThemeResource FnText2}" />
+                <TextBlock x:Name="SubText" x:Uid="ClickToConnect" HorizontalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap" MaxWidth="460" FontSize="14" Foreground="{ThemeResource FnText2}" />
             </StackPanel>
 
-            <InfoBar x:Name="EngineNotice" x:Uid="EngineNotice" Severity="Informational" IsOpen="False" IsClosable="True" />
+            <InfoBar x:Name="Notice" IsOpen="False" IsClosable="True" />
 
             <!-- Mode -->
             <StackPanel>
@@ -73,22 +84,29 @@
                 </Border>
             </StackPanel>
 
-            <!-- Traffic -->
+            <!-- Live numbers -->
             <Border Style="{StaticResource FnCard}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="1" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock x:Uid="Download" FontSize="13" Foreground="{ThemeResource FnText3}" />
-                        <TextBlock x:Name="DownText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                        <TextBlock x:Uid="StatTime" FontSize="13" Foreground="{ThemeResource FnText3}" />
+                        <TextBlock x:Name="TimeText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
                     </StackPanel>
                     <Rectangle Grid.Column="1" Fill="{ThemeResource FnLine}" Margin="0,2" />
                     <StackPanel Grid.Column="2" Spacing="4" Padding="20,0,0,0">
-                        <TextBlock x:Uid="Upload" FontSize="13" Foreground="{ThemeResource FnText3}" />
-                        <TextBlock x:Name="UpText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                        <TextBlock x:Uid="StatConnections" FontSize="13" Foreground="{ThemeResource FnText3}" />
+                        <TextBlock x:Name="ConnText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="3" Fill="{ThemeResource FnLine}" Margin="0,2" />
+                    <StackPanel Grid.Column="4" Spacing="4" Padding="20,0,0,0">
+                        <TextBlock x:Uid="StatPing" FontSize="13" Foreground="{ThemeResource FnText3}" />
+                        <TextBlock x:Name="PingText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
                     </StackPanel>
                 </Grid>
             </Border>

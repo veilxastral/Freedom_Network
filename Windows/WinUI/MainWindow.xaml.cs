@@ -36,6 +36,9 @@ public sealed partial class MainWindow : Window
         SizeToScreen();
 
         Navigate("connection");
+
+        // Put Windows' proxy setting back before the app goes away.
+        Closed += (_, _) => ConnectionService.StopNow();
     }
 
     // Mica on Windows 11, acrylic where Mica isn't available, plain app colour on anything older.

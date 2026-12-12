@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "Server", "WinApp"]
+members = [".", "Server", "WinApp", "WinBridge"]
 default-members = ["."]
 resolver = "3"
 

@@ -1,0 +1,30 @@
+[package]
+name = "freedom-winbridge"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Freedom Network connection engine for the WinUI 3 Windows app: the Native/WinApp engine behind a small C ABI (freedom_win.dll)"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+name = "freedom_win"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+# Same set as Native/WinApp, without the egui window.
+[dependencies]
+base64 = "0.22"
+freedom = { path = ".." }
+getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+zeroize = "1.8"
+
+[target.'cfg(not(windows))'.dependencies]
+chacha20poly1305 = "0.10"
+
+[lints]
+workspace = true

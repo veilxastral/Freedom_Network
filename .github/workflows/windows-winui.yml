@@ -1,4 +1,4 @@
-# Freedom Network for Windows 10 and 11 (WinUI 3): builds a self-contained x64 test zip on every change to Windows/WinUI.
+# Freedom Network for Windows 10 and 11 (WinUI 3): builds the Rust engine DLL and a self-contained x64 test zip.
 name: Windows app (WinUI 3)
 
 on:
@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths:
       - "Windows/WinUI/**"
+      - "Native/WinBridge/**"
+      - "Native/WinApp/src/**"
+      - "Native/*.rs"
+      - "Native/Cargo.*"
+      - "Native/rust-toolchain.toml"
       - ".github/workflows/windows-winui.yml"
 
 permissions:
@@ -24,6 +29,32 @@ jobs:
       - name: Check out
         uses: actions/checkout@v5
 
+      - name: Set up Rust (version pinned in Native/rust-toolchain.toml)
+        shell: bash
+        working-directory: Native
+        run: |
+          ../.github/ci/run.sh rustup toolchain install
+          cargo --version
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Native/target
+          key: cargo-winbridge-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
+
+      - name: Build the connection engine (freedom_win.dll)
+        shell: bash
+        working-directory: Native
+        env:
+          CI_TAIL: "80"
+        run: |
+          ../.github/ci/run.sh cargo build -p freedom-winbridge --release \
+            --target x86_64-pc-windows-msvc --message-format short
+          ls -la target/x86_64-pc-windows-msvc/release/freedom_win.dll
+
       - name: Set up .NET 8
         uses: actions/setup-dotnet@v4
         with:
@@ -40,7 +71,7 @@ jobs:
         shell: pwsh
         run: |
           $dir = "$env:RUNNER_TEMP/FreedomNetwork"
-          foreach ($f in @("FreedomNetwork.exe", "resources.pri", "Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
+          foreach ($f in @("FreedomNetwork.exe", "freedom_win.dll", "resources.pri", "Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
             if (-not (Test-Path (Join-Path $dir $f))) { Write-Error "missing $f"; exit 1 }
           }
           $size = (Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB
