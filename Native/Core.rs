@@ -5535,10 +5535,97 @@ pub mod adblock {
         "bidvertiser.com",
     ];
 
+    /// Sign-in, robot-check, card-check (3-D Secure), payment and phone-essential hosts that the
+    /// blocker never blocks, whatever the user picks. Blocking any of them breaks logging in or
+    /// paying on a site, which costs the user more than one tracker that gets through.
+    /// Each entry also covers its subdomains, so entries stay narrow: no blocked host may sit under
+    /// one (checked by a test).
+    const NEVER_BLOCK_DOMAINS: &[&str] = &[
+        // Google sign-in, Google's robot check, push messages and the phone's own network checks.
+        "accounts.google.com",
+        "accounts.youtube.com",
+        "oauth2.googleapis.com",
+        "openidconnect.googleapis.com",
+        "securetoken.googleapis.com",
+        "identitytoolkit.googleapis.com",
+        "apis.google.com",
+        "ssl.gstatic.com",
+        "www.gstatic.com",
+        "www.google.com",
+        "recaptcha.net",
+        "android.clients.google.com",
+        "play.googleapis.com",
+        "mtalk.google.com",
+        "fcm.googleapis.com",
+        "firebaseinstallations.googleapis.com",
+        "connectivitycheck.gstatic.com",
+        "connectivitycheck.android.com",
+        "clients3.google.com",
+        "time.android.com",
+        // Apple ID.
+        "appleid.apple.com",
+        "idmsa.apple.com",
+        "gsa.apple.com",
+        "iforgot.apple.com",
+        "appleid.cdn-apple.com",
+        // Microsoft accounts and work or school sign-in.
+        "login.microsoftonline.com",
+        "login.microsoft.com",
+        "login.live.com",
+        "login.windows.net",
+        "account.live.com",
+        "account.microsoft.com",
+        "aadcdn.msauth.net",
+        "aadcdn.msftauth.net",
+        "logincdn.msauth.net",
+        "b2clogin.com",
+        // Other common sign-in services.
+        "www.facebook.com",
+        "m.facebook.com",
+        "graph.facebook.com",
+        "api.twitter.com",
+        "api.x.com",
+        "github.com",
+        "accounts.spotify.com",
+        "login.yahoo.com",
+        "login.steampowered.com",
+        "steamcommunity.com",
+        "okta.com",
+        "oktacdn.com",
+        "auth0.com",
+        "onelogin.com",
+        "duosecurity.com",
+        "pingidentity.com",
+        "amazoncognito.com",
+        "giris.turkiye.gov.tr",
+        // Robot checks.
+        "hcaptcha.com",
+        "challenges.cloudflare.com",
+        "arkoselabs.com",
+        "funcaptcha.com",
+        "geetest.com",
+        // Payments and card checks.
+        "paypal.com",
+        "paypalobjects.com",
+        "stripe.com",
+        "stripe.network",
+        "adyen.com",
+        "braintreegateway.com",
+        "braintree-api.com",
+        "cardinalcommerce.com",
+        "arcot.com",
+        "3dsecure.io",
+        "klarna.com",
+        "iyzipay.com",
+        "iyzico.com",
+        "paytr.com",
+    ];
+
     const MAX_RECENT_BLOCKED: usize = 20;
 
     struct AdblockState {
         block_trie: DomainTrie,
+        never_block: DomainTrie,
         allowlist: RwLock<(DomainTrie, Vec<String>)>,
         allowlist_non_empty: std::sync::atomic::AtomicBool,
         recent_blocked: RwLock<std::collections::VecDeque<String>>,
@@ -5568,8 +5655,14 @@ pub mod adblock {
             for &d in MALWARE_DOMAINS {
                 trie.insert(d, Category::Malware);
             }
+            let mut never_block = DomainTrie::default();
+            for &d in NEVER_BLOCK_DOMAINS {
+                // The trie only reports nodes with a category; the value itself is unused here.
+                never_block.insert(d, Category::Ads);
+            }
             AdblockState {
                 block_trie: trie,
+                never_block,
                 allowlist: RwLock::new((DomainTrie::default(), Vec::new())),
                 allowlist_non_empty: std::sync::atomic::AtomicBool::new(false),
                 recent_blocked: RwLock::new(std::collections::VecDeque::with_capacity(
@@ -5602,6 +5695,9 @@ pub mod adblock {
 
     #[inline]
     fn is_allowlisted(st: &AdblockState, normalized: &str) -> bool {
+        if st.never_block.match_host(normalized).is_some() {
+            return true;
+        }
         if !st.allowlist_non_empty.load(Ordering::Acquire) {
             return false;
         }
@@ -5687,6 +5783,29 @@ pub mod adblock {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         *guard = (trie, normalized_list);
         st.allowlist_non_empty.store(non_empty, Ordering::Release);
+    }
+
+    /// True when `host` is a sign-in, robot-check, payment or phone-essential host that is never blocked.
+    pub fn is_never_blocked(host: &str) -> bool {
+        let norm = normalize_host(host);
+        !norm.is_empty() && state().never_block.match_host(&norm).is_some()
+    }
+
+    /// Every built-in block entry with its category, for consistency tests.
+    #[cfg(test)]
+    pub(crate) fn block_entries() -> Vec<(&'static str, Category)> {
+        let mut out = Vec::new();
+        out.extend(ADS_DOMAINS.iter().map(|&d| (d, Category::Ads)));
+        out.extend(TRACKER_DOMAINS.iter().map(|&d| (d, Category::Trackers)));
+        out.extend(OEM_TELEMETRY_DOMAINS.iter().map(|&d| (d, Category::OemTelemetry)));
+        out.extend(MALWARE_DOMAINS.iter().map(|&d| (d, Category::Malware)));
+        out
+    }
+
+    /// The built-in never-block list, for consistency tests.
+    #[cfg(test)]
+    pub(crate) fn never_block_entries() -> &'static [&'static str] {
+        NEVER_BLOCK_DOMAINS
     }
 
     /// Returns a snapshot of the current runtime allowlist.

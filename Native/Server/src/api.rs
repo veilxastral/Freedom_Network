@@ -468,9 +468,10 @@ fn build_user_profile_json(user: &UserRecord, ctx: &ApiContext) -> serde_json::V
 fn issue_session_pair(
     user: &UserRecord,
     device_name: &str,
+    device_key: &str,
     ctx: &ApiContext,
 ) -> Result<(String, String), String> {
-    issue_session_pair_with(user, device_name, false, false, ctx)
+    issue_session_pair_with(user, device_name, false, false, device_key, ctx)
 }
 
 /// The one account that may use /v1/admin, and only from a Google sign-in.
@@ -483,8 +484,16 @@ fn issue_session_pair_with(
     device_name: &str,
     admin: bool,
     panel: bool,
+    device_key: &str,
     ctx: &ApiContext,
 ) -> Result<(String, String), String> {
+    // A key the app sent but that cannot be read leaves the session untied rather than
+    // refusing the sign-in.
+    let device_key = if device_key.trim().is_empty() {
+        String::new()
+    } else {
+        crate::security::normalize_device_key(device_key).unwrap_or_default()
+    };
     let refresh_raw = generate_random_token_b64()?;
     let family_id = generate_random_token_b64()?;
     let refresh_hash = sha256_hex(refresh_raw.as_bytes());
@@ -498,6 +507,7 @@ fn issue_session_pair_with(
         device_name,
         admin,
         panel,
+        device_key,
     )?;
     Ok((access, refresh_raw))
 }
@@ -508,6 +518,8 @@ struct RegisterReq {
     password: String,
     #[serde(default)]
     device_name: String,
+    #[serde(default)]
+    device_key: String,
 }
 
 fn handle_register(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
@@ -548,7 +560,7 @@ fn handle_register(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
             return;
         }
     };
-    match issue_session_pair(&user, &r.device_name, ctx) {
+    match issue_session_pair(&user, &r.device_name, &r.device_key, ctx) {
         Ok((access, refresh)) => write_json(
             stream,
             201,
@@ -568,6 +580,8 @@ struct LoginReq {
     password: String,
     #[serde(default)]
     device_name: String,
+    #[serde(default)]
+    device_key: String,
     #[serde(default)]
     totp_code: Option<String>,
 }
@@ -624,7 +638,7 @@ fn handle_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
     if !totp_gate(&user, r.totp_code.as_deref(), stream, ctx) {
         return;
     }
-    match issue_session_pair(&user, &r.device_name, ctx) {
+    match issue_session_pair(&user, &r.device_name, &r.device_key, ctx) {
         Ok((access, refresh)) => write_json(
             stream,
             200,
@@ -643,6 +657,8 @@ struct GoogleLoginReq {
     id_token: String,
     #[serde(default)]
     device_name: String,
+    #[serde(default)]
+    device_key: String,
     #[serde(default)]
     totp_code: Option<String>,
 }
@@ -692,7 +708,7 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         return;
     }
     let admin = is_panel_owner(&user);
-    match issue_session_pair_with(&user, &r.device_name, admin, false, ctx) {
+    match issue_session_pair_with(&user, &r.device_name, admin, false, &r.device_key, ctx) {
         Ok((access, refresh)) => write_json(
             stream,
             200,
@@ -759,7 +775,7 @@ fn handle_admin_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiConte
     if !totp_gate(&user, r.totp_code.as_deref(), stream, ctx) {
         return;
     }
-    match issue_session_pair_with(&user, ADMIN_PANEL_DEVICE, true, true, ctx) {
+    match issue_session_pair_with(&user, ADMIN_PANEL_DEVICE, true, true, "", ctx) {
         Ok((access, refresh)) => {
             eprintln!("[admin] panel sign-in for user {}", user.id);
             write_json(
@@ -779,6 +795,35 @@ fn handle_admin_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiConte
 #[derive(Deserialize)]
 struct RefreshReq {
     refresh_token: String,
+    /// This phone's public key, signature and signing time (see `security::verify_device_proof`).
+    #[serde(default)]
+    device_key: String,
+    #[serde(default)]
+    device_proof: String,
+    #[serde(default)]
+    device_ts: u64,
+}
+
+/// Decides whether a refresh may go ahead for the session in `rec`.
+///
+/// A session tied to a phone needs that phone's signature. A session not yet tied (older app)
+/// is tied now when the app sends a key with a valid signature, and otherwise still refreshes.
+fn check_refresh_device(rec: &crate::store::RefreshTokenRecord, r: &RefreshReq) -> Result<Option<String>, String> {
+    let now = now_unix();
+    if !rec.device_key.is_empty() {
+        return if crate::security::verify_device_proof(&rec.device_key, &r.refresh_token, r.device_ts, &r.device_proof, now) {
+            Ok(None)
+        } else {
+            Err("Bu oturum başka bir cihaza ait — tekrar giriş yapın".to_owned())
+        };
+    }
+    if r.device_key.trim().is_empty() || r.device_proof.trim().is_empty() {
+        return Ok(None);
+    }
+    match crate::security::normalize_device_key(&r.device_key) {
+        Ok(key) if crate::security::verify_device_proof(&key, &r.refresh_token, r.device_ts, &r.device_proof, now) => Ok(Some(key)),
+        _ => Ok(None),
+    }
 }
 
 fn handle_refresh(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
@@ -803,7 +848,9 @@ fn handle_refresh(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
     let (user_id, family_id) =
         match ctx
             .store
-            .rotate_refresh_token(&old_hash, new_hash, REFRESH_TOKEN_TTL_SECS)
+            .rotate_refresh_token(&old_hash, new_hash, REFRESH_TOKEN_TTL_SECS, |rec| {
+                check_refresh_device(rec, &r)
+            })
         {
             Ok(res) => res,
             Err(e) => {

@@ -766,6 +766,7 @@ mod tests {
                 "Yönetim paneli (web)",
                 true,
                 true,
+                String::new(),
             )
             .expect("admin session");
         let now = now_unix();

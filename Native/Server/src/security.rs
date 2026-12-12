@@ -427,3 +427,107 @@ pub fn parse_rfc3339_unix(ts: &str) -> Option<u64> {
     let secs = days * 86_400 + hour * 3_600 + min * 60 + sec;
     u64::try_from(secs).ok()
 }
+
+// ── Device-bound sessions ────────────────────────────────────────────────────────────────────
+//
+// The Android app keeps a P-256 key in its Keystore and sends the public half (X.509
+// SubjectPublicKeyInfo, base64) at sign-in. Refreshes are signed with the private half, so a
+// copied refresh token cannot be used from another device.
+
+/// DER prefix of a P-256 SubjectPublicKeyInfo; the 65-byte uncompressed point follows it.
+const P256_SPKI_PREFIX: [u8; 26] = [
+    0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a,
+    0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00,
+];
+
+/// How far a device's clock may be from the server's when it signs a refresh.
+pub const DEVICE_PROOF_MAX_SKEW_SECS: u64 = 600;
+
+/// Checks a base64 P-256 public key sent by the app and returns it in the stored form
+/// (standard base64 of the 65-byte uncompressed point).
+pub fn normalize_device_key(spki_b64: &str) -> Result<String, String> {
+    use base64::engine::general_purpose::STANDARD;
+    let der = STANDARD
+        .decode(spki_b64.trim())
+        .map_err(|_| "Cihaz anahtarı okunamadı".to_owned())?;
+    let point = match der.len() {
+        91 if der[..26] == P256_SPKI_PREFIX => &der[26..],
+        65 => &der[..],
+        _ => return Err("Cihaz anahtarı desteklenmiyor".to_owned()),
+    };
+    if point[0] != 0x04 {
+        return Err("Cihaz anahtarı desteklenmiyor".to_owned());
+    }
+    Ok(STANDARD.encode(point))
+}
+
+/// The exact text the app signs for a refresh.
+pub fn device_refresh_message(refresh_token: &str, ts: u64) -> String {
+    format!("freedom-refresh-v1\n{refresh_token}\n{ts}")
+}
+
+/// Verifies a refresh signature (DER ECDSA over SHA-256) made with `stored_key`.
+pub fn verify_device_proof(stored_key: &str, refresh_token: &str, ts: u64, proof_b64: &str, now: u64) -> bool {
+    use base64::engine::general_purpose::STANDARD;
+    use ring::signature::{ECDSA_P256_SHA256_ASN1, UnparsedPublicKey};
+    if ts.abs_diff(now) > DEVICE_PROOF_MAX_SKEW_SECS {
+        return false;
+    }
+    let (Ok(point), Ok(sig)) = (STANDARD.decode(stored_key), STANDARD.decode(proof_b64.trim())) else {
+        return false;
+    };
+    let msg = device_refresh_message(refresh_token, ts);
+    UnparsedPublicKey::new(&ECDSA_P256_SHA256_ASN1, point)
+        .verify(msg.as_bytes(), &sig)
+        .is_ok()
+}
+
+#[cfg(test)]
+mod device_key_tests {
+    use super::*;
+    use base64::Engine as _;
+    use base64::engine::general_purpose::STANDARD;
+    use ring::rand::SystemRandom;
+    use ring::signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair, KeyPair};
+
+    fn phone_key() -> (EcdsaKeyPair, String) {
+        let rng = SystemRandom::new();
+        let pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng).expect("key");
+        let pair = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, pkcs8.as_ref(), &rng).expect("pair");
+        let mut spki = P256_SPKI_PREFIX.to_vec();
+        spki.extend_from_slice(pair.public_key().as_ref());
+        (pair, STANDARD.encode(spki))
+    }
+
+    fn sign(pair: &EcdsaKeyPair, token: &str, ts: u64) -> String {
+        let sig = pair
+            .sign(&SystemRandom::new(), device_refresh_message(token, ts).as_bytes())
+            .expect("sign");
+        STANDARD.encode(sig.as_ref())
+    }
+
+    #[test]
+    fn refresh_signed_by_the_phone_passes_and_others_fail() {
+        let (pair, spki) = phone_key();
+        let stored = normalize_device_key(&spki).expect("spki");
+        let now = 1_800_000_000;
+        let proof = sign(&pair, "refresh-a", now);
+        assert!(verify_device_proof(&stored, "refresh-a", now, &proof, now));
+        // Another token, another time, a stale signature or another phone's key all fail.
+        assert!(!verify_device_proof(&stored, "refresh-b", now, &proof, now));
+        assert!(!verify_device_proof(&stored, "refresh-a", now + 1, &proof, now));
+        assert!(!verify_device_proof(&stored, "refresh-a", now, &proof, now + DEVICE_PROOF_MAX_SKEW_SECS + 1));
+        let (_, other_spki) = phone_key();
+        let other = normalize_device_key(&other_spki).expect("other");
+        assert!(!verify_device_proof(&other, "refresh-a", now, &proof, now));
+        assert!(!verify_device_proof(&stored, "refresh-a", now, "not base64", now));
+    }
+
+    #[test]
+    fn device_key_forms() {
+        let (_, spki) = phone_key();
+        assert!(normalize_device_key(&spki).is_ok());
+        assert!(normalize_device_key("").is_err());
+        assert!(normalize_device_key(&STANDARD.encode([1u8; 40])).is_err());
+    }
+}

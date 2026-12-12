@@ -232,6 +232,11 @@ pub struct RefreshTokenRecord {
     /// Session of the web admin panel (short, not extended on refresh).
     #[serde(default)]
     pub panel: bool,
+    /// Public key (base64, uncompressed P-256 point) of the phone this session belongs to.
+    /// Empty for sessions from older apps or the web panel. Once set, every refresh must be
+    /// signed with the matching private key, which never leaves that phone's Keystore.
+    #[serde(default)]
+    pub device_key: String,
 }
 
 /// One device allowed on the Xray transports (see `xray.rs`).
@@ -504,6 +509,7 @@ impl AccountStore {
         device_name: &str,
         admin: bool,
         panel: bool,
+        device_key: String,
     ) -> Result<(), String> {
         let now = now_unix();
         let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
@@ -519,17 +525,23 @@ impl AccountStore {
             last_seen: now,
             admin,
             panel,
+            device_key,
         });
         self.persist_locked(&st).map_err(|e| e.to_string())
     }
 
     /// Rotates a refresh token. If an already-revoked token is presented (stolen token reuse),
     /// immediately revokes the ENTIRE token family!
+    ///
+    /// `device_check` sees the live record before anything changes. It refuses the refresh with
+    /// an error (nothing is rotated), or approves it and may return a device key to tie a
+    /// not-yet-tied session to.
     pub fn rotate_refresh_token(
         &self,
         old_hash: &str,
         new_hash: String,
         ttl_secs: u64,
+        device_check: impl FnOnce(&RefreshTokenRecord) -> Result<Option<String>, String>,
     ) -> Result<(i64, String), String> {
         let now = now_unix();
         let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
@@ -556,6 +568,8 @@ impl AccountStore {
             let _ = self.persist_locked(&st);
             return Err("Oturum süresi doldu — tekrar giriş yapın".to_owned());
         }
+        let bind = device_check(&rec)?;
+        let device_key = if rec.device_key.is_empty() { bind.unwrap_or_default() } else { rec.device_key.clone() };
         st.refresh_tokens[pos].revoked = true;
         st.refresh_tokens.push(RefreshTokenRecord {
             token_hash: new_hash,
@@ -569,6 +583,7 @@ impl AccountStore {
             last_seen: now,
             admin: rec.admin,
             panel: rec.panel,
+            device_key,
         });
         self.persist_locked(&st).map_err(|e| e.to_string())?;
         Ok((rec.user_id, rec.family_id))

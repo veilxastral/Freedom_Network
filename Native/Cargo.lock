@@ -877,6 +877,7 @@ dependencies = [
  "freedom",
  "getrandom 0.3.4",
  "hmac",
+ "ring",
  "rsa",
  "serde",
  "serde_json",

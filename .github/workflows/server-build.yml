@@ -60,6 +60,13 @@ jobs:
           CI_TAIL: "60"
         run: ../.github/ci/run.sh cargo test -p freedom-server --message-format short
 
+      - name: Run core ad blocker tests
+        working-directory: Native
+        continue-on-error: true
+        env:
+          CI_TAIL: "60"
+        run: ../.github/ci/run.sh cargo test -p freedom --lib adblock --message-format short
+
       - name: Package
         run: |
           mkdir -p out

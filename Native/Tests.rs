@@ -4101,6 +4101,50 @@ fn adblock_categorized_trie_and_subdomains() {
 }
 
 #[test]
+fn adblock_never_blocks_sign_in_captcha_or_payment_hosts() {
+    let _g = ADBLOCK_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    adblock::set_allowlist(&[]);
+    adblock::set_categories(true, true, true, true);
+
+    // No built-in block entry may sit under a never-block entry, or the two lists contradict.
+    for (blocked, _) in adblock::block_entries() {
+        assert!(
+            !adblock::is_never_blocked(blocked),
+            "{blocked} is both blocked and on the never-block list"
+        );
+    }
+
+    // Every never-block host and its subdomains pass with every category switched on.
+    for &host in adblock::never_block_entries() {
+        assert!(!adblock::check_domain(host, false).blocked, "{host} was blocked");
+        let sub = format!("x.{host}");
+        assert!(!adblock::check_domain(&sub, false).blocked, "{sub} was blocked");
+    }
+    for host in [
+        "ACCOUNTS.GOOGLE.COM.",
+        "login.microsoftonline.com",
+        "appleid.apple.com",
+        "newassets.hcaptcha.com",
+        "challenges.cloudflare.com",
+        "js.stripe.com",
+        "centinelapi.cardinalcommerce.com",
+        "www.paypal.com",
+        "giris.turkiye.gov.tr",
+    ] {
+        assert!(adblock::is_never_blocked(host), "{host} should never be blocked");
+        assert!(!adblock::check_domain(host, false).blocked, "{host} was blocked");
+    }
+
+    // Trackers next to sign-in hosts stay blocked.
+    assert!(adblock::check_domain("pixel.facebook.com", false).blocked);
+    assert!(adblock::check_domain("metrics.apple.com", false).blocked);
+    assert!(adblock::check_domain("analytics.google.com", false).blocked);
+    assert!(adblock::check_domain("firebaselogging-pa.googleapis.com", false).blocked);
+}
+
+#[test]
 fn adblock_safe_defaults_and_cname_category_guard() {
     let _g = ADBLOCK_TEST_LOCK
         .lock()

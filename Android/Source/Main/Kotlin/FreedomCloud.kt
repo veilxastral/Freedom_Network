@@ -335,30 +335,42 @@ object FreedomCloudApi {
         return name.ifBlank { "Android" }.take(60)
     }
 
+    /** Sends this phone's public key so the new session is tied to it (see DeviceKey). */
+    private fun JSONObject.putDeviceKey(): JSONObject =
+        DeviceKey.publicKeyB64()?.let { put("device_key", it) } ?: this
+
     private fun JSONObject.putCode(totpCode: String?): JSONObject =
         if (totpCode.isNullOrBlank()) this else put("totp_code", totpCode.trim())
 
-    suspend fun register(apiBase: String, email: String, password: String): Result<CloudAuthResult> =
+    // Keystore work for the device key stays off the main thread.
+    suspend fun register(apiBase: String, email: String, password: String): Result<CloudAuthResult> = withContext(Dispatchers.IO) {
         requestJson(
             "POST",
             "${cleanBase(apiBase)}/v1/auth/register",
-            JSONObject().put("email", email.trim()).put("password", password).put("device_name", deviceName()),
+            JSONObject().put("email", email.trim()).put("password", password).put("device_name", deviceName())
+                .putDeviceKey(),
         ).map { parseAuthResult(it) }
+    }
 
-    suspend fun login(apiBase: String, email: String, password: String, totpCode: String? = null): Result<CloudAuthResult> =
+    // Keystore work for the device key stays off the main thread.
+    suspend fun login(apiBase: String, email: String, password: String, totpCode: String? = null): Result<CloudAuthResult> = withContext(Dispatchers.IO) {
         requestJson(
             "POST",
             "${cleanBase(apiBase)}/v1/auth/login",
             JSONObject().put("email", email.trim()).put("password", password)
-                .put("device_name", deviceName()).putCode(totpCode),
+                .put("device_name", deviceName()).putDeviceKey().putCode(totpCode),
         ).map { parseAuthResult(it) }
+    }
 
-    suspend fun loginWithGoogle(apiBase: String, idToken: String, totpCode: String? = null): Result<CloudAuthResult> =
+    // Keystore work for the device key stays off the main thread.
+    suspend fun loginWithGoogle(apiBase: String, idToken: String, totpCode: String? = null): Result<CloudAuthResult> = withContext(Dispatchers.IO) {
         requestJson(
             "POST",
             "${cleanBase(apiBase)}/v1/auth/google",
-            JSONObject().put("id_token", idToken.trim()).put("device_name", deviceName()).putCode(totpCode),
+            JSONObject().put("id_token", idToken.trim()).put("device_name", deviceName()).putDeviceKey()
+                .putCode(totpCode),
         ).map { parseAuthResult(it) }
+    }
 
     suspend fun logout(apiBase: String, refreshToken: String): Result<Unit> =
         requestJson(
@@ -422,12 +434,16 @@ object FreedomCloudApi {
             bearer = accessToken,
         ).map { parseProfile(it) }
 
-    suspend fun refresh(apiBase: String, refreshToken: String): Result<CloudAuthResult> =
+    // Keystore work for the device key stays off the main thread.
+    suspend fun refresh(apiBase: String, refreshToken: String): Result<CloudAuthResult> = withContext(Dispatchers.IO) {
         requestJson(
             "POST",
             "${cleanBase(apiBase)}/v1/auth/refresh",
-            JSONObject().put("refresh_token", refreshToken.trim()),
+            JSONObject().put("refresh_token", refreshToken.trim()).apply {
+                DeviceKey.refreshProof(refreshToken.trim())?.forEach { (k, v) -> put(k, v) }
+            },
         ).map { parseAuthResult(it) }
+    }
 
     suspend fun fetchProfile(apiBase: String, accessToken: String): Result<CloudProfile> =
         requestJson("GET", "${cleanBase(apiBase)}/v1/account/me", bearer = accessToken)

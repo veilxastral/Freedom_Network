@@ -13,6 +13,7 @@ base64 = "0.22"
 freedom = { path = ".." }
 getrandom = "0.3"
 hmac = "0.12"
+ring = "0.17"
 rsa = { version = "0.9", features = ["sha2"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
