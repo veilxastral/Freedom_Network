@@ -312,5 +312,5 @@
     <string name="ui_username_saved">Username saved</string>
     <string name="ui_verify">Verify</string>
     <string name="ui_waiting_network">Waiting for network</string>
-    <string name="ui_waiting_network_sub">You're offline. The connection comes back on its own when a network is available.</string>
+    <string name="ui_waiting_network_sub">You\'re offline. The connection comes back on its own when a network is available.</string>
 </resources>
