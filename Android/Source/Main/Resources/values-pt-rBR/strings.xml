@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Até 4 dispositivos</string>
     <string name="feat_stable">Conexão ininterrupta</string>
     <string name="feat_leak">Proteção contra vazamentos</string>
-    <string name="feat_max_speed">Velocidade máxima</string>
-    <string name="feat_max_security">Segurança máxima</string>
-    <string name="feat_devices_6">Até 6 dispositivos</string>
-    <string name="feat_priority">Servidores prioritários</string>
     <string name="plans_title">Planos de assinatura</string>
     <string name="plan_badge_popular">Mais popular</string>
-    <string name="plan_badge_max">Segurança e velocidade máximas</string>
     <string name="plan_active">Plano ativo</string>
     <string name="plan_get_pro">Assinar Freedom Pro</string>
-    <string name="plan_get_max">Assinar Freedom Max</string>
     <string name="maint_continue_free">Continuar com o Freedom Free</string>
     <string name="splash_tagline">SUA REDE. SUA LIBERDADE.</string>
     <string name="splash_starting">Iniciando o Freedom Network…</string>

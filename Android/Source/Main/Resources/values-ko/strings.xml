@@ -139,16 +139,10 @@
     <string name="feat_devices_4">최대 4대 기기</string>
     <string name="feat_stable">끊김 없는 연결</string>
     <string name="feat_leak">유출 방지</string>
-    <string name="feat_max_speed">최고 속도</string>
-    <string name="feat_max_security">최고 수준의 보안</string>
-    <string name="feat_devices_6">최대 6대 기기</string>
-    <string name="feat_priority">우선 서버</string>
     <string name="plans_title">구독 요금제</string>
     <string name="plan_badge_popular">가장 인기</string>
-    <string name="plan_badge_max">최고의 보안 및 속도</string>
     <string name="plan_active">사용 중인 요금제</string>
     <string name="plan_get_pro">Freedom Pro 시작하기</string>
-    <string name="plan_get_max">Freedom Max 시작하기</string>
     <string name="maint_continue_free">Freedom Free로 계속하기</string>
     <string name="splash_tagline">나의 네트워크. 나의 자유.</string>
     <string name="splash_starting">Freedom Network 시작 중…</string>

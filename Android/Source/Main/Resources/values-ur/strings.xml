@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 ڈیوائسز تک</string>
     <string name="feat_stable">بلا رکاوٹ کنیکشن</string>
     <string name="feat_leak">لیک سے تحفظ</string>
-    <string name="feat_max_speed">زیادہ سے زیادہ رفتار</string>
-    <string name="feat_max_security">زیادہ سے زیادہ سکیورٹی</string>
-    <string name="feat_devices_6">6 ڈیوائسز تک</string>
-    <string name="feat_priority">ترجیحی سرورز</string>
     <string name="plans_title">سبسکرپشن پلانز</string>
     <string name="plan_badge_popular">سب سے مقبول</string>
-    <string name="plan_badge_max">زیادہ سے زیادہ سکیورٹی اور رفتار</string>
     <string name="plan_active">فعال پلان</string>
     <string name="plan_get_pro">Freedom Pro حاصل کریں</string>
-    <string name="plan_get_max">Freedom Max حاصل کریں</string>
     <string name="maint_continue_free">Freedom Free کے ساتھ جاری رکھیں</string>
     <string name="splash_tagline">آپ کا نیٹ ورک۔ آپ کی آزادی۔</string>
     <string name="splash_starting">Freedom Network شروع ہو رہا ہے…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Hadi vifaa 4</string>
     <string name="feat_stable">Muunganisho usiokatika</string>
     <string name="feat_leak">Kinga dhidi ya uvujaji</string>
-    <string name="feat_max_speed">Kasi ya juu kabisa</string>
-    <string name="feat_max_security">Usalama wa juu kabisa</string>
-    <string name="feat_devices_6">Hadi vifaa 6</string>
-    <string name="feat_priority">Seva za kipaumbele</string>
     <string name="plans_title">Mipango ya usajili</string>
     <string name="plan_badge_popular">Maarufu zaidi</string>
-    <string name="plan_badge_max">Usalama na kasi ya juu kabisa</string>
     <string name="plan_active">Mpango unaotumika</string>
     <string name="plan_get_pro">Pata Freedom Pro</string>
-    <string name="plan_get_max">Pata Freedom Max</string>
     <string name="maint_continue_free">Endelea na Freedom Free</string>
     <string name="splash_tagline">MTANDAO WAKO. UHURU WAKO.</string>
     <string name="splash_starting">Inaanzisha Freedom Network…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">حتى 4 أجهزة</string>
     <string name="feat_stable">اتصال دون انقطاع</string>
     <string name="feat_leak">الحماية من التسريب</string>
-    <string name="feat_max_speed">أقصى سرعة</string>
-    <string name="feat_max_security">أقصى أمان</string>
-    <string name="feat_devices_6">حتى 6 أجهزة</string>
-    <string name="feat_priority">خوادم ذات أولوية</string>
     <string name="plans_title">خطط الاشتراك</string>
     <string name="plan_badge_popular">الأكثر شعبية</string>
-    <string name="plan_badge_max">أقصى أمان وسرعة</string>
     <string name="plan_active">الخطة النشطة</string>
     <string name="plan_get_pro">احصل على Freedom Pro</string>
-    <string name="plan_get_max">احصل على Freedom Max</string>
     <string name="maint_continue_free">المتابعة مع Freedom Free</string>
     <string name="splash_tagline">شبكتك. حريتك.</string>
     <string name="splash_starting">جارٍ تشغيل Freedom Network…</string>

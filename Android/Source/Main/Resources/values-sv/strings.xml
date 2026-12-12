@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Upp till 4 enheter</string>
     <string name="feat_stable">Oavbruten anslutning</string>
     <string name="feat_leak">Läckageskydd</string>
-    <string name="feat_max_speed">Maximal hastighet</string>
-    <string name="feat_max_security">Maximal säkerhet</string>
-    <string name="feat_devices_6">Upp till 6 enheter</string>
-    <string name="feat_priority">Prioriterade servrar</string>
     <string name="plans_title">Prenumerationsplaner</string>
     <string name="plan_badge_popular">Mest populär</string>
-    <string name="plan_badge_max">Maximal säkerhet och hastighet</string>
     <string name="plan_active">Aktiv plan</string>
     <string name="plan_get_pro">Skaffa Freedom Pro</string>
-    <string name="plan_get_max">Skaffa Freedom Max</string>
     <string name="maint_continue_free">Fortsätt med Freedom Free</string>
     <string name="splash_tagline">DITT NÄTVERK. DIN FRIHET.</string>
     <string name="splash_starting">Startar Freedom Network…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">最多 4 台设备</string>
     <string name="feat_stable">不间断连接</string>
     <string name="feat_leak">防泄漏保护</string>
-    <string name="feat_max_speed">最高速度</string>
-    <string name="feat_max_security">最高安全性</string>
-    <string name="feat_devices_6">最多 6 台设备</string>
-    <string name="feat_priority">优先服务器</string>
     <string name="plans_title">订阅方案</string>
     <string name="plan_badge_popular">最受欢迎</string>
-    <string name="plan_badge_max">最高安全性与速度</string>
     <string name="plan_active">当前方案</string>
     <string name="plan_get_pro">获取 Freedom Pro</string>
-    <string name="plan_get_max">获取 Freedom Max</string>
     <string name="maint_continue_free">继续使用 Freedom Free</string>
     <string name="splash_tagline">你的网络，你的自由。</string>
     <string name="splash_starting">正在启动 Freedom Network…</string>

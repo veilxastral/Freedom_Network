@@ -139,16 +139,10 @@
     <string name="feat_devices_4">สูงสุด 4 อุปกรณ์</string>
     <string name="feat_stable">การเชื่อมต่อไม่สะดุด</string>
     <string name="feat_leak">ป้องกันการรั่วไหล</string>
-    <string name="feat_max_speed">ความเร็วสูงสุด</string>
-    <string name="feat_max_security">ความปลอดภัยสูงสุด</string>
-    <string name="feat_devices_6">สูงสุด 6 อุปกรณ์</string>
-    <string name="feat_priority">เซิร์ฟเวอร์ลำดับความสำคัญ</string>
     <string name="plans_title">แพ็กเกจสมาชิก</string>
     <string name="plan_badge_popular">ยอดนิยม</string>
-    <string name="plan_badge_max">ความปลอดภัยและความเร็วสูงสุด</string>
     <string name="plan_active">แพ็กเกจที่ใช้งานอยู่</string>
     <string name="plan_get_pro">รับ Freedom Pro</string>
-    <string name="plan_get_max">รับ Freedom Max</string>
     <string name="maint_continue_free">ดำเนินการต่อด้วย Freedom Free</string>
     <string name="splash_tagline">เครือข่ายของคุณ อิสระของคุณ</string>
     <string name="splash_starting">กำลังเริ่ม Freedom Network…</string>

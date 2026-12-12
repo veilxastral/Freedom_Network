@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Tối đa 4 thiết bị</string>
     <string name="feat_stable">Kết nối không gián đoạn</string>
     <string name="feat_leak">Chống rò rỉ</string>
-    <string name="feat_max_speed">Tốc độ tối đa</string>
-    <string name="feat_max_security">Bảo mật tối đa</string>
-    <string name="feat_devices_6">Tối đa 6 thiết bị</string>
-    <string name="feat_priority">Máy chủ ưu tiên</string>
     <string name="plans_title">Gói đăng ký</string>
     <string name="plan_badge_popular">Phổ biến nhất</string>
-    <string name="plan_badge_max">Bảo mật &amp; tốc độ tối đa</string>
     <string name="plan_active">Gói đang dùng</string>
     <string name="plan_get_pro">Nhận Freedom Pro</string>
-    <string name="plan_get_max">Nhận Freedom Max</string>
     <string name="maint_continue_free">Tiếp tục với Freedom Free</string>
     <string name="splash_tagline">MẠNG CỦA BẠN. TỰ DO CỦA BẠN.</string>
     <string name="splash_starting">Đang khởi động Freedom Network…</string>

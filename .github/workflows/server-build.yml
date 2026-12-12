@@ -1,5 +1,8 @@
 # Freedom Network: builds the freedom-server Linux binary (static, musl) that runs on the VPS.
-# The binary comes out as the artifact freedom-server-linux-x86_64-musl.
+# The binary comes out as the artifact freedom-server-linux-x86_64-musl. When the server tests
+# pass on main, the binary, its SHA256SUMS and the one-command updater (Native/Server/deploy/
+# freedom-update.sh) are also put on the "server-latest" pre-release, so the VPS can download
+# them without a GitHub sign-in.
 name: Server build
 
 on:
@@ -11,7 +14,7 @@ on:
       - ".github/workflows/server-build.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: server-build-${{ github.ref }}
@@ -54,6 +57,7 @@ jobs:
             --target x86_64-unknown-linux-musl --message-format short
 
       - name: Run server tests
+        id: tests
         working-directory: Native
         continue-on-error: true
         env:
@@ -81,3 +85,25 @@ jobs:
           name: freedom-server-linux-x86_64-musl
           path: out/
           retention-days: 14
+
+      - name: Publish to the server-latest pre-release
+        if: github.ref == 'refs/heads/main' && steps.tests.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp Native/Server/deploy/freedom-update.sh out/freedom-update.sh
+          if ! gh release view server-latest >/dev/null 2>&1; then
+            gh release create server-latest --prerelease --target "$GITHUB_SHA" \
+              --title "Sunucu: son derleme" \
+              --notes "Testleri geçen son freedom-server derlemesi. Sunucuda kurmak için freedom-update.sh kullanılır."
+          fi
+          gh release upload server-latest --clobber \
+            out/freedom-server-linux-x86_64-musl out/SHA256SUMS out/freedom-update.sh
+          echo "::notice title=server-latest::$GITHUB_SHA yayımlandı"
+
+      - name: Tests failed, nothing published
+        if: steps.tests.outcome != 'success'
+        run: |
+          echo "::error title=Server tests::cargo test failed; server-latest was not updated"
+          exit 1

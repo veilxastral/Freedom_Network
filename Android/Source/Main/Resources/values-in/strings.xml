@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Hingga 4 perangkat</string>
     <string name="feat_stable">Koneksi tanpa gangguan</string>
     <string name="feat_leak">Perlindungan kebocoran</string>
-    <string name="feat_max_speed">Kecepatan maksimum</string>
-    <string name="feat_max_security">Keamanan maksimum</string>
-    <string name="feat_devices_6">Hingga 6 perangkat</string>
-    <string name="feat_priority">Server prioritas</string>
     <string name="plans_title">Paket langganan</string>
     <string name="plan_badge_popular">Paling populer</string>
-    <string name="plan_badge_max">Keamanan &amp; kecepatan maksimum</string>
     <string name="plan_active">Paket aktif</string>
     <string name="plan_get_pro">Dapatkan Freedom Pro</string>
-    <string name="plan_get_max">Dapatkan Freedom Max</string>
     <string name="maint_continue_free">Lanjutkan dengan Freedom Free</string>
     <string name="splash_tagline">JARINGANMU. KEBEBASANMU.</string>
     <string name="splash_starting">Memulai Freedom Network…</string>

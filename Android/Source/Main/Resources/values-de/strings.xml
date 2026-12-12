@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Bis zu 4 Geräte</string>
     <string name="feat_stable">Unterbrechungsfreie Verbindung</string>
     <string name="feat_leak">Leckschutz</string>
-    <string name="feat_max_speed">Maximale Geschwindigkeit</string>
-    <string name="feat_max_security">Maximale Sicherheit</string>
-    <string name="feat_devices_6">Bis zu 6 Geräte</string>
-    <string name="feat_priority">Prioritätsserver</string>
     <string name="plans_title">Abo-Pläne</string>
     <string name="plan_badge_popular">Am beliebtesten</string>
-    <string name="plan_badge_max">Maximale Sicherheit &amp; Geschwindigkeit</string>
     <string name="plan_active">Aktiver Plan</string>
     <string name="plan_get_pro">Freedom Pro holen</string>
-    <string name="plan_get_max">Freedom Max holen</string>
     <string name="maint_continue_free">Weiter mit Freedom Free</string>
     <string name="splash_tagline">DEIN NETZ. DEINE FREIHEIT.</string>
     <string name="splash_starting">Freedom Network wird gestartet…</string>

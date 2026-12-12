@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Tot 4 apparaten</string>
     <string name="feat_stable">Ononderbroken verbinding</string>
     <string name="feat_leak">Lekbeveiliging</string>
-    <string name="feat_max_speed">Maximale snelheid</string>
-    <string name="feat_max_security">Maximale beveiliging</string>
-    <string name="feat_devices_6">Tot 6 apparaten</string>
-    <string name="feat_priority">Prioriteitsservers</string>
     <string name="plans_title">Abonnementen</string>
     <string name="plan_badge_popular">Meest gekozen</string>
-    <string name="plan_badge_max">Maximale beveiliging en snelheid</string>
     <string name="plan_active">Actief abonnement</string>
     <string name="plan_get_pro">Neem Freedom Pro</string>
-    <string name="plan_get_max">Neem Freedom Max</string>
     <string name="maint_continue_free">Doorgaan met Freedom Free</string>
     <string name="splash_tagline">JOUW NETWERK. JOUW VRIJHEID.</string>
     <string name="splash_starting">Freedom Network wordt gestart…</string>

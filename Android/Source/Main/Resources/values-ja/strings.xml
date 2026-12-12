@@ -139,16 +139,10 @@
     <string name="feat_devices_4">最大4台のデバイス</string>
     <string name="feat_stable">途切れない接続</string>
     <string name="feat_leak">リーク保護</string>
-    <string name="feat_max_speed">最高速度</string>
-    <string name="feat_max_security">最高レベルのセキュリティ</string>
-    <string name="feat_devices_6">最大6台のデバイス</string>
-    <string name="feat_priority">優先サーバー</string>
     <string name="plans_title">サブスクリプションプラン</string>
     <string name="plan_badge_popular">一番人気</string>
-    <string name="plan_badge_max">最高のセキュリティと速度</string>
     <string name="plan_active">利用中のプラン</string>
     <string name="plan_get_pro">Freedom Pro を取得</string>
-    <string name="plan_get_max">Freedom Max を取得</string>
     <string name="maint_continue_free">Freedom Free で続行</string>
     <string name="splash_tagline">あなたのネットワーク。あなたの自由。</string>
     <string name="splash_starting">Freedom Network を起動中…</string>

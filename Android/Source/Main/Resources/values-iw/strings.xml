@@ -139,16 +139,10 @@
     <string name="feat_devices_4">עד 4 מכשירים</string>
     <string name="feat_stable">חיבור ללא הפרעות</string>
     <string name="feat_leak">הגנה מפני דליפות</string>
-    <string name="feat_max_speed">מהירות מרבית</string>
-    <string name="feat_max_security">אבטחה מרבית</string>
-    <string name="feat_devices_6">עד 6 מכשירים</string>
-    <string name="feat_priority">שרתים בעדיפות</string>
     <string name="plans_title">תוכניות מנוי</string>
     <string name="plan_badge_popular">הפופולרי ביותר</string>
-    <string name="plan_badge_max">אבטחה ומהירות מרביות</string>
     <string name="plan_active">תוכנית פעילה</string>
     <string name="plan_get_pro">קבלת Freedom Pro</string>
-    <string name="plan_get_max">קבלת Freedom Max</string>
     <string name="maint_continue_free">המשך עם Freedom Free</string>
     <string name="splash_tagline">הרשת שלך. החופש שלך.</string>
     <string name="splash_starting">מפעיל את Freedom Network…</string>

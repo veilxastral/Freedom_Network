@@ -140,16 +140,10 @@
     <string name="feat_devices_4">Up to 4 devices</string>
     <string name="feat_stable">Uninterrupted connection</string>
     <string name="feat_leak">Leak protection</string>
-    <string name="feat_max_speed">Maximum speed</string>
-    <string name="feat_max_security">Maximum security</string>
-    <string name="feat_devices_6">Up to 6 devices</string>
-    <string name="feat_priority">Priority servers</string>
     <string name="plans_title">Subscription plans</string>
     <string name="plan_badge_popular">Most popular</string>
-    <string name="plan_badge_max">Max security &amp; speed</string>
     <string name="plan_active">Active plan</string>
     <string name="plan_get_pro">Get Freedom Pro</string>
-    <string name="plan_get_max">Get Freedom Max</string>
     <string name="maint_continue_free">Continue with Freedom Free</string>
     <string name="splash_tagline">YOUR NETWORK. YOUR FREEDOM.</string>
     <string name="splash_starting">Starting Freedom Network…</string>

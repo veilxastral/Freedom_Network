@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 tagacha qurilma</string>
     <string name="feat_stable">Uzluksiz ulanish</string>
     <string name="feat_leak">Oqib chiqishdan himoya</string>
-    <string name="feat_max_speed">Maksimal tezlik</string>
-    <string name="feat_max_security">Maksimal xavfsizlik</string>
-    <string name="feat_devices_6">6 tagacha qurilma</string>
-    <string name="feat_priority">Ustuvor serverlar</string>
     <string name="plans_title">Obuna rejalari</string>
     <string name="plan_badge_popular">Eng ommabop</string>
-    <string name="plan_badge_max">Maksimal xavfsizlik va tezlik</string>
     <string name="plan_active">Faol reja</string>
     <string name="plan_get_pro">Freedom Pro olish</string>
-    <string name="plan_get_max">Freedom Max olish</string>
     <string name="maint_continue_free">Freedom Free bilan davom etish</string>
     <string name="splash_tagline">TARMOG‘ING SENIKI. ERKINLIGING SENIKI.</string>
     <string name="splash_starting">Freedom Network ishga tushmoqda…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 పరికరాల వరకు</string>
     <string name="feat_stable">అంతరాయం లేని కనెక్షన్</string>
     <string name="feat_leak">లీక్ రక్షణ</string>
-    <string name="feat_max_speed">గరిష్ట వేగం</string>
-    <string name="feat_max_security">గరిష్ట భద్రత</string>
-    <string name="feat_devices_6">6 పరికరాల వరకు</string>
-    <string name="feat_priority">ప్రాధాన్యత సర్వర్లు</string>
     <string name="plans_title">సబ్‌స్క్రిప్షన్ ప్లాన్లు</string>
     <string name="plan_badge_popular">అత్యంత ప్రజాదరణ</string>
-    <string name="plan_badge_max">గరిష్ట భద్రత &amp; వేగం</string>
     <string name="plan_active">సక్రియ ప్లాన్</string>
     <string name="plan_get_pro">Freedom Pro పొందండి</string>
-    <string name="plan_get_max">Freedom Max పొందండి</string>
     <string name="maint_continue_free">Freedom Free తో కొనసాగండి</string>
     <string name="splash_tagline">మీ నెట్‌వర్క్. మీ స్వేచ్ఛ.</string>
     <string name="splash_starting">Freedom Network ప్రారంభమవుతోంది…</string>

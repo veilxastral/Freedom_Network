@@ -111,7 +111,6 @@ const val DEFAULT_CLOUD_API_BASE = "https://freedom.eaquel.blahaj.tr"
  */
 const val PAYMENTS_ENABLED = false
 const val PRODUCT_ID_PRO_MONTHLY = "freedom_pro_monthly"
-const val PRODUCT_ID_MAX_MONTHLY = "freedom_max_monthly"
 
 val VioletAccent = Color(0xFF8B5CF6)
 // Older cards follow the v2 palette, so the admin and maintenance screens match the theme.
@@ -812,7 +811,6 @@ class FreedomBillingManager(
     private val _plans = MutableStateFlow(
         mapOf(
             PRODUCT_ID_PRO_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_PRO_MONTHLY, PRO_PRICE_LABEL, false),
-            PRODUCT_ID_MAX_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_MAX_MONTHLY, "179,99 ₺ / ay (€3,49)", false),
         ),
     )
     val plans: StateFlow<Map<String, PlayPlanUiInfo>> = _plans.asStateFlow()
@@ -837,7 +835,7 @@ class FreedomBillingManager(
 
     fun querySubscriptions() {
         if (!billingClient.isReady) return
-        val products = listOf(PRODUCT_ID_PRO_MONTHLY, PRODUCT_ID_MAX_MONTHLY).map { id ->
+        val products = listOf(PRODUCT_ID_PRO_MONTHLY).map { id ->
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(id)
                 .setProductType(BillingClient.ProductType.SUBS)
@@ -971,7 +969,7 @@ fun HesapScreen(
     var adStartRequest by remember { mutableIntStateOf(0) }
     var showGiftDialog by remember { mutableStateOf(false) }
     var giftEmail by remember { mutableStateOf("") }
-    var giftTier by remember { mutableStateOf("pro") }
+    val giftTier = "pro"
     var giftDays by remember { mutableStateOf("30") }
     var showServerConfig by remember { mutableStateOf(false) }
     var apiBaseDraft by remember(settings.cloudApiBase) { mutableStateOf(settings.cloudApiBase) }
@@ -1174,7 +1172,6 @@ fun HesapScreen(
             Spacer(Modifier.height(10.dp))
 
             val proPrice = playPlans[PRODUCT_ID_PRO_MONTHLY]?.formattedPrice ?: PRO_PRICE_LABEL
-            val maxPrice = playPlans[PRODUCT_ID_MAX_MONTHLY]?.formattedPrice ?: "179,99 ₺ / ay (€3,49)"
 
             SubscriptionTierCard(
                 title = "Freedom Pro",
@@ -1195,27 +1192,6 @@ fun HesapScreen(
                 },
             )
 
-            Spacer(Modifier.height(12.dp))
-
-            SubscriptionTierCard(
-                title = "Freedom Max",
-                price = maxPrice,
-                badge = stringResource(R.string.plan_badge_max),
-                accent = VioletAccent,
-                features = listOf(
-                    stringResource(R.string.feat_max_speed),
-                    stringResource(R.string.feat_max_security),
-                    stringResource(R.string.feat_devices_6),
-                    stringResource(R.string.feat_priority),
-                    stringResource(R.string.feat_stable),
-                    stringResource(R.string.feat_leak),
-                ),
-                buttonLabel = if (settings.cloudTier == "max") stringResource(R.string.plan_active) else stringResource(R.string.plan_get_max),
-                enabled = !busy && settings.cloudTier != "max",
-                onSubscribe = {
-                    if (PAYMENTS_ENABLED) { onSubscribePlan(PRODUCT_ID_MAX_MONTHLY) } else { showPaymentSoon = true }
-                },
-            )
 
             Spacer(Modifier.height(10.dp))
             Row(
@@ -1362,7 +1338,7 @@ fun HesapScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (canGrantDirectly) {
                         Text(
-                            "Arkadaşının kayıtlı e-postasını gir, anında Freedom Pro veya Max tanımla:",
+                            "Arkadaşının kayıtlı e-postasını gir, anında Freedom Pro tanımla:",
                             color = FreedomColors.TextSecondary,
                             fontSize = 12.5.sp,
                         )
@@ -1374,24 +1350,6 @@ fun HesapScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            listOf("pro" to "Freedom Pro", "max" to "Freedom Max").forEach { (id, lbl) ->
-                                val sel = giftTier == id
-                                val c = if (id == "max") VioletAccent else FreedomColors.Emerald
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (sel) c.copy(alpha = 0.24f) else Color.Transparent)
-                                        .border(1.dp, if (sel) c else FreedomColors.Border, RoundedCornerShape(10.dp))
-                                        .clickable { giftTier = id }
-                                        .padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(lbl, color = if (sel) c else FreedomColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
-                        }
                         OutlinedTextField(
                             value = giftDays,
                             onValueChange = { giftDays = it.filter { ch -> ch.isDigit() } },
@@ -1402,7 +1360,7 @@ fun HesapScreen(
                         )
                     } else {
                         Text(
-                            "Arkadaşlarına Freedom Pro / Max hediye etmek için admin hesabı (eaquelxonline@gmail.com) üzerinden e-postalarına anında plan tanımlayabilirsin.",
+                            "Arkadaşlarına Freedom Pro hediye etmek için admin hesabı (eaquelxonline@gmail.com) üzerinden e-postalarına anında plan tanımlayabilirsin.",
                             color = FreedomColors.TextSecondary,
                             fontSize = 13.sp,
                         )
@@ -2424,9 +2382,6 @@ fun AdminPanelScreen(
                         ) {
                             TextButton(onClick = { onGrantPlan(u.email, "pro", 30) }) {
                                 Text("+Pro", color = FreedomColors.Emerald, fontSize = 11.5.sp)
-                            }
-                            TextButton(onClick = { onGrantPlan(u.email, "max", 30) }) {
-                                Text("+Max", color = VioletAccent, fontSize = 11.5.sp)
                             }
                             TextButton(onClick = { onToggleAdmin(u.email, !u.isAdmin) }) {
                                 Text(if (u.isAdmin) "Admin Al" else "Admin Yap", color = FreedomColors.Warning, fontSize = 11.5.sp)

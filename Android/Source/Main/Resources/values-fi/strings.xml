@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Jopa 4 laitetta</string>
     <string name="feat_stable">Katkeamaton yhteys</string>
     <string name="feat_leak">Vuotosuojaus</string>
-    <string name="feat_max_speed">Maksiminopeus</string>
-    <string name="feat_max_security">Maksimaalinen turvallisuus</string>
-    <string name="feat_devices_6">Jopa 6 laitetta</string>
-    <string name="feat_priority">Ensisijaiset palvelimet</string>
     <string name="plans_title">Tilaussuunnitelmat</string>
     <string name="plan_badge_popular">Suosituin</string>
-    <string name="plan_badge_max">Maksimaalinen turvallisuus ja nopeus</string>
     <string name="plan_active">Aktiivinen suunnitelma</string>
     <string name="plan_get_pro">Hanki Freedom Pro</string>
-    <string name="plan_get_max">Hanki Freedom Max</string>
     <string name="maint_continue_free">Jatka Freedom Freellä</string>
     <string name="splash_tagline">SINUN VERKKOSI. SINUN VAPAUTESI.</string>
     <string name="splash_starting">Freedom Network käynnistyy…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 құрылғыға дейін</string>
     <string name="feat_stable">Үзіліссіз байланыс</string>
     <string name="feat_leak">Ағып кетуден қорғау</string>
-    <string name="feat_max_speed">Максималды жылдамдық</string>
-    <string name="feat_max_security">Максималды қауіпсіздік</string>
-    <string name="feat_devices_6">6 құрылғыға дейін</string>
-    <string name="feat_priority">Басым серверлер</string>
     <string name="plans_title">Жазылым жоспарлары</string>
     <string name="plan_badge_popular">Ең танымал</string>
-    <string name="plan_badge_max">Максималды қауіпсіздік пен жылдамдық</string>
     <string name="plan_active">Белсенді жоспар</string>
     <string name="plan_get_pro">Freedom Pro алу</string>
-    <string name="plan_get_max">Freedom Max алу</string>
     <string name="maint_continue_free">Freedom Free арқылы жалғастыру</string>
     <string name="splash_tagline">СЕНІҢ ЖЕЛІҢ. СЕНІҢ ЕРКІНДІГІҢ.</string>
     <string name="splash_starting">Freedom Network іске қосылуда…</string>

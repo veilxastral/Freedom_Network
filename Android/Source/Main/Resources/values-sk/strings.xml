@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Až 4 zariadenia</string>
     <string name="feat_stable">Neprerušované pripojenie</string>
     <string name="feat_leak">Ochrana pred únikmi</string>
-    <string name="feat_max_speed">Maximálna rýchlosť</string>
-    <string name="feat_max_security">Maximálne zabezpečenie</string>
-    <string name="feat_devices_6">Až 6 zariadení</string>
-    <string name="feat_priority">Prioritné servery</string>
     <string name="plans_title">Predplatné</string>
     <string name="plan_badge_popular">Najpopulárnejšie</string>
-    <string name="plan_badge_max">Maximálna bezpečnosť a rýchlosť</string>
     <string name="plan_active">Aktívny plán</string>
     <string name="plan_get_pro">Získať Freedom Pro</string>
-    <string name="plan_get_max">Získať Freedom Max</string>
     <string name="maint_continue_free">Pokračovať s Freedom Free</string>
     <string name="splash_tagline">TVOJA SIEŤ. TVOJA SLOBODA.</string>
     <string name="splash_starting">Spúšťa sa Freedom Network…</string>

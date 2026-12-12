@@ -139,16 +139,10 @@
     <string name="feat_devices_4">সর্বোচ্চ ৪টি ডিভাইস</string>
     <string name="feat_stable">নিরবচ্ছিন্ন সংযোগ</string>
     <string name="feat_leak">লিক সুরক্ষা</string>
-    <string name="feat_max_speed">সর্বোচ্চ গতি</string>
-    <string name="feat_max_security">সর্বোচ্চ নিরাপত্তা</string>
-    <string name="feat_devices_6">সর্বোচ্চ ৬টি ডিভাইস</string>
-    <string name="feat_priority">অগ্রাধিকার সার্ভার</string>
     <string name="plans_title">সাবস্ক্রিপশন প্ল্যান</string>
     <string name="plan_badge_popular">সবচেয়ে জনপ্রিয়</string>
-    <string name="plan_badge_max">সর্বোচ্চ নিরাপত্তা ও গতি</string>
     <string name="plan_active">সক্রিয় প্ল্যান</string>
     <string name="plan_get_pro">Freedom Pro নিন</string>
-    <string name="plan_get_max">Freedom Max নিন</string>
     <string name="maint_continue_free">Freedom Free দিয়ে চালিয়ে যান</string>
     <string name="splash_tagline">তোমার নেটওয়ার্ক। তোমার স্বাধীনতা।</string>
     <string name="splash_starting">Freedom Network চালু হচ্ছে…</string>

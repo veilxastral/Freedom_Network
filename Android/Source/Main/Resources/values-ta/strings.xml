@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 சாதனங்கள் வரை</string>
     <string name="feat_stable">தடையற்ற இணைப்பு</string>
     <string name="feat_leak">கசிவுப் பாதுகாப்பு</string>
-    <string name="feat_max_speed">அதிகபட்ச வேகம்</string>
-    <string name="feat_max_security">அதிகபட்ச பாதுகாப்பு</string>
-    <string name="feat_devices_6">6 சாதனங்கள் வரை</string>
-    <string name="feat_priority">முன்னுரிமை சேவையகங்கள்</string>
     <string name="plans_title">சந்தா திட்டங்கள்</string>
     <string name="plan_badge_popular">மிகவும் பிரபலமானது</string>
-    <string name="plan_badge_max">அதிகபட்ச பாதுகாப்பு &amp; வேகம்</string>
     <string name="plan_active">செயலில் உள்ள திட்டம்</string>
     <string name="plan_get_pro">Freedom Pro ஐப் பெறுங்கள்</string>
-    <string name="plan_get_max">Freedom Max ஐப் பெறுங்கள்</string>
     <string name="maint_continue_free">Freedom Free உடன் தொடரவும்</string>
     <string name="splash_tagline">உங்கள் நெட்வொர்க். உங்கள் சுதந்திரம்.</string>
     <string name="splash_starting">Freedom Network தொடங்குகிறது…</string>

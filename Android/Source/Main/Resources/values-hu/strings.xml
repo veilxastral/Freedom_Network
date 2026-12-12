@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Akár 4 eszköz</string>
     <string name="feat_stable">Megszakítás nélküli kapcsolat</string>
     <string name="feat_leak">Szivárgásvédelem</string>
-    <string name="feat_max_speed">Maximális sebesség</string>
-    <string name="feat_max_security">Maximális biztonság</string>
-    <string name="feat_devices_6">Akár 6 eszköz</string>
-    <string name="feat_priority">Prioritásos szerverek</string>
     <string name="plans_title">Előfizetési csomagok</string>
     <string name="plan_badge_popular">Legnépszerűbb</string>
-    <string name="plan_badge_max">Maximális biztonság és sebesség</string>
     <string name="plan_active">Aktív csomag</string>
     <string name="plan_get_pro">Freedom Pro megszerzése</string>
-    <string name="plan_get_max">Freedom Max megszerzése</string>
     <string name="maint_continue_free">Folytatás a Freedom Free szolgáltatással</string>
     <string name="splash_tagline">A TE HÁLÓZATOD. A TE SZABADSÁGOD.</string>
     <string name="splash_starting">A Freedom Network indul…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 उपकरणांपर्यंत</string>
     <string name="feat_stable">अखंड कनेक्शन</string>
     <string name="feat_leak">लीक संरक्षण</string>
-    <string name="feat_max_speed">कमाल गती</string>
-    <string name="feat_max_security">कमाल सुरक्षा</string>
-    <string name="feat_devices_6">6 उपकरणांपर्यंत</string>
-    <string name="feat_priority">प्राधान्य सर्व्हर</string>
     <string name="plans_title">सबस्क्रिप्शन प्लॅन</string>
     <string name="plan_badge_popular">सर्वाधिक लोकप्रिय</string>
-    <string name="plan_badge_max">कमाल सुरक्षा आणि गती</string>
     <string name="plan_active">सक्रिय प्लॅन</string>
     <string name="plan_get_pro">Freedom Pro मिळवा</string>
-    <string name="plan_get_max">Freedom Max मिळवा</string>
     <string name="maint_continue_free">Freedom Free सह सुरू ठेवा</string>
     <string name="splash_tagline">तुमचे नेटवर्क. तुमचे स्वातंत्र्य.</string>
     <string name="splash_starting">Freedom Network सुरू होत आहे…</string>

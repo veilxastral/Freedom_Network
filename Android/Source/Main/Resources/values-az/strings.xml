@@ -139,16 +139,10 @@
     <string name="feat_devices_4">4 cihaza qədər</string>
     <string name="feat_stable">Fasiləsiz bağlantı</string>
     <string name="feat_leak">Sızma qorunması</string>
-    <string name="feat_max_speed">Maksimum sürət</string>
-    <string name="feat_max_security">Maksimum təhlükəsizlik</string>
-    <string name="feat_devices_6">6 cihaza qədər</string>
-    <string name="feat_priority">Prioritet serverlər</string>
     <string name="plans_title">Abunəlik planları</string>
     <string name="plan_badge_popular">Ən populyar</string>
-    <string name="plan_badge_max">Maksimum təhlükəsizlik və sürət</string>
     <string name="plan_active">Aktiv plan</string>
     <string name="plan_get_pro">Freedom Pro əldə et</string>
-    <string name="plan_get_max">Freedom Max əldə et</string>
     <string name="maint_continue_free">Freedom Free ilə davam et</string>
     <string name="splash_tagline">ŞƏBƏKƏN SƏNİNDİR. AZADLIĞIN SƏNİNDİR.</string>
     <string name="splash_starting">Freedom Network başladılır…</string>

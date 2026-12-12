@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Do 4 uređaja</string>
     <string name="feat_stable">Neprekinuta veza</string>
     <string name="feat_leak">Zaštita od curenja</string>
-    <string name="feat_max_speed">Maksimalna brzina</string>
-    <string name="feat_max_security">Maksimalna sigurnost</string>
-    <string name="feat_devices_6">Do 6 uređaja</string>
-    <string name="feat_priority">Prioritetni poslužitelji</string>
     <string name="plans_title">Pretplatnički paketi</string>
     <string name="plan_badge_popular">Najpopularnije</string>
-    <string name="plan_badge_max">Maksimalna sigurnost i brzina</string>
     <string name="plan_active">Aktivni paket</string>
     <string name="plan_get_pro">Nabavi Freedom Pro</string>
-    <string name="plan_get_max">Nabavi Freedom Max</string>
     <string name="maint_continue_free">Nastavi s Freedom Free</string>
     <string name="splash_tagline">TVOJA MREŽA. TVOJA SLOBODA.</string>
     <string name="splash_starting">Pokreće se Freedom Network…</string>

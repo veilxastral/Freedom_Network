@@ -139,16 +139,10 @@
     <string name="feat_devices_4">До 4 устройств</string>
     <string name="feat_stable">Стабильное соединение</string>
     <string name="feat_leak">Защита от утечек</string>
-    <string name="feat_max_speed">Максимальная скорость</string>
-    <string name="feat_max_security">Максимальная безопасность</string>
-    <string name="feat_devices_6">До 6 устройств</string>
-    <string name="feat_priority">Приоритетные серверы</string>
     <string name="plans_title">Тарифные планы</string>
     <string name="plan_badge_popular">Самый популярный</string>
-    <string name="plan_badge_max">Максимум безопасности и скорости</string>
     <string name="plan_active">Активный тариф</string>
     <string name="plan_get_pro">Получить Freedom Pro</string>
-    <string name="plan_get_max">Получить Freedom Max</string>
     <string name="maint_continue_free">Продолжить с Freedom Free</string>
     <string name="splash_tagline">ТВОЯ СЕТЬ. ТВОЯ СВОБОДА.</string>
     <string name="splash_starting">Запуск Freedom Network…</string>

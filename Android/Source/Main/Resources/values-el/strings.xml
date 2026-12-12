@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Έως 4 συσκευές</string>
     <string name="feat_stable">Αδιάκοπη σύνδεση</string>
     <string name="feat_leak">Προστασία από διαρροές</string>
-    <string name="feat_max_speed">Μέγιστη ταχύτητα</string>
-    <string name="feat_max_security">Μέγιστη ασφάλεια</string>
-    <string name="feat_devices_6">Έως 6 συσκευές</string>
-    <string name="feat_priority">Διακομιστές προτεραιότητας</string>
     <string name="plans_title">Προγράμματα συνδρομής</string>
     <string name="plan_badge_popular">Δημοφιλέστερο</string>
-    <string name="plan_badge_max">Μέγιστη ασφάλεια &amp; ταχύτητα</string>
     <string name="plan_active">Ενεργό πρόγραμμα</string>
     <string name="plan_get_pro">Αποκτήστε Freedom Pro</string>
-    <string name="plan_get_max">Αποκτήστε Freedom Max</string>
     <string name="maint_continue_free">Συνέχεια με Freedom Free</string>
     <string name="splash_tagline">ΤΟ ΔΙΚΤΥΟ ΣΟΥ. Η ΕΛΕΥΘΕΡΙΑ ΣΟΥ.</string>
     <string name="splash_starting">Εκκίνηση του Freedom Network…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">最多 4 部裝置</string>
     <string name="feat_stable">不中斷連線</string>
     <string name="feat_leak">防洩漏保護</string>
-    <string name="feat_max_speed">最高速度</string>
-    <string name="feat_max_security">最高安全性</string>
-    <string name="feat_devices_6">最多 6 部裝置</string>
-    <string name="feat_priority">優先伺服器</string>
     <string name="plans_title">訂閱方案</string>
     <string name="plan_badge_popular">最受歡迎</string>
-    <string name="plan_badge_max">最高安全性與速度</string>
     <string name="plan_active">目前方案</string>
     <string name="plan_get_pro">取得 Freedom Pro</string>
-    <string name="plan_get_max">取得 Freedom Max</string>
     <string name="maint_continue_free">繼續使用 Freedom Free</string>
     <string name="splash_tagline">你的網路，你的自由。</string>
     <string name="splash_starting">正在啟動 Freedom Network…</string>

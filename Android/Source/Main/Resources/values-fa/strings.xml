@@ -139,16 +139,10 @@
     <string name="feat_devices_4">تا ۴ دستگاه</string>
     <string name="feat_stable">اتصال بدون وقفه</string>
     <string name="feat_leak">محافظت در برابر نشت</string>
-    <string name="feat_max_speed">حداکثر سرعت</string>
-    <string name="feat_max_security">حداکثر امنیت</string>
-    <string name="feat_devices_6">تا ۶ دستگاه</string>
-    <string name="feat_priority">سرورهای اولویت‌دار</string>
     <string name="plans_title">طرح‌های اشتراک</string>
     <string name="plan_badge_popular">محبوب‌ترین</string>
-    <string name="plan_badge_max">حداکثر امنیت و سرعت</string>
     <string name="plan_active">طرح فعال</string>
     <string name="plan_get_pro">دریافت Freedom Pro</string>
-    <string name="plan_get_max">دریافت Freedom Max</string>
     <string name="maint_continue_free">ادامه با Freedom Free</string>
     <string name="splash_tagline">شبکه‌ی تو. آزادی تو.</string>
     <string name="splash_starting">در حال اجرای Freedom Network…</string>

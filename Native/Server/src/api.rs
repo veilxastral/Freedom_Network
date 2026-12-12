@@ -336,26 +336,6 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
                                 "DNS, IPv6 ve WebRTC sızıntı koruması",
                                 "Oyun ve sesli aramalar için düşük gecikme"
                             ]
-                        },
-                        {
-                            "id": "freedom_max_monthly",
-                            "tier": "max",
-                            "name": "Freedom Max",
-                            "price_try": "179,99 ₺",
-                            "price_eur": "€3.49",
-                            "max_devices": 6,
-                            "max_streams": 1024,
-                            "max_udp_flows": 512,
-                            "adaptive_padding": true,
-                            "sid_rotation": true,
-                            "multi_port_failover": true,
-                            "features": [
-                                "6 eş zamanlı cihaz (Android + Windows)",
-                                "Öncelikli çekirdek hız & 2x akış/UDP kapasitesi",
-                                "Uyarlanabilir DPI Paket Dolgu Gizleme (0x07 Padding)",
-                                "Anlık Kriptografik SID Rotasyonu",
-                                "Üçlü Port Yedekleme (9929 Ana + 9930 Max + 9928 Trojan-TLS)"
-                            ]
                         }
                     ]
                 }),

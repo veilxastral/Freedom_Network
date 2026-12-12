@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Kuni 4 seadet</string>
     <string name="feat_stable">Katkematu ühendus</string>
     <string name="feat_leak">Lekkekaitse</string>
-    <string name="feat_max_speed">Maksimaalne kiirus</string>
-    <string name="feat_max_security">Maksimaalne turvalisus</string>
-    <string name="feat_devices_6">Kuni 6 seadet</string>
-    <string name="feat_priority">Prioriteetsed serverid</string>
     <string name="plans_title">Tellimuspaketid</string>
     <string name="plan_badge_popular">Populaarseim</string>
-    <string name="plan_badge_max">Maksimaalne turvalisus ja kiirus</string>
     <string name="plan_active">Aktiivne pakett</string>
     <string name="plan_get_pro">Hangi Freedom Pro</string>
-    <string name="plan_get_max">Hangi Freedom Max</string>
     <string name="maint_continue_free">Jätka Freedom Free\'ga</string>
     <string name="splash_tagline">SINU VÕRK. SINU VABADUS.</string>
     <string name="splash_starting">Freedom Network käivitub…</string>

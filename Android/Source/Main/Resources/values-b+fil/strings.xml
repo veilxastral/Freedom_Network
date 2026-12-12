@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Hanggang 4 na device</string>
     <string name="feat_stable">Tuloy-tuloy na koneksyon</string>
     <string name="feat_leak">Proteksyon laban sa leak</string>
-    <string name="feat_max_speed">Pinakamabilis na bilis</string>
-    <string name="feat_max_security">Pinakamataas na seguridad</string>
-    <string name="feat_devices_6">Hanggang 6 na device</string>
-    <string name="feat_priority">Mga priority server</string>
     <string name="plans_title">Mga plano ng subscription</string>
     <string name="plan_badge_popular">Pinakasikat</string>
-    <string name="plan_badge_max">Pinakamataas na seguridad at bilis</string>
     <string name="plan_active">Aktibong plano</string>
     <string name="plan_get_pro">Kunin ang Freedom Pro</string>
-    <string name="plan_get_max">Kunin ang Freedom Max</string>
     <string name="maint_continue_free">Magpatuloy sa Freedom Free</string>
     <string name="splash_tagline">IYONG NETWORK. IYONG KALAYAAN.</string>
     <string name="splash_starting">Sinisimulan ang Freedom Network…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Până la 4 dispozitive</string>
     <string name="feat_stable">Conexiune neîntreruptă</string>
     <string name="feat_leak">Protecție împotriva scurgerilor</string>
-    <string name="feat_max_speed">Viteză maximă</string>
-    <string name="feat_max_security">Securitate maximă</string>
-    <string name="feat_devices_6">Până la 6 dispozitive</string>
-    <string name="feat_priority">Servere prioritare</string>
     <string name="plans_title">Planuri de abonament</string>
     <string name="plan_badge_popular">Cel mai popular</string>
-    <string name="plan_badge_max">Securitate și viteză maxime</string>
     <string name="plan_active">Plan activ</string>
     <string name="plan_get_pro">Obține Freedom Pro</string>
-    <string name="plan_get_max">Obține Freedom Max</string>
     <string name="maint_continue_free">Continuă cu Freedom Free</string>
     <string name="splash_tagline">REȚEAUA TA. LIBERTATEA TA.</string>
     <string name="splash_starting">Se pornește Freedom Network…</string>

@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Opptil 4 enheter</string>
     <string name="feat_stable">Uavbrutt tilkobling</string>
     <string name="feat_leak">Lekkasjebeskyttelse</string>
-    <string name="feat_max_speed">Maksimal hastighet</string>
-    <string name="feat_max_security">Maksimal sikkerhet</string>
-    <string name="feat_devices_6">Opptil 6 enheter</string>
-    <string name="feat_priority">Prioriterte servere</string>
     <string name="plans_title">Abonnementer</string>
     <string name="plan_badge_popular">Mest populær</string>
-    <string name="plan_badge_max">Maksimal sikkerhet og hastighet</string>
     <string name="plan_active">Aktivt abonnement</string>
     <string name="plan_get_pro">Få Freedom Pro</string>
-    <string name="plan_get_max">Få Freedom Max</string>
     <string name="maint_continue_free">Fortsett med Freedom Free</string>
     <string name="splash_tagline">DITT NETTVERK. DIN FRIHET.</string>
     <string name="splash_starting">Starter Freedom Network…</string>

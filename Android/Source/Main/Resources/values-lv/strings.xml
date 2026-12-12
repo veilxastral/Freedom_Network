@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Līdz 4 ierīcēm</string>
     <string name="feat_stable">Nepārtraukts savienojums</string>
     <string name="feat_leak">Aizsardzība pret noplūdēm</string>
-    <string name="feat_max_speed">Maksimāls ātrums</string>
-    <string name="feat_max_security">Maksimāla drošība</string>
-    <string name="feat_devices_6">Līdz 6 ierīcēm</string>
-    <string name="feat_priority">Prioritārie serveri</string>
     <string name="plans_title">Abonementu plāni</string>
     <string name="plan_badge_popular">Populārākais</string>
-    <string name="plan_badge_max">Maksimāla drošība un ātrums</string>
     <string name="plan_active">Aktīvais plāns</string>
     <string name="plan_get_pro">Iegūt Freedom Pro</string>
-    <string name="plan_get_max">Iegūt Freedom Max</string>
     <string name="maint_continue_free">Turpināt ar Freedom Free</string>
     <string name="splash_tagline">TAVS TĪKLS. TAVA BRĪVĪBA.</string>
     <string name="splash_starting">Startē Freedom Network…</string>

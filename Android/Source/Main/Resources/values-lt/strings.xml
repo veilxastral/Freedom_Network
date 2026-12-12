@@ -139,16 +139,10 @@
     <string name="feat_devices_4">Iki 4 įrenginių</string>
     <string name="feat_stable">Nepertraukiamas ryšys</string>
     <string name="feat_leak">Apsauga nuo nutekėjimo</string>
-    <string name="feat_max_speed">Maksimalus greitis</string>
-    <string name="feat_max_security">Maksimalus saugumas</string>
-    <string name="feat_devices_6">Iki 6 įrenginių</string>
-    <string name="feat_priority">Prioritetiniai serveriai</string>
     <string name="plans_title">Prenumeratos planai</string>
     <string name="plan_badge_popular">Populiariausias</string>
-    <string name="plan_badge_max">Maksimalus saugumas ir greitis</string>
     <string name="plan_active">Aktyvus planas</string>
     <string name="plan_get_pro">Gauti Freedom Pro</string>
-    <string name="plan_get_max">Gauti Freedom Max</string>
     <string name="maint_continue_free">Tęsti su Freedom Free</string>
     <string name="splash_tagline">TAVO TINKLAS. TAVO LAISVĖ.</string>
     <string name="splash_starting">Paleidžiamas Freedom Network…</string>
