@@ -6,4 +6,30 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+
+    <!--
+        Freedom Cloud: besides a valid system-trusted chain, the chain must contain one of Let's
+        Encrypt's root keys, so a certificate from any other authority (a hostile or misissued one,
+        or an interception proxy) is refused. Roots are pinned, not the server's own key, so
+        certificate renewals never break the app.
+          Root YE      ECDSA root the server's chain uses today (YE2 -> Root YE -> ISRG Root X2)
+          ISRG Root X2 ECDSA root that cross-signs Root YE
+          ISRG Root X1 RSA root that cross-signs X2 and Root YR (older phones end their chain here)
+          Root YR      RSA root, in case the server moves to an RSA certificate
+        The weekly "TLS pins" workflow checks these against the live server. If the server ever
+        leaves Let's Encrypt, update the pins and ship a release before the switch; after the
+        expiration date the pins stop being enforced so an old app can never lock itself out.
+    -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">freedom.eaquel.blahaj.tr</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+        <pin-set expiration="2028-06-30">
+            <pin digest="SHA-256">sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=</pin>
+            <pin digest="SHA-256">diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=</pin>
+            <pin digest="SHA-256">C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=</pin>
+            <pin digest="SHA-256">fk6IOKit1ild5647BH06ujSIq5XbCgqlbYl6ANhhi88=</pin>
+        </pin-set>
+    </domain-config>
 </network-security-config>
