@@ -71,6 +71,7 @@ jobs:
       # 1) with the release key secrets set, the test APK is signed with the release key;
       # 2) otherwise one debug key is kept in the Actions cache so its SHA-1 stays the same.
       - name: Keep one debug signing key between runs
+        id: debugkey
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
@@ -92,7 +93,8 @@ jobs:
                 -storepass android -keypass android -alias androiddebugkey \
                 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null
             fi
-            echo "::notice title=Signing::No release key secrets; test APK is signed with the cached debug key."
+            kfp=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA1:' | awk '{print $NF}')
+            echo "::notice title=Signing::No release key secrets; test APK is signed with the cached debug key (cache hit: ${{ steps.debugkey.outputs.cache-hit || 'false' }}, key SHA-1 $kfp)."
           fi
 
       - name: Build debug APK

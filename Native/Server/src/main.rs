@@ -742,9 +742,45 @@ mod tests {
             .into_json()
             .expect("json");
         assert_eq!(login_admin["user"]["is_superadmin"], true);
-        assert_eq!(login_admin["user"]["is_admin"], true);
+        // A password session never opens /v1/admin, not even for the superadmin.
+        assert_eq!(login_admin["user"]["is_admin"], false);
         assert_eq!(login_admin["user"]["tier"], "max");
-        let admin_token = login_admin["access_token"].as_str().unwrap().to_owned();
+        let password_token = login_admin["access_token"].as_str().unwrap().to_owned();
+        let pw_admin = ureq::get(&format!("{base}/v1/admin/stats"))
+            .set("Authorization", &format!("Bearer {password_token}"))
+            .call();
+        assert!(matches!(pw_admin, Err(ureq::Error::Status(403, _))));
+
+        // Admin session as /v1/admin/auth/google opens it (the Google token check itself
+        // needs Google's keys, so the session is made the same way here).
+        let admin_user = store
+            .upsert_google_user("eaquelxonline@gmail.com", "google-sub-test")
+            .expect("google superadmin");
+        let admin_family = "test-admin-panel-family".to_owned();
+        store
+            .save_refresh_token(
+                "test-admin-panel-refresh".to_owned(),
+                admin_family.clone(),
+                admin_user.id,
+                3600,
+                "Yönetim paneli (web)",
+                true,
+                true,
+            )
+            .expect("admin session");
+        let now = now_unix();
+        let admin_token = security::issue_access_jwt(
+            &jwt_sec,
+            &security::AccessClaims {
+                sub: admin_user.id,
+                email: admin_user.email.clone(),
+                tier: "max".to_owned(),
+                iat: now,
+                exp: now + 600,
+                fam: store::family_tag(&admin_family),
+            },
+        )
+        .expect("admin jwt");
 
         // 2. Regular user registers & verifies
         let reg_user: serde_json::Value = ureq::post(&format!("{base}/v1/auth/register"))
@@ -879,7 +915,8 @@ mod tests {
             .expect("promote admin")
             .into_json()
             .unwrap();
-        assert_eq!(role_res["user"]["is_admin"], true);
+        // The stored admin flag no longer opens the panel: only the superadmin's Google session does.
+        assert_eq!(role_res["user"]["is_admin"], false);
 
         let ban_res: serde_json::Value = ureq::post(&format!("{base}/v1/admin/users/ban"))
             .set("Authorization", &format!("Bearer {admin_token}"))
