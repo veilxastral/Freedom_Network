@@ -1,4 +1,5 @@
-# Freedom Network for Windows 10 and 11 (WinUI 3): builds the Rust engine DLL and a self-contained x64 test zip.
+# Freedom Network for Windows 10 and 11 (WinUI 3): builds the Rust engine DLL, a self-contained x64 zip
+# and a per-user installer, then installs and uninstalls it once on the runner as a smoke test.
 name: Windows app (WinUI 3)
 
 on:
@@ -50,6 +51,8 @@ jobs:
         working-directory: Native
         env:
           CI_TAIL: "80"
+          # Static C runtime: the DLL then runs on a clean Windows 10 without the Visual C++ redistributable.
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
         run: |
           ../.github/ci/run.sh cargo build -p freedom-winbridge --release \
             --target x86_64-pc-windows-msvc --message-format short
@@ -82,13 +85,57 @@ jobs:
           $size = (Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB
           "Output: {0:N1} MB" -f $size
 
+          # The engine DLL must not need the Visual C++ redistributable.
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC" -Recurse -Filter dumpbin.exe | Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1
+          $deps = (& $dumpbin.FullName /dependents (Join-Path $dir "freedom_win.dll")) -join "`n"
+          $deps
+          if ($deps -match '(?i)vcruntime|msvcp') { Write-Error "freedom_win.dll still needs the Visual C++ runtime"; exit 1 }
+
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path "$env:RUNNER_TEMP/FreedomNetwork/*" -DestinationPath "$env:RUNNER_TEMP/FreedomNetwork-Windows-x64.zip"
 
-      - name: Upload
+      - name: Build the installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = ([regex]::Match((Get-Content Windows/WinUI/FreedomNetwork.WinUI.csproj -Raw), '<Version>([^<]+)</Version>')).Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Host }
+          if (-not (Test-Path $iscc)) { Write-Error "Inno Setup not found"; exit 1 }
+          & $iscc /Qp "/DAppVersion=$version" "/DSourceDir=$env:RUNNER_TEMP\FreedomNetwork" "/DOutputDir=$env:RUNNER_TEMP\installer" Windows\WinUI\Installer\FreedomNetwork.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem "$env:RUNNER_TEMP\installer" | Format-Table Name, Length
+
+      - name: Smoke test (silent install and uninstall on the runner)
+        shell: pwsh
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\*.exe" | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER" -Wait -PassThru
+          "install exit code: $($p.ExitCode)"
+          $app = Join-Path $env:LOCALAPPDATA "Programs\Freedom Network"
+          if (-not (Test-Path (Join-Path $app "FreedomNetwork.exe"))) { Write-Error "not installed in $app"; exit 1 }
+          "installed: $app"
+          $c = Start-Process (Join-Path $app "FreedomNetwork.exe") -ArgumentList "--cleanup" -PassThru
+          if ($c.WaitForExit(60000)) { "cleanup launch exit code: $($c.ExitCode)" } else { $c.Kill(); Write-Warning "cleanup launch did not exit in 60 s (no desktop on the runner?)" }
+          $u = Start-Process (Join-Path $app "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          "uninstall exit code: $($u.ExitCode)"
+          Start-Sleep -Seconds 3
+          if (Test-Path (Join-Path $app "FreedomNetwork.exe")) { Write-Error "uninstall left the app behind"; exit 1 }
+          "uninstalled"
+
+      - name: Upload the zip
         uses: actions/upload-artifact@v4
         with:
           name: FreedomNetwork-Windows-x64
           path: ${{ runner.temp }}/FreedomNetwork-Windows-x64.zip
+          retention-days: 30
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreedomNetwork-Windows-Setup
+          path: ${{ runner.temp }}/installer/*.exe
           retention-days: 30

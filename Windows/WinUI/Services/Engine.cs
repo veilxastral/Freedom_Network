@@ -49,6 +49,9 @@ internal static class Engine
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern int fn_is_admin();
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern void fn_restore_proxy();
+
     private static bool? _available;
 
     /// <summary>True when the DLL is next to the app and speaks the expected version.</summary>
@@ -81,6 +84,19 @@ internal static class Engine
     public static void Stop()
     {
         if (Available) fn_stop();
+    }
+
+    /// <summary>Puts Windows' proxy setting back after a run that ended without closing cleanly.</summary>
+    public static void RestoreProxy()
+    {
+        try
+        {
+            if (Available) fn_restore_proxy();
+        }
+        catch (EntryPointNotFoundException e)
+        {
+            Log.Write("restore proxy: " + e.Message);
+        }
     }
 
     public static bool IsAdmin()

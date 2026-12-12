@@ -8,6 +8,7 @@
 //! - `fn_stop()`
 //! - `fn_snapshot(buf, cap) -> usize` (writes UTF-8 JSON; returns the length it needs)
 //! - `fn_is_admin() -> i32`, `fn_wintun_available() -> i32`
+//! - `fn_restore_proxy()` (puts back Windows' proxy setting after a run that didn't close cleanly)
 //!
 //! The engine lives on one thread of its own, so nothing here needs to be `Send`, and every
 //! call is wrapped in `catch_unwind` so a panic never crosses into the C# side.
@@ -259,4 +260,12 @@ pub extern "C" fn fn_is_admin() -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn fn_wintun_available() -> i32 {
     catch_unwind(AssertUnwindSafe(|| i32::from(platform::wintun_dll_available()))).unwrap_or(0)
+}
+
+/// Puts Windows' proxy setting back the way it was if an earlier run changed it and then ended
+/// without closing cleanly (crash, killed by Task Manager or an uninstaller). Does nothing otherwise.
+/// Meant for the app's `--cleanup` launch, before any connection starts in this process.
+#[unsafe(no_mangle)]
+pub extern "C" fn fn_restore_proxy() {
+    let _ = catch_unwind(AssertUnwindSafe(platform::recover_crashed_proxy_if_needed));
 }
