@@ -1,0 +1,25 @@
+# Freedom Network: shows the server's certificate keys and checks the app's pins against them.
+name: TLS pins
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Android/Source/Main/Resources/xml/network_security_config.xml"
+      - ".github/workflows/tls-pins.yml"
+      - ".github/ci/tls-pins.sh"
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and check pins
+        run: .github/ci/tls-pins.sh
