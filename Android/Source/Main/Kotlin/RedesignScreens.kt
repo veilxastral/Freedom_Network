@@ -54,9 +54,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -484,8 +485,8 @@ private fun MainShell(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
+                .systemBarsPadding()
+                .displayCutoutPadding(),
         ) {
             LiveAnnouncementBanner(status = systemStatus)
             Box(
@@ -596,8 +597,8 @@ private fun MainShell(
             val pageModifier = Modifier
                 .fillMaxSize()
                 .background(p.bg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .systemBarsPadding()
+                .displayCutoutPadding()
             when (target) {
                 FreedomPage.NONE -> Box(Modifier)
                 FreedomPage.EXCLUDE_APPS -> Box(pageModifier) {
@@ -811,8 +812,8 @@ private fun WelcomeScreen(
     FFillScrollColumn(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .systemBarsPadding()
+            .displayCutoutPadding(),
     ) {
         Spacer(Modifier.height(56.dp))
         FreedomMark(tint = p.text, size = 44.dp)
@@ -913,8 +914,8 @@ private fun VpnPermissionScreen(
     FFillScrollColumn(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .systemBarsPadding()
+            .displayCutoutPadding(),
     ) {
         Spacer(Modifier.height(28.dp))
         Row {
