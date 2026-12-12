@@ -34,7 +34,7 @@ const DEFAULT_CONFIG_PATH: &str = "/etc/freedom/server.toml";
 const DEFAULT_DB_PATH: &str = "/var/lib/freedom/users.db";
 /// SHA-256 of the app's upload certificate (public; Android checks it for passkeys).
 const RELEASE_CERT_SHA256: &str =
-    "85:F4:C2:5C:FC:32:D7:60:29:96:72:6D:6E:6A:EC:8A:2C:61:14:BD:6E:CC:DA:B1:DD:7F:6C:2A:C6:27:3F:70";
+    "25:8F:59:8B:82:67:F1:2B:FF:BC:7F:A2:12:3D:E1:2E:9C:A7:A1:9F:5B:18:1F:5D:98:97:84:2F:93:8E:1D:35";
 const DEFAULT_MAX_FAILOVER_PORT: u16 = 9930;
 const DEFAULT_TROJAN_STEALTH_PORT: u16 = 9928;
 

@@ -8,7 +8,7 @@
 # Yaptığı işler:
 #  1. Son sunucu derlemesini indirir, SHA-256 ile doğrular.
 #  2. Şimdiki programı, ayar dosyasını ve dokunursa nginx dosyasını yedekler (/root/freedom-yedek/).
-#  3. Ayara geçiş anahtarı (passkey) satırını ekler; artık kullanılmayan 9928 ve 9930 dinleyicilerini kapatır.
+#  3. Ayara geçiş anahtarı (passkey) satırını yeni yayın anahtarıyla yazar; artık kullanılmayan 9928 ve 9930 dinleyicilerini kapatır.
 #  4. Yeni programı kurar, servisi yeniden başlatır, eski Max planının listeden kalktığını denetler.
 #  5. assetlinks.json dosyasının dışarıdan göründüğünü denetler; gerekirse nginx'e tek bir include ekler.
 # Herhangi bir adım bozulursa her şeyi yedekten geri koyar ve HATA yazar.
@@ -21,7 +21,7 @@ CONF=/etc/freedom/server.toml
 UNIT=freedom-server
 API=http://127.0.0.1:18080
 # Uygulamanın imza sertifikaları (herkese açık parmak izleri): yayın anahtarı ve test APK'sı.
-CERTS='"85:F4:C2:5C:FC:32:D7:60:29:96:72:6D:6E:6A:EC:8A:2C:61:14:BD:6E:CC:DA:B1:DD:7F:6C:2A:C6:27:3F:70", "D3:31:01:1F:04:9A:DD:93:0B:E0:E9:6C:6B:BC:DD:89:9D:90:26:1B:D9:03:DB:83:EC:80:FD:80:1A:70:CC:07"'
+CERTS='"25:8F:59:8B:82:67:F1:2B:FF:BC:7F:A2:12:3D:E1:2E:9C:A7:A1:9F:5B:18:1F:5D:98:97:84:2F:93:8E:1D:35", "D3:31:01:1F:04:9A:DD:93:0B:E0:E9:6C:6B:BC:DD:89:9D:90:26:1B:D9:03:DB:83:EC:80:FD:80:1A:70:CC:07"'
 SNIP=/etc/nginx/snippets/freedom-assetlinks.conf
 INC="include $SNIP;"
 BKROOT=/root/freedom-yedek
