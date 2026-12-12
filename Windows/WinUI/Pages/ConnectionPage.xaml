@@ -16,7 +16,7 @@
         </Storyboard>
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
         <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" Padding="{StaticResource FnPagePadding}" Spacing="24">
             <StackPanel.ChildrenTransitions>
                 <TransitionCollection>
