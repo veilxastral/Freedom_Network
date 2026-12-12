@@ -1,0 +1,129 @@
+# Freedom Network for Windows: builds the app and takes screenshots of its screens on the runner's desktop.
+# Run by hand (Actions > Windows screenshots > Run workflow). The pictures are kept as an artifact and
+# also printed into the log as base64 between ===PNG markers, so they can be read without the artifact.
+name: Windows screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Rust (version pinned in Native/rust-toolchain.toml)
+        shell: bash
+        working-directory: Native
+        run: |
+          ../.github/ci/run.sh rustup toolchain install
+          cargo --version
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Native/target
+          key: cargo-winbridge-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
+
+      - name: Build the connection engine (freedom_win.dll)
+        shell: bash
+        working-directory: Native
+        env:
+          CI_TAIL: "80"
+          # Static C runtime: the DLL then runs on a clean Windows 10 without the Visual C++ redistributable.
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          ../.github/ci/run.sh cargo build -p freedom-winbridge --release \
+            --target x86_64-pc-windows-msvc --message-format short
+          ls -la target/x86_64-pc-windows-msvc/release/freedom_win.dll
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish (Release, win-x64, self-contained)
+        shell: pwsh
+        env:
+          # Google's "Desktop app" client. Google treats its secret as public
+          # (it ships inside every desktop app); empty until the repo secrets exist.
+          FN_GOOGLE_DESKTOP_CLIENT_ID: ${{ secrets.FN_GOOGLE_DESKTOP_CLIENT_ID }}
+          FN_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.FN_GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          dotnet publish Windows/WinUI/FreedomNetwork.WinUI.csproj `
+            -c Release -r win-x64 -p:Platform=x64 `
+            -o "$env:RUNNER_TEMP/FreedomNetwork"
+
+      - name: Take screenshots
+        shell: pwsh
+        run: |
+          $exe = "$env:RUNNER_TEMP\FreedomNetwork\FreedomNetwork.exe"
+          $out = "$env:RUNNER_TEMP\shots"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class W {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int size);
+          }
+          "@
+          [W]::SetProcessDPIAware() | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          "screen: $($screen.Width)x$($screen.Height)"
+
+          function Shot([string]$name, [string[]]$appArgs) {
+            $p = Start-Process $exe -ArgumentList $appArgs -PassThru
+            for ($i = 0; $i -lt 40 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh() }
+            if ($p.MainWindowHandle -eq 0) { Write-Warning "$name : no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; return }
+            Start-Sleep -Seconds 6
+            $h = $p.MainWindowHandle
+            [W]::SetForegroundWindow($h) | Out-Null
+            Start-Sleep -Seconds 1
+            $r = New-Object W+RECT
+            if ([W]::DwmGetWindowAttribute($h, 9, [ref]$r, 16) -ne 0) { [W]::GetWindowRect($h, [ref]$r) | Out-Null }
+            $w = $r.R - $r.L; $hh = $r.B - $r.T
+            $bmp = New-Object System.Drawing.Bitmap $w, $hh
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($r.L, $r.T, 0, 0, $bmp.Size)
+            $file = Join-Path $out "$name.png"
+            $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            "$name : ${w}x${hh}"
+            $p.CloseMainWindow() | Out-Null
+            if (-not $p.WaitForExit(10000)) { Stop-Process $p -Force }
+            Start-Sleep -Seconds 1
+          }
+
+          Shot "1-baglanti-koyu"  @("--lang", "tr-TR", "--theme", "dark",  "--page", "connection")
+          Shot "2-kalkan-koyu"    @("--lang", "tr-TR", "--theme", "dark",  "--page", "shield")
+          Shot "3-hesap-koyu"     @("--lang", "tr-TR", "--theme", "dark",  "--page", "account")
+          Shot "4-baglanti-acik"  @("--lang", "tr-TR", "--theme", "light", "--page", "connection")
+          Shot "5-hesap-acik"     @("--lang", "tr-TR", "--theme", "light", "--page", "account")
+
+          foreach ($f in Get-ChildItem "$out\*.png" | Sort-Object Name) {
+            "===PNG $($f.Name)"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)) -split '(.{1000})' | Where-Object { $_ } | ForEach-Object { "B64 $_" }
+            "===END $($f.Name)"
+          }
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreedomNetwork-Windows-screenshots
+          path: ${{ runner.temp }}/shots/*.png
+          retention-days: 14

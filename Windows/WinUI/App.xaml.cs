@@ -11,8 +11,31 @@ public partial class App : Application
     private static Mutex? _running;
     private Window? _window;
 
+    /// <summary>Tab to open first ("connection", "shield" or "account"); set by <c>--page</c>.</summary>
+    public static string StartPage { get; private set; } = "connection";
+
     public App()
     {
+        // Optional start-up switches, used for screenshots and support:
+        // --lang tr-TR|en-US, --theme dark|light, --page connection|shield|account
+        var argv = Environment.GetCommandLineArgs();
+        string? Arg(string name)
+        {
+            var i = Array.FindIndex(argv, a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return i >= 0 && i + 1 < argv.Length ? argv[i + 1] : null;
+        }
+        if (Arg("--lang") is { } lang && (lang == "tr-TR" || lang == "en-US"))
+        {
+            try { Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = lang; }
+            catch (Exception e) { Services.Log.Write("language override: " + e.Message); }
+        }
+        if (Arg("--theme") is { } theme)
+        {
+            if (theme.Equals("dark", StringComparison.OrdinalIgnoreCase)) RequestedTheme = ApplicationTheme.Dark;
+            else if (theme.Equals("light", StringComparison.OrdinalIgnoreCase)) RequestedTheme = ApplicationTheme.Light;
+        }
+        if (Arg("--page") is { } page && page is "connection" or "shield" or "account") StartPage = page;
+
         InitializeComponent();
         UnhandledException += (_, e) => Services.Log.Write("unhandled: " + e.Exception);
     }

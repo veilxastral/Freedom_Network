@@ -36,6 +36,11 @@ public sealed partial class MainWindow : Window
         SizeToScreen();
 
         Navigate("connection");
+        if (App.StartPage != "connection")
+        {
+            foreach (var entry in Nav.MenuItems)
+                if (entry is NavigationViewItem item && item.Tag as string == App.StartPage) Nav.SelectedItem = item;
+        }
 
         // Put Windows' proxy setting back before the app goes away.
         Closed += (_, _) => ConnectionService.StopNow();
