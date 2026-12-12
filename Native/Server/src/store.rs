@@ -226,6 +226,12 @@ pub struct RefreshTokenRecord {
     pub created_at: u64,
     #[serde(default)]
     pub last_seen: u64,
+    /// Session made by a Google sign-in of the superadmin; only these reach /v1/admin.
+    #[serde(default)]
+    pub admin: bool,
+    /// Session of the web admin panel (short, not extended on refresh).
+    #[serde(default)]
+    pub panel: bool,
 }
 
 /// One device allowed on the Xray transports (see `xray.rs`).
@@ -496,6 +502,8 @@ impl AccountStore {
         user_id: i64,
         ttl_secs: u64,
         device_name: &str,
+        admin: bool,
+        panel: bool,
     ) -> Result<(), String> {
         let now = now_unix();
         let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
@@ -509,6 +517,8 @@ impl AccountStore {
             device_name: clean_device_name(device_name),
             created_at: now,
             last_seen: now,
+            admin,
+            panel,
         });
         self.persist_locked(&st).map_err(|e| e.to_string())
     }
@@ -551,11 +561,14 @@ impl AccountStore {
             token_hash: new_hash,
             family_id: rec.family_id.clone(),
             user_id: rec.user_id,
-            expires_at: now + ttl_secs,
+            // A panel session keeps its first end time: refreshing never stretches it.
+            expires_at: if rec.panel { rec.expires_at } else { now + ttl_secs },
             revoked: false,
             device_name: rec.device_name.clone(),
             created_at: if rec.created_at == 0 { now } else { rec.created_at },
             last_seen: now,
+            admin: rec.admin,
+            panel: rec.panel,
         });
         self.persist_locked(&st).map_err(|e| e.to_string())?;
         Ok((rec.user_id, rec.family_id))
@@ -577,6 +590,20 @@ impl AccountStore {
         let st = self.data.read().unwrap_or_else(|e| e.into_inner());
         st.refresh_tokens.iter().any(|r| {
             r.user_id == user_id
+                && !r.revoked
+                && r.expires_at > now
+                && ct_eq_str(&family_tag(&r.family_id), fam_tag)
+        })
+    }
+
+    /// True while the session family is live and was opened by a Google sign-in of the
+    /// superadmin. Password sign-ins and other accounts never get admin rights.
+    pub fn family_is_admin(&self, user_id: i64, fam_tag: &str) -> bool {
+        let now = now_unix();
+        let st = self.data.read().unwrap_or_else(|e| e.into_inner());
+        st.refresh_tokens.iter().any(|r| {
+            r.user_id == user_id
+                && r.admin
                 && !r.revoked
                 && r.expires_at > now
                 && ct_eq_str(&family_tag(&r.family_id), fam_tag)

@@ -9,7 +9,7 @@ use crate::security::{
     hash_password, issue_access_jwt, sha256_hex, verify_access_jwt,
     verify_google_play_subscription, verify_password,
 };
-use crate::store::{AccountStore, AdSettingsUpdate, UserRecord, family_tag, now_unix};
+use crate::store::{AccountStore, AdSettingsUpdate, SUPERADMIN_EMAIL, UserRecord, family_tag, now_unix};
 use crate::xray::XrayState;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64_STD;
@@ -27,6 +27,8 @@ use zeroize::Zeroizing;
 const MAX_HTTP_BODY_BYTES: usize = 64 * 1024;
 const ACCESS_TOKEN_TTL_SECS: u64 = 15 * 60; // 15 minutes
 const REFRESH_TOKEN_TTL_SECS: u64 = 30 * 86400; // 30 days
+const ADMIN_PANEL_SESSION_SECS: u64 = 12 * 3600; // web admin panel: 12 hours, never extended
+const ADMIN_PANEL_DEVICE: &str = "Yönetim paneli (web)";
 
 #[derive(Clone)]
 pub struct ApiConfig {
@@ -330,6 +332,7 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
         ("POST", "/v1/auth/register") => handle_register(&req.body, stream, ctx),
         ("POST", "/v1/auth/login") => handle_login(&req.body, stream, ctx),
         ("POST", "/v1/auth/google") => handle_google_login(&req.body, stream, ctx),
+        ("POST", "/v1/admin/auth/google") => handle_admin_google_login(&req.body, stream, ctx),
         ("POST", "/v1/auth/refresh") => handle_refresh(&req.body, stream, ctx),
         ("POST", "/v1/auth/logout") => handle_logout(&req.body, stream, ctx),
         ("GET", "/v1/account/me") => handle_me(&req, stream, ctx),
@@ -452,7 +455,7 @@ fn build_user_profile_json(user: &UserRecord, ctx: &ApiContext) -> serde_json::V
         "adaptive_padding": eff.adaptive_padding(),
         "sid_rotation": eff == SubscriptionTier::Max,
         "multi_port_failover": eff == SubscriptionTier::Max,
-        "is_admin": user.is_admin || user.is_superadmin,
+        "is_admin": is_panel_owner(user),
         "is_superadmin": user.is_superadmin,
         "banned": user.banned,
         "ban_reason": user.ban_reason,
@@ -467,16 +470,34 @@ fn issue_session_pair(
     device_name: &str,
     ctx: &ApiContext,
 ) -> Result<(String, String), String> {
+    issue_session_pair_with(user, device_name, false, false, ctx)
+}
+
+/// The one account that may use /v1/admin, and only from a Google sign-in.
+fn is_panel_owner(user: &UserRecord) -> bool {
+    user.is_superadmin && user.email.eq_ignore_ascii_case(SUPERADMIN_EMAIL) && user.google_sub.is_some()
+}
+
+fn issue_session_pair_with(
+    user: &UserRecord,
+    device_name: &str,
+    admin: bool,
+    panel: bool,
+    ctx: &ApiContext,
+) -> Result<(String, String), String> {
     let refresh_raw = generate_random_token_b64()?;
     let family_id = generate_random_token_b64()?;
     let refresh_hash = sha256_hex(refresh_raw.as_bytes());
     let access = access_jwt_for(user, family_tag(&family_id), ctx)?;
+    let ttl = if panel { ADMIN_PANEL_SESSION_SECS } else { REFRESH_TOKEN_TTL_SECS };
     ctx.store.save_refresh_token(
         refresh_hash,
         family_id,
         user.id,
-        REFRESH_TOKEN_TTL_SECS,
+        ttl,
         device_name,
+        admin,
+        panel,
     )?;
     Ok((access, refresh_raw))
 }
@@ -670,7 +691,8 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
     if !totp_gate(&user, r.totp_code.as_deref(), stream, ctx) {
         return;
     }
-    match issue_session_pair(&user, &r.device_name, ctx) {
+    let admin = is_panel_owner(&user);
+    match issue_session_pair_with(&user, &r.device_name, admin, false, ctx) {
         Ok((access, refresh)) => write_json(
             stream,
             200,
@@ -680,6 +702,76 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
                 "user": build_user_profile_json(&user, ctx),
             }),
         ),
+        Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
+    }
+}
+
+#[derive(Deserialize)]
+struct AdminGoogleLoginReq {
+    id_token: String,
+    #[serde(default)]
+    totp_code: Option<String>,
+}
+
+/// Web admin panel sign-in. Only a verified Google token of the superadmin opens a
+/// session; any other account is refused before an account is made or touched.
+fn handle_admin_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
+    let Ok(r) = serde_json::from_slice::<AdminGoogleLoginReq>(body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    let claims = match GoogleJwksCache::verify_id_token(
+        &ctx.jwks,
+        &r.id_token,
+        &ctx.cfg.google_client_ids,
+        now_unix(),
+    ) {
+        Ok(c) => c,
+        Err(e) => {
+            write_json(stream, 401, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    if !claims.email.trim().eq_ignore_ascii_case(SUPERADMIN_EMAIL) {
+        eprintln!("[admin] panel sign-in refused for another Google account");
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Bu Google hesabı yönetim paneline giremez" }),
+        );
+        return;
+    }
+    let user = match ctx.store.upsert_google_user(&claims.email, &claims.sub) {
+        Ok(u) => u,
+        Err(e) => {
+            write_json(stream, 500, &serde_json::json!({ "error": e }));
+            return;
+        }
+    };
+    if !is_panel_owner(&user) {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Bu Google hesabı yönetim paneline giremez" }),
+        );
+        return;
+    }
+    if !totp_gate(&user, r.totp_code.as_deref(), stream, ctx) {
+        return;
+    }
+    match issue_session_pair_with(&user, ADMIN_PANEL_DEVICE, true, true, ctx) {
+        Ok((access, refresh)) => {
+            eprintln!("[admin] panel sign-in for user {}", user.id);
+            write_json(
+                stream,
+                200,
+                &serde_json::json!({
+                    "access_token": access,
+                    "refresh_token": refresh,
+                    "user": build_user_profile_json(&user, ctx),
+                }),
+            )
+        }
         Err(e) => write_json(stream, 500, &serde_json::json!({ "error": e })),
     }
 }
@@ -1274,8 +1366,10 @@ fn handle_system_status(stream: &mut TcpStream, ctx: &ApiContext) {
     );
 }
 
+/// Admin calls need the superadmin's account AND a session that was opened with a
+/// Google sign-in of that account. A stolen password or another admin flag is not enough.
 fn require_admin(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) -> Option<UserRecord> {
-    let Some(user) = authenticate_bearer(req, ctx) else {
+    let Some((user, fam)) = authenticate_bearer_session(req, ctx) else {
         write_json(
             stream,
             401,
@@ -1283,11 +1377,15 @@ fn require_admin(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) -> Opt
         );
         return None;
     };
-    if user.banned || (!user.is_admin && !user.is_superadmin) {
+    if user.banned
+        || !is_panel_owner(&user)
+        || fam.is_empty()
+        || !ctx.store.family_is_admin(user.id, &fam)
+    {
         write_json(
             stream,
             403,
-            &serde_json::json!({ "error": "Yönetici yetkisi gerekli" }),
+            &serde_json::json!({ "error": "Yönetim için bu hesapla Google ile giriş yapılmalı" }),
         );
         return None;
     }

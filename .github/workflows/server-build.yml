@@ -1,0 +1,76 @@
+# Freedom Network: builds the freedom-server Linux binary (static, musl) that runs on the VPS.
+# The binary comes out as the artifact freedom-server-linux-x86_64-musl.
+name: Server build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Native/**"
+      - ".github/workflows/server-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Install musl tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+
+      - name: Set up Rust (version pinned in Native/rust-toolchain.toml)
+        working-directory: Native
+        run: |
+          ../.github/ci/run.sh rustup toolchain install
+          ../.github/ci/run.sh rustup target add x86_64-unknown-linux-musl
+          cargo --version
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Native/target
+          key: cargo-server-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
+
+      - name: Build freedom-server
+        working-directory: Native
+        env:
+          CI_TAIL: "60"
+          CC_x86_64_unknown_linux_musl: musl-gcc
+        run: |
+          ../.github/ci/run.sh cargo build -p freedom-server --release \
+            --target x86_64-unknown-linux-musl --message-format short
+
+      - name: Run server tests
+        working-directory: Native
+        continue-on-error: true
+        env:
+          CI_TAIL: "60"
+        run: ../.github/ci/run.sh cargo test -p freedom-server --message-format short
+
+      - name: Package
+        run: |
+          mkdir -p out
+          cp Native/target/x86_64-unknown-linux-musl/release/freedom-server out/freedom-server-linux-x86_64-musl
+          sum=$(sha256sum out/freedom-server-linux-x86_64-musl | cut -d' ' -f1)
+          echo "$sum  freedom-server-linux-x86_64-musl" > out/SHA256SUMS
+          echo "::notice title=freedom-server SHA-256::$sum"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: freedom-server-linux-x86_64-musl
+          path: out/
+          retention-days: 14

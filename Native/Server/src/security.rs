@@ -207,8 +207,13 @@ impl GoogleJwksCache {
         if claims.email_verified != Some(true) {
             return Err("Google hesabının e-postası doğrulanmamış".to_owned());
         }
-        if !allowed_client_ids.iter().any(|cid| cid == &claims.aud) {
-            return Err("Google ID Token hedef istemci kimliği (aud) eşleşmiyor".to_owned());
+        if !allowed_client_ids.iter().any(|cid| cid.trim() == claims.aud) {
+            // Client IDs are public values; naming the one Google used makes the fix obvious
+            // (add it to google_client_ids in /etc/freedom/server.toml).
+            return Err(format!(
+                "Google ID Token hedef istemci kimliği (aud) eşleşmiyor: uygulama {} gönderdi, sunucu bunu google_client_ids listesinde bulamadı",
+                claims.aud
+            ));
         }
         Ok(claims)
     }
