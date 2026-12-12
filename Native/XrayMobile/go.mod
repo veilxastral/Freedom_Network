@@ -2,4 +2,5 @@ module freedom.network/xraymobile
 
 go 1.25
 
-require github.com/xtls/xray-core v1.261109.0
+// xray-core is added by CI (go get github.com/xtls/xray-core@latest), see .github/ci/xray.sh
+

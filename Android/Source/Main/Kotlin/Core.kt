@@ -7402,7 +7402,7 @@ fun SlidingRouteSelector(
 // ==================================================================================
 
 @Composable
-fun FreedomNetworkApp(
+internal fun FreedomNetworkApp(
     activeTab: FreedomTab,
     onSelectTab: (FreedomTab) -> Unit,
     vpnSnapshot: VpnSnapshot,
