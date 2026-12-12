@@ -56,8 +56,14 @@ public sealed partial class ConnectionPage : Page
             case StartProblem.NoEngine:
                 ShowNotice("EngineMissing", InfoBarSeverity.Error);
                 break;
+            case StartProblem.NeedsSignIn:
+                ShowNotice("NeedsSignIn", InfoBarSeverity.Informational);
+                break;
             case StartProblem.NeedsProAccount:
                 ShowNotice("NeedsPro", InfoBarSeverity.Informational);
+                break;
+            case StartProblem.NoTicket:
+                ShowNotice("NoTicket", InfoBarSeverity.Error, ConnectionService.Current.LastError);
                 break;
             case StartProblem.Refused:
                 ShowNotice("ConnectFailed", InfoBarSeverity.Error, ConnectionService.Current.LastError);
@@ -94,7 +100,8 @@ public sealed partial class ConnectionPage : Page
         switch (state)
         {
             case "connected":
-                pill = "PillProtected"; headline = "HeadConnected"; sub = "SubConnected"; dot = "FnAccent";
+                pill = "PillProtected"; headline = "HeadConnected";
+                sub = s.Transport == "freedom_proxy" ? "SubConnectedPro" : "SubConnected"; dot = "FnAccent";
                 break;
             case "connecting":
                 pill = "PillConnecting"; headline = "HeadConnecting"; sub = "SubConnecting"; dot = "FnWarn";

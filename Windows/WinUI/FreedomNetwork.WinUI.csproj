@@ -45,4 +45,25 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
+  <!-- Google sign-in client of the Windows app ("Desktop app" OAuth client). CI passes it from repository
+       secrets as environment variables; it is never stored in the repository. Empty means sign-in is off. -->
+  <PropertyGroup>
+    <FnGoogleClientId>$(FN_GOOGLE_DESKTOP_CLIENT_ID)</FnGoogleClientId>
+    <FnGoogleClientSecret>$(FN_GOOGLE_DESKTOP_CLIENT_SECRET)</FnGoogleClientSecret>
+    <FnBuildConfigFile>$(IntermediateOutputPath)BuildConfig.g.cs</FnBuildConfigFile>
+  </PropertyGroup>
+  <Target Name="FnWriteBuildConfig" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <_FnId>$([System.Text.RegularExpressions.Regex]::Replace('$(FnGoogleClientId)', '[^A-Za-z0-9.\-_]', ''))</_FnId>
+      <_FnSecret>$([System.Text.RegularExpressions.Regex]::Replace('$(FnGoogleClientSecret)', '[^A-Za-z0-9.\-_]', ''))</_FnSecret>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(FnBuildConfigFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="// Generated at build time.;namespace FreedomNetwork.Services%3B;internal static class BuildConfig {;  public const string GoogleDesktopClientId = &quot;$(_FnId)&quot;%3B;  public const string GoogleDesktopClientSecret = &quot;$(_FnSecret)&quot;%3B;}" />
+    <ItemGroup>
+      <Compile Remove="$(FnBuildConfigFile)" />
+      <Compile Include="$(FnBuildConfigFile)" />
+      <FileWrites Include="$(FnBuildConfigFile)" />
+    </ItemGroup>
+  </Target>
 </Project>

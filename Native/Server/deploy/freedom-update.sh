@@ -3,6 +3,7 @@
 # Sunucuda root olarak:
 #   curl -fsSLo /root/freedom-update.sh https://github.com/veilxastral/Freedom_Network/releases/download/server-latest/freedom-update.sh && bash /root/freedom-update.sh
 # Geri almak için: bash /root/freedom-update.sh geri-al
+# Windows uygulamasının Google girişini açmak için: bash /root/freedom-update.sh windows <masaüstü-istemci-kimliği>
 #
 # Yaptığı işler:
 #  1. Son sunucu derlemesini indirir, SHA-256 ile doğrular.
@@ -85,6 +86,13 @@ if [ "${1:-}" = "geri-al" ]; then
   say ""; say "HATA: servis açılmadı. Bu çıktıyı gönder:"; journalctl -u "$UNIT" -n 25 --no-pager; exit 1
 fi
 
+DESKTOP_ID=""
+if [ "${1:-}" = "windows" ]; then
+  DESKTOP_ID="${2:-}"
+  printf '%s' "$DESKTOP_ID" | grep -Eq '^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$' \
+    || { say "HATA: masaüstü istemci kimliği şöyle görünmeli: 1234-abcd.apps.googleusercontent.com"; exit 1; }
+fi
+
 step 1 "Kontroller ve indirme"
 for c in curl sha256sum systemctl sed; do command -v "$c" >/dev/null || fail "$c programı yok"; done
 systemctl cat "$UNIT" >/dev/null 2>&1 || fail "$UNIT servisi bulunamadı"
@@ -110,6 +118,11 @@ sed -i -e '/^[[:space:]]*passkey_android_cert_sha256[[:space:]]*=/d' -e '/^# Ge�
 printf '# Geçiş anahtarı (passkey): uygulamanın imza sertifikaları\npasskey_android_cert_sha256 = [%s]\n' "$CERTS" >> "$CONF" || fail "ayar satırı eklenemedi"
 sed -i -E 's/^([[:space:]]*(extra_binds|trojan_binds)[[:space:]]*=.*)$/# eski, kullanılmıyor: \1/' "$CONF" || fail "eski dinleyiciler kapatılamadı"
 say "Geçiş anahtarı satırı eklendi, eski 9928 ve 9930 dinleyicileri kapatıldı."
+if [ -n "$DESKTOP_ID" ]; then
+  sed -i -e '/^[[:space:]]*google_desktop_client_ids[[:space:]]*=/d' -e '/^# Windows uygulaması:/d' "$CONF" || fail "ayar dosyası düzenlenemedi"
+  printf '# Windows uygulaması: Google girişinin masaüstü istemcisi\ngoogle_desktop_client_ids = ["%s"]\n' "$DESKTOP_ID" >> "$CONF" || fail "Windows satırı eklenemedi"
+  say "Windows uygulamasının Google girişi açıldı."
+fi
 
 step 4 "Yeni sunucu programı"
 cp "$TMP/freedom-server" "$BIN.yeni" && chmod 755 "$BIN.yeni" && mv -f "$BIN.yeni" "$BIN" || fail "program kurulamadı"

@@ -5,7 +5,9 @@ public enum StartProblem
 {
     None,
     NoEngine,
+    NeedsSignIn,
     NeedsProAccount,
+    NoTicket,
     Refused,
     NoAnswer,
 }
@@ -32,8 +34,10 @@ internal static class ConnectionService
         if (!Engine.Available) return StartProblem.NoEngine;
 
         var s = AppSettings.Current;
-        // The Pro tunnel needs the ticket that comes with a signed-in Pro account. Sign-in arrives in the next step.
-        if (s.Mode == ConnectionMode.FullVpn) return StartProblem.NeedsProAccount;
+        var pro = s.Mode == ConnectionMode.FullVpn;
+        // The Pro tunnel needs the ticket that comes with a signed-in Pro account.
+        if (pro && Account.Current is null) return StartProblem.NeedsSignIn;
+        if (pro && Account.Current is { HasPro: false }) return StartProblem.NeedsProAccount;
 
         await Gate.WaitAsync();
         try
@@ -42,14 +46,30 @@ internal static class ConnectionService
             Current = Current with { State = "connecting", LastError = "" };
             Raise();
 
+            string relay = "", failover = "";
+            if (pro)
+            {
+                var ticket = await Account.ProvisionAsync();
+                if (ticket is null)
+                {
+                    Current = Current with { State = "disconnected", LastError = Account.LastError };
+                    return Account.Current is null ? StartProblem.NeedsSignIn
+                        : Account.Current.HasPro ? StartProblem.NoTicket : StartProblem.NeedsProAccount;
+                }
+                (relay, failover) = ticket.Value;
+            }
+
             var config = new
             {
-                mode = "bypass",
-                // The local bypass proxy only helps apps that follow Windows' proxy setting, so point it there
+                mode = pro ? "cloud" : "bypass",
+                // The local proxy only helps apps that follow Windows' proxy setting, so point it there
                 // while connected. The engine puts the old setting back on disconnect and after a crash.
                 system_proxy = true,
                 secure_dns = s.SecureDns,
                 webrtc_guard = s.WebRtcGuard,
+                relay_uri = relay,
+                failover_uri = failover,
+                tier = pro ? Account.Current?.Tier ?? "pro" : "free",
             };
             var rc = await Task.Run(() => Engine.Start(config));
             Current = await Task.Run(Engine.Snapshot);

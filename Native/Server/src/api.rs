@@ -52,6 +52,9 @@ pub struct ApiConfig {
     /// SHA-256 of each certificate the Android app is signed with (`AA:BB:…`). Passkeys are
     /// accepted only from these builds and are off while the list is empty.
     pub passkey_android_cert_sha256: Vec<String>,
+    /// OAuth client ids of the Windows app ("Desktop app" clients). Their Google sign-ins are
+    /// accepted like the Android ones, and skip Play Integrity, which only Android apps can give.
+    pub google_desktop_client_ids: Vec<String>,
     /// Xray device credentials and share URIs; `None` disables them.
     pub xray: Option<Arc<XrayState>>,
 }
@@ -747,13 +750,12 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         );
         return;
     };
-    if !integrity_gate(&r.device_key, &r.integrity_token, stream, ctx) {
-        return;
-    }
+    let mut accepted_ids = ctx.cfg.google_client_ids.clone();
+    accepted_ids.extend(ctx.cfg.google_desktop_client_ids.iter().cloned());
     let claims = match GoogleJwksCache::verify_id_token(
         &ctx.jwks,
         &r.id_token,
-        &ctx.cfg.google_client_ids,
+        &accepted_ids,
         now_unix(),
     ) {
         Ok(c) => c,
@@ -762,6 +764,11 @@ fn handle_google_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
             return;
         }
     };
+    // The Windows app can't give a Play Integrity statement, so only Android sign-ins go through the gate.
+    let from_desktop = ctx.cfg.google_desktop_client_ids.iter().any(|id| *id == claims.aud);
+    if !from_desktop && !integrity_gate(&r.device_key, &r.integrity_token, stream, ctx) {
+        return;
+    }
     let user = match ctx.store.upsert_google_user(&claims.email, &claims.sub) {
         Ok(u) => u,
         Err(e) => {
@@ -1667,8 +1674,7 @@ fn build_provision_resp(user: &UserRecord, ctx: &ApiContext) -> Result<Provision
     let eff = user.effective_tier(now);
     if eff == SubscriptionTier::Free {
         return Err(
-            "Freedom Cloud için aktif Freedom Pro (99,99 ₺/ay) veya Freedom Max (179,99 ₺/ay) aboneliği gerekli"
-                .to_owned(),
+            "Freedom Cloud için aktif Freedom Pro aboneliği gerekli".to_owned(),
         );
     }
     let sid = hex_decode_exact::<8>(&user.tunnel_sid_hex)

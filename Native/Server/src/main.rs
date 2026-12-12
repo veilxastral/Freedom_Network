@@ -75,6 +75,7 @@ struct ServerFileConfig {
     rtdn_webhook_secret: Zeroizing<String>,
     integrity_mode: String,
     passkey_android_cert_sha256: Vec<String>,
+    google_desktop_client_ids: Vec<String>,
 }
 
 struct InitTomlParams<'a> {
@@ -216,6 +217,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
     let mut rtdn_webhook_secret = Zeroizing::new(String::new());
     let mut integrity_mode = "off".to_owned();
     let mut passkey_android_cert_sha256: Vec<String> = Vec::new();
+    let mut google_desktop_client_ids: Vec<String> = Vec::new();
 
     for line in content.lines() {
         let stripped = line.split('#').next().unwrap_or("").trim();
@@ -271,6 +273,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
             "rtdn_webhook_secret" => *rtdn_webhook_secret = unquoted(),
             "integrity_mode" => integrity_mode = unquoted(),
             "passkey_android_cert_sha256" => passkey_android_cert_sha256 = parse_toml_string_array(val),
+            "google_desktop_client_ids" => google_desktop_client_ids = parse_toml_string_array(val),
             _ => {}
         }
     }
@@ -323,6 +326,7 @@ fn load_config_toml(path: &Path) -> io::Result<ServerFileConfig> {
         rtdn_webhook_secret,
         integrity_mode,
         passkey_android_cert_sha256,
+        google_desktop_client_ids,
     })
 }
 
@@ -626,6 +630,7 @@ fn main() {
         rtdn_webhook_secret: file_cfg.rtdn_webhook_secret.clone(),
         integrity_mode: crate::api::IntegrityMode::parse(&file_cfg.integrity_mode),
         passkey_android_cert_sha256: file_cfg.passkey_android_cert_sha256.clone(),
+        google_desktop_client_ids: file_cfg.google_desktop_client_ids.clone(),
         xray: Some(Arc::clone(&xray_state)),
     };
     let api_srv =
@@ -741,6 +746,7 @@ mod tests {
             rtdn_webhook_secret: Zeroizing::new("test-secret".to_owned()),
             integrity_mode: api::IntegrityMode::Off,
             passkey_android_cert_sha256: vec![],
+            google_desktop_client_ids: vec![],
             xray: None,
         };
         let mut api =
