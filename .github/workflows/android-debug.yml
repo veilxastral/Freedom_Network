@@ -93,6 +93,7 @@ jobs:
                 -storepass android -keypass android -alias androiddebugkey \
                 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null
             fi
+            echo "FREEDOM_DEBUG_KEYSTORE=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
             kfp=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA1:' | awk '{print $NF}')
             echo "::notice title=Signing::No release key secrets; test APK is signed with the cached debug key (cache hit: ${{ steps.debugkey.outputs.cache-hit || 'false' }}, key SHA-1 $kfp)."
           fi

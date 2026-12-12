@@ -89,6 +89,16 @@ android {
         }
     }
 
+    // CI keeps one debug key between runs and points Gradle at it, so test builds keep one SHA-1.
+    System.getenv("FREEDOM_DEBUG_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { path ->
+        signingConfigs.named("debug") {
+            storeFile = file(path)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         named("debug") {
             // When the release key is available (local keystore.properties or CI secrets), sign test
