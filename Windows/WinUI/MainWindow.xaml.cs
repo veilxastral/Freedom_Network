@@ -121,7 +121,7 @@ public sealed partial class MainWindow : Window
             if (ContentFrame.Content is Page { Content: ScrollViewer sv })
             {
                 Log.Write($"layout scroll viewport={sv.ViewportWidth:F0} extent={sv.ExtentWidth:F0} offset={sv.HorizontalOffset:F0}");
-                if (sv.Content is FrameworkElement panel)
+                if ((sv.Content is Microsoft.UI.Xaml.Controls.Panel host && host.Children.Count > 0 && host is not StackPanel ? host.Children[0] : sv.Content) is FrameworkElement panel)
                 {
                     var p = panel.TransformToVisual(RootGrid).TransformPoint(new Windows.Foundation.Point(0, 0));
                     Log.Write($"layout panel width={panel.ActualWidth:F0} x={p.X:F0}");

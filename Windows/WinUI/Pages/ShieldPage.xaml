@@ -13,10 +13,11 @@
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
-        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" Padding="{StaticResource FnPagePadding}" Spacing="24">
+        <Grid HorizontalAlignment="Stretch">
+        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="24">
             <StackPanel.ChildrenTransitions>
                 <TransitionCollection>
-                    <EntranceThemeTransition IsStaggeringEnabled="True" FromVerticalOffset="12" />
+                    <EntranceThemeTransition IsStaggeringEnabled="True" FromHorizontalOffset="0" FromVerticalOffset="12" />
                 </TransitionCollection>
             </StackPanel.ChildrenTransitions>
 
@@ -97,5 +98,6 @@
 
             <TextBlock x:Uid="ShieldNote" Style="{StaticResource FnRowSub}" Foreground="{ThemeResource FnText3}" Margin="4,0" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>
