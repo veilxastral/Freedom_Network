@@ -10350,6 +10350,16 @@ class MainActivity : ComponentActivity() {
         override suspend fun removePasskey(id: String): Result<List<CloudPasskey>> =
             withCloudAuthRetry { base, token -> FreedomCloudApi.deletePasskey(base, token, id) }
                 .onSuccess { cloudRefreshProfileQuietly() }
+
+        override suspend fun cloudGet(path: String): Result<org.json.JSONObject> =
+            withCloudAuthRetry { base, token ->
+                FreedomCloudApi.requestJson("GET", FreedomCloudApi.cleanBase(base) + path, bearer = token)
+            }
+
+        override suspend fun cloudPost(path: String, body: org.json.JSONObject): Result<org.json.JSONObject> =
+            withCloudAuthRetry { base, token ->
+                FreedomCloudApi.requestJson("POST", FreedomCloudApi.cleanBase(base) + path, body, bearer = token)
+            }
     }
 
     private fun cloudRefreshProfileQuietly() {

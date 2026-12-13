@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Још није коришћен</string>
     <string name="ui_section_security">Безбедност</string>
     <string name="ui_section_help">Помоћ</string>
+    <string name="ui_link_computer">Пријава на рачунару</string>
+    <string name="ui_link_computer_sub">Унесите код приказан на рачунару</string>
+    <string name="ui_link_code">Код</string>
+    <string name="ui_link_confirm_body">%1$s ће се пријавити на ваш налог. Одобрите само ако је овај рачунар ваш.</string>
+    <string name="ui_link_approve">Одобри</string>
+    <string name="ui_link_done">Рачунар је пријављен</string>
+    <string name="ui_link_next">Настави</string>
+    <string name="ui_update_required">Потребно је ажурирање</string>
+    <string name="ui_update_required_body">Ова верзија Freedom Network-а више не ради. Инсталирајте нову верзију да бисте наставили.</string>
+    <string name="ui_update_available">Доступно је ажурирање</string>
+    <string name="ui_update_available_body">Нова верзија Freedom Network-а је спремна.</string>
+    <string name="ui_update_now">Ажурирај</string>
 </resources>

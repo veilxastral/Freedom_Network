@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Hindi pa nagagamit</string>
     <string name="ui_section_security">Seguridad</string>
     <string name="ui_section_help">Tulong</string>
+    <string name="ui_link_computer">Mag-sign in sa computer</string>
+    <string name="ui_link_computer_sub">Ilagay ang code na nasa computer</string>
+    <string name="ui_link_code">Code</string>
+    <string name="ui_link_confirm_body">Masa-sign in ang %1$s sa account mo. Aprubahan lang kung sa iyo ang computer na ito.</string>
+    <string name="ui_link_approve">Aprubahan</string>
+    <string name="ui_link_done">Naka-sign in na ang computer</string>
+    <string name="ui_link_next">Magpatuloy</string>
+    <string name="ui_update_required">Kailangang mag-update</string>
+    <string name="ui_update_required_body">Hindi na gumagana ang bersyong ito ng Freedom Network. I-install ang bagong bersyon para magpatuloy.</string>
+    <string name="ui_update_available">May update</string>
+    <string name="ui_update_available_body">Handa na ang bagong bersyon ng Freedom Network.</string>
+    <string name="ui_update_now">I-update</string>
 </resources>

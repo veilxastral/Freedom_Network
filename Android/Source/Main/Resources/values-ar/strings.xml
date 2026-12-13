@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">لم يُستخدم بعد</string>
     <string name="ui_section_security">الأمان</string>
     <string name="ui_section_help">المساعدة</string>
+    <string name="ui_link_computer">تسجيل الدخول على كمبيوتر</string>
+    <string name="ui_link_computer_sub">أدخل الرمز الظاهر على الكمبيوتر</string>
+    <string name="ui_link_code">الرمز</string>
+    <string name="ui_link_confirm_body">سيتم تسجيل دخول %1$s إلى حسابك. وافق فقط إذا كان هذا الكمبيوتر لك.</string>
+    <string name="ui_link_approve">موافقة</string>
+    <string name="ui_link_done">تم تسجيل الدخول على الكمبيوتر</string>
+    <string name="ui_link_next">متابعة</string>
+    <string name="ui_update_required">التحديث مطلوب</string>
+    <string name="ui_update_required_body">لم يعد هذا الإصدار من Freedom Network يعمل. ثبّت الإصدار الجديد للمتابعة.</string>
+    <string name="ui_update_available">يتوفر تحديث</string>
+    <string name="ui_update_available_body">إصدار جديد من Freedom Network جاهز.</string>
+    <string name="ui_update_now">تحديث</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Bado haijatumika</string>
     <string name="ui_section_security">Usalama</string>
     <string name="ui_section_help">Msaada</string>
+    <string name="ui_link_computer">Ingia kwenye kompyuta</string>
+    <string name="ui_link_computer_sub">Weka msimbo unaoonyeshwa kwenye kompyuta</string>
+    <string name="ui_link_code">Msimbo</string>
+    <string name="ui_link_confirm_body">%1$s itaingia kwenye akaunti yako. Idhinisha tu ikiwa kompyuta hii ni yako.</string>
+    <string name="ui_link_approve">Idhinisha</string>
+    <string name="ui_link_done">Kompyuta imeingia</string>
+    <string name="ui_link_next">Endelea</string>
+    <string name="ui_update_required">Sasisho linahitajika</string>
+    <string name="ui_update_required_body">Toleo hili la Freedom Network halifanyi kazi tena. Sakinisha toleo jipya ili kuendelea.</string>
+    <string name="ui_update_available">Sasisho linapatikana</string>
+    <string name="ui_update_available_body">Toleo jipya la Freedom Network liko tayari.</string>
+    <string name="ui_update_now">Sasisha</string>
 </resources>

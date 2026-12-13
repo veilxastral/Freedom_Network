@@ -65,6 +65,10 @@ internal interface AccountBridge {
     suspend fun passkeys(): Result<CloudPasskeys>
     suspend fun addPasskey(): Result<List<CloudPasskey>>
     suspend fun removePasskey(id: String): Result<List<CloudPasskey>>
+    /** GET on the Freedom server with this session (path starts with /v1/). */
+    suspend fun cloudGet(path: String): Result<org.json.JSONObject>
+    /** POST on the Freedom server with this session (path starts with /v1/). */
+    suspend fun cloudPost(path: String, body: org.json.JSONObject): Result<org.json.JSONObject>
 }
 
 @Composable
@@ -144,7 +148,7 @@ internal fun SignInCodeDialog(request: SignInCodeRequest, onSubmit: (String) -> 
     )
 }
 
-private enum class SecurityDialog { NONE, TOTP_SETUP, TOTP_DISABLE, USERNAME, SIGN_OUT_OTHERS, DELETE }
+private enum class SecurityDialog { NONE, TOTP_SETUP, TOTP_DISABLE, USERNAME, SIGN_OUT_OTHERS, DELETE, LINK_COMPUTER }
 
 @Composable
 internal fun SecurityDevicesPage(
@@ -181,6 +185,7 @@ internal fun SecurityDevicesPage(
     val off2faText = stringResource(R.string.ui_2fa_disabled_notice)
     val passkeyAddedText = stringResource(R.string.ui_passkey_added)
     val passkeyRemovedText = stringResource(R.string.ui_passkey_removed)
+    val linkDoneText = stringResource(R.string.ui_link_done)
     var passkeys by remember { mutableStateOf<CloudPasskeys?>(null) }
 
     LaunchedEffect(usable, reload) {
@@ -215,6 +220,19 @@ internal fun SecurityDevicesPage(
                 enabled = usable,
                 onClick = if (usable) {
                     { dialog = SecurityDialog.USERNAME }
+                } else {
+                    null
+                },
+            )
+            )
+            FDivider(60.dp)
+            FRow(
+                title = stringResource(R.string.ui_link_computer),
+                subtitle = stringResource(R.string.ui_link_computer_sub),
+                icon = "apps",
+                enabled = usable,
+                onClick = if (usable) {
+                    { dialog = SecurityDialog.LINK_COMPUTER }
                 } else {
                     null
                 },
@@ -403,6 +421,17 @@ internal fun SecurityDevicesPage(
                 onDone = {
                     close()
                     onNotice(usernameSavedText)
+                },
+                onDismiss = close,
+            )
+        }
+        SecurityDialog.LINK_COMPUTER -> if (account != null) {
+            LinkComputerDialog(
+                account = account,
+                onDone = {
+                    close()
+                    reload++
+                    onNotice(linkDoneText)
                 },
                 onDismiss = close,
             )
@@ -647,6 +676,99 @@ private fun UsernameDialog(current: String, account: AccountBridge, onDone: () -
                 enabled = !bad && clean != current && !busy,
             ) {
                 Text(stringResource(R.string.btn_save), color = p.text, fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !busy) {
+                Text(stringResource(R.string.ui_cancel), color = p.text2)
+            }
+        },
+    )
+}
+
+/** Letters and digits of a computer's sign-in code, shown as XXXX-XXXX while typing. */
+private fun linkCodeFormat(raw: String): String {
+    val clean = raw.uppercase(java.util.Locale.ROOT).filter { it in 'A'..'Z' || it in '0'..'9' }.take(8)
+    return if (clean.length > 4) clean.substring(0, 4) + "-" + clean.substring(4) else clean
+}
+
+/**
+ * Signs a computer in with this phone: the user types the code the computer shows, sees which
+ * computer asked, and approves it. Nothing is signed in until the second step.
+ */
+@Composable
+private fun LinkComputerDialog(account: AccountBridge, onDone: () -> Unit, onDismiss: () -> Unit) {
+    val p = FreedomUi.palette
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var device by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun send(confirm: Boolean) {
+        busy = true
+        error = null
+        scope.launch {
+            account.cloudPost(
+                "/v1/account/link/approve",
+                org.json.JSONObject().put("code", code).put("confirm", confirm),
+            )
+                .onSuccess { o ->
+                    if (confirm) onDone() else device = o.optString("device_name", "").ifBlank { "Windows" }
+                }
+                .onFailure { error = it.message }
+            busy = false
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = p.surface,
+        titleContentColor = p.text,
+        textContentColor = p.text2,
+        title = { Text(stringResource(R.string.ui_link_computer), fontWeight = FontWeight.SemiBold) },
+        text = {
+            val name = device
+            if (name == null) {
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = {
+                        code = linkCodeFormat(it)
+                        error = null
+                    },
+                    label = { Text(stringResource(R.string.ui_link_code)) },
+                    singleLine = true,
+                    isError = error != null,
+                    supportingText = { Text(error ?: stringResource(R.string.ui_link_computer_sub)) },
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 20.sp,
+                        letterSpacing = 3.sp,
+                    ),
+                    colors = securityFieldColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                Column {
+                    Text(stringResource(R.string.ui_link_confirm_body, name), fontSize = 14.sp, lineHeight = 20.sp)
+                    if (error != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(error.orEmpty(), color = p.danger, fontSize = 13.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { send(confirm = device != null) },
+                enabled = !busy && code.length == 9,
+            ) {
+                Text(
+                    stringResource(if (device == null) R.string.ui_link_next else R.string.ui_link_approve),
+                    color = p.text,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         },
         dismissButton = {

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Pas encore utilisée</string>
     <string name="ui_section_security">Sécurité</string>
     <string name="ui_section_help">Aide</string>
+    <string name="ui_link_computer">Se connecter sur un ordinateur</string>
+    <string name="ui_link_computer_sub">Saisissez le code affiché sur l\'ordinateur</string>
+    <string name="ui_link_code">Code</string>
+    <string name="ui_link_confirm_body">%1$s sera connecté à votre compte. N\'approuvez que si cet ordinateur vous appartient.</string>
+    <string name="ui_link_approve">Approuver</string>
+    <string name="ui_link_done">L\'ordinateur est connecté</string>
+    <string name="ui_link_next">Continuer</string>
+    <string name="ui_update_required">Mise à jour requise</string>
+    <string name="ui_update_required_body">Cette version de Freedom Network ne fonctionne plus. Installez la nouvelle version pour continuer.</string>
+    <string name="ui_update_available">Mise à jour disponible</string>
+    <string name="ui_update_available_body">Une nouvelle version de Freedom Network est prête.</string>
+    <string name="ui_update_now">Mettre à jour</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Dar nenaudotas</string>
     <string name="ui_section_security">Sauga</string>
     <string name="ui_section_help">Pagalba</string>
+    <string name="ui_link_computer">Prisijungti kompiuteryje</string>
+    <string name="ui_link_computer_sub">Įveskite kompiuteryje rodomą kodą</string>
+    <string name="ui_link_code">Kodas</string>
+    <string name="ui_link_confirm_body">%1$s prisijungs prie jūsų paskyros. Patvirtinkite tik jei šis kompiuteris jūsų.</string>
+    <string name="ui_link_approve">Patvirtinti</string>
+    <string name="ui_link_done">Kompiuteris prisijungė</string>
+    <string name="ui_link_next">Tęsti</string>
+    <string name="ui_update_required">Reikia atnaujinti</string>
+    <string name="ui_update_required_body">Ši Freedom Network versija nebeveikia. Norėdami tęsti, įdiekite naują versiją.</string>
+    <string name="ui_update_available">Yra atnaujinimas</string>
+    <string name="ui_update_available_body">Nauja Freedom Network versija paruošta.</string>
+    <string name="ui_update_now">Atnaujinti</string>
 </resources>

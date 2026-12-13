@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">未使用</string>
     <string name="ui_section_security">セキュリティ</string>
     <string name="ui_section_help">ヘルプ</string>
+    <string name="ui_link_computer">パソコンでサインイン</string>
+    <string name="ui_link_computer_sub">パソコンに表示されたコードを入力</string>
+    <string name="ui_link_code">コード</string>
+    <string name="ui_link_confirm_body">%1$s があなたのアカウントにサインインします。自分のパソコンの場合のみ承認してください。</string>
+    <string name="ui_link_approve">承認</string>
+    <string name="ui_link_done">パソコンでサインインしました</string>
+    <string name="ui_link_next">続行</string>
+    <string name="ui_update_required">アップデートが必要です</string>
+    <string name="ui_update_required_body">このバージョンの Freedom Network は使用できなくなりました。続けるには新しいバージョンをインストールしてください。</string>
+    <string name="ui_update_available">アップデートがあります</string>
+    <string name="ui_update_available_body">Freedom Network の新しいバージョンが利用できます。</string>
+    <string name="ui_update_now">アップデート</string>
 </resources>

@@ -293,6 +293,7 @@ internal fun FreedomV2(
                             onNotice = { notice = it },
                         )
                     }
+                    AppUpdateGate(status = systemStatus, isOwner = settings.showsAdmin)
                 }
             }
         }
@@ -575,17 +576,10 @@ private fun MainShell(
                         page = target
                     },
                 )
-                FreedomTab.ADMIN -> AdminPanelScreen(
-                    stats = adminStats,
-                    users = adminUsers,
-                    busy = cloudBusy,
-                    statusMessage = adminStatus,
-                    onRefresh = actions.adminRefresh,
-                    onToggleAdmin = actions.adminToggleRole,
-                    onToggleBan = actions.adminToggleBan,
-                    onGrantPlan = actions.adminGrantPlan,
-                    onSaveMaintenance = actions.adminSaveMaintenance,
-                    onSaveAnnouncement = actions.adminSaveAnnouncement,
+                FreedomTab.ADMIN -> AdminCenterScreen(
+                    account = account,
+                    selfEmail = profile?.email ?: settings.cloudEmail,
+                    onNotice = onNotice,
                 )
             }
         }

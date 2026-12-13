@@ -155,6 +155,12 @@ data class SystemStatusInfo(
     val announcementTitle: String = "",
     val announcementBody: String = "",
     val announcementLevel: String = "info",
+    /** Older than this must update (empty: no rule). */
+    val androidMinVersion: String = "",
+    /** Older than this sees an update offer (empty: no rule). */
+    val androidLatestVersion: String = "",
+    val updateMessage: String = "",
+    val androidUpdateUrl: String = "",
 )
 
 data class AdminStatsInfo(
@@ -331,7 +337,15 @@ object FreedomCloudApi {
                 announcementTitle = obj.optString("announcement_title", ""),
                 announcementBody = obj.optString("announcement_body", ""),
                 announcementLevel = obj.optString("announcement_level", "info"),
-            )
+            ).let { info ->
+                val app = obj.optJSONObject("app") ?: return@let info
+                info.copy(
+                    androidMinVersion = app.optString("android_min_version", ""),
+                    androidLatestVersion = app.optString("android_latest_version", ""),
+                    updateMessage = app.optString("update_message", ""),
+                    androidUpdateUrl = app.optString("android_update_url", ""),
+                )
+            }
         }
 
     /** A readable name for this phone, sent at sign-in so the device list can show it. */

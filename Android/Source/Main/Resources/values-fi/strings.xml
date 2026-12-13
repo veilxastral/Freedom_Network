@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Ei vielä käytetty</string>
     <string name="ui_section_security">Turvallisuus</string>
     <string name="ui_section_help">Ohje</string>
+    <string name="ui_link_computer">Kirjaudu tietokoneella</string>
+    <string name="ui_link_computer_sub">Anna tietokoneella näkyvä koodi</string>
+    <string name="ui_link_code">Koodi</string>
+    <string name="ui_link_confirm_body">%1$s kirjautuu tilillesi. Hyväksy vain, jos tietokone on sinun.</string>
+    <string name="ui_link_approve">Hyväksy</string>
+    <string name="ui_link_done">Tietokone on kirjautunut</string>
+    <string name="ui_link_next">Jatka</string>
+    <string name="ui_update_required">Päivitys tarvitaan</string>
+    <string name="ui_update_required_body">Tämä Freedom Network -versio ei enää toimi. Asenna uusi versio jatkaaksesi.</string>
+    <string name="ui_update_available">Päivitys saatavilla</string>
+    <string name="ui_update_available_body">Freedom Networkin uusi versio on valmis.</string>
+    <string name="ui_update_now">Päivitä</string>
 </resources>

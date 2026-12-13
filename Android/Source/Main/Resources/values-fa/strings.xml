@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">هنوز استفاده نشده</string>
     <string name="ui_section_security">امنیت</string>
     <string name="ui_section_help">راهنما</string>
+    <string name="ui_link_computer">ورود در رایانه</string>
+    <string name="ui_link_computer_sub">کدی را که روی رایانه نمایش داده شده وارد کنید</string>
+    <string name="ui_link_code">کد</string>
+    <string name="ui_link_confirm_body">%1$s وارد حساب شما می‌شود. فقط اگر این رایانه مال شماست تأیید کنید.</string>
+    <string name="ui_link_approve">تأیید</string>
+    <string name="ui_link_done">رایانه وارد شد</string>
+    <string name="ui_link_next">ادامه</string>
+    <string name="ui_update_required">به‌روزرسانی لازم است</string>
+    <string name="ui_update_required_body">این نسخه از Freedom Network دیگر کار نمی‌کند. برای ادامه نسخهٔ جدید را نصب کنید.</string>
+    <string name="ui_update_available">به‌روزرسانی موجود است</string>
+    <string name="ui_update_available_body">نسخهٔ جدید Freedom Network آماده است.</string>
+    <string name="ui_update_now">به‌روزرسانی</string>
 </resources>

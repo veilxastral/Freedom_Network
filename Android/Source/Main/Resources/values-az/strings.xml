@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Hələ istifadə olunmayıb</string>
     <string name="ui_section_security">Təhlükəsizlik</string>
     <string name="ui_section_help">Kömək</string>
+    <string name="ui_link_computer">Kompüterdə daxil ol</string>
+    <string name="ui_link_computer_sub">Kompüterdə görünən kodu daxil et</string>
+    <string name="ui_link_code">Kod</string>
+    <string name="ui_link_confirm_body">%1$s hesabınıza daxil olacaq. Yalnız bu kompüter sizindirsə təsdiqləyin.</string>
+    <string name="ui_link_approve">Təsdiqlə</string>
+    <string name="ui_link_done">Kompüterdə daxil olundu</string>
+    <string name="ui_link_next">Davam et</string>
+    <string name="ui_update_required">Yeniləmə lazımdır</string>
+    <string name="ui_update_required_body">Freedom Network-un bu versiyası artıq işləmir. Davam etmək üçün yeni versiyanı quraşdırın.</string>
+    <string name="ui_update_available">Yeniləmə var</string>
+    <string name="ui_update_available_body">Freedom Network-un yeni versiyası hazırdır.</string>
+    <string name="ui_update_now">Yenilə</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Zatím nepoužit</string>
     <string name="ui_section_security">Zabezpečení</string>
     <string name="ui_section_help">Nápověda</string>
+    <string name="ui_link_computer">Přihlásit se na počítači</string>
+    <string name="ui_link_computer_sub">Zadejte kód zobrazený na počítači</string>
+    <string name="ui_link_code">Kód</string>
+    <string name="ui_link_confirm_body">%1$s bude přihlášen k vašemu účtu. Schvalte jen tehdy, pokud je tento počítač váš.</string>
+    <string name="ui_link_approve">Schválit</string>
+    <string name="ui_link_done">Počítač je přihlášen</string>
+    <string name="ui_link_next">Pokračovat</string>
+    <string name="ui_update_required">Je nutná aktualizace</string>
+    <string name="ui_update_required_body">Tato verze Freedom Network už nefunguje. Pokračujte instalací nové verze.</string>
+    <string name="ui_update_available">Je k dispozici aktualizace</string>
+    <string name="ui_update_available_body">Nová verze Freedom Network je připravena.</string>
+    <string name="ui_update_now">Aktualizovat</string>
 </resources>

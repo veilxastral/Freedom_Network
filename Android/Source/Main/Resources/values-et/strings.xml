@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Pole veel kasutatud</string>
     <string name="ui_section_security">Turvalisus</string>
     <string name="ui_section_help">Abi</string>
+    <string name="ui_link_computer">Logi sisse arvutis</string>
+    <string name="ui_link_computer_sub">Sisesta arvutis kuvatud kood</string>
+    <string name="ui_link_code">Kood</string>
+    <string name="ui_link_confirm_body">%1$s logitakse sinu kontole sisse. Kinnita ainult siis, kui see arvuti on sinu oma.</string>
+    <string name="ui_link_approve">Kinnita</string>
+    <string name="ui_link_done">Arvuti on sisse logitud</string>
+    <string name="ui_link_next">Jätka</string>
+    <string name="ui_update_required">Uuendus on vajalik</string>
+    <string name="ui_update_required_body">See Freedom Networki versioon enam ei tööta. Jätkamiseks paigalda uus versioon.</string>
+    <string name="ui_update_available">Uuendus on saadaval</string>
+    <string name="ui_update_available_body">Freedom Networki uus versioon on valmis.</string>
+    <string name="ui_update_now">Uuenda</string>
 </resources>

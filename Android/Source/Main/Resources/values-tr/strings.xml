@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Henüz kullanılmadı</string>
     <string name="ui_section_security">Güvenlik</string>
     <string name="ui_section_help">Yardım</string>
+    <string name="ui_link_computer">Bilgisayarda oturum aç</string>
+    <string name="ui_link_computer_sub">Bilgisayarda görünen kodu gir</string>
+    <string name="ui_link_code">Kod</string>
+    <string name="ui_link_confirm_body">%1$s hesabına giriş yapacak. Yalnızca bu bilgisayar senin ise onayla.</string>
+    <string name="ui_link_approve">Onayla</string>
+    <string name="ui_link_done">Bilgisayarda oturum açıldı</string>
+    <string name="ui_link_next">Devam</string>
+    <string name="ui_update_required">Güncelleme gerekli</string>
+    <string name="ui_update_required_body">Freedom Network\'ün bu sürümü artık çalışmıyor. Devam etmek için yeni sürümü yükle.</string>
+    <string name="ui_update_available">Güncelleme var</string>
+    <string name="ui_update_available_body">Freedom Network\'ün yeni sürümü hazır.</string>
+    <string name="ui_update_now">Güncelle</string>
 </resources>

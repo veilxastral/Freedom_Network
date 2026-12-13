@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">இன்னும் பயன்படுத்தவில்லை</string>
     <string name="ui_section_security">பாதுகாப்பு</string>
     <string name="ui_section_help">உதவி</string>
+    <string name="ui_link_computer">கணினியில் உள்நுழை</string>
+    <string name="ui_link_computer_sub">கணினியில் காட்டப்படும் குறியீட்டை உள்ளிடவும்</string>
+    <string name="ui_link_code">குறியீடு</string>
+    <string name="ui_link_confirm_body">%1$s உங்கள் கணக்கில் உள்நுழையும். இந்தக் கணினி உங்களுடையது என்றால் மட்டும் அனுமதிக்கவும்.</string>
+    <string name="ui_link_approve">அனுமதி</string>
+    <string name="ui_link_done">கணினியில் உள்நுழைந்தது</string>
+    <string name="ui_link_next">தொடர்</string>
+    <string name="ui_update_required">புதுப்பிப்பு தேவை</string>
+    <string name="ui_update_required_body">Freedom Network-இன் இந்தப் பதிப்பு இனி இயங்காது. தொடர புதிய பதிப்பை நிறுவவும்.</string>
+    <string name="ui_update_available">புதுப்பிப்பு உள்ளது</string>
+    <string name="ui_update_available_body">Freedom Network-இன் புதிய பதிப்பு தயார்.</string>
+    <string name="ui_update_now">புதுப்பி</string>
 </resources>

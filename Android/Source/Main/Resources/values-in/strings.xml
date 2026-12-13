@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Belum dipakai</string>
     <string name="ui_section_security">Keamanan</string>
     <string name="ui_section_help">Bantuan</string>
+    <string name="ui_link_computer">Masuk di komputer</string>
+    <string name="ui_link_computer_sub">Masukkan kode yang tampil di komputer</string>
+    <string name="ui_link_code">Kode</string>
+    <string name="ui_link_confirm_body">%1$s akan masuk ke akun Anda. Setujui hanya jika komputer ini milik Anda.</string>
+    <string name="ui_link_approve">Setujui</string>
+    <string name="ui_link_done">Komputer sudah masuk</string>
+    <string name="ui_link_next">Lanjutkan</string>
+    <string name="ui_update_required">Perlu pembaruan</string>
+    <string name="ui_update_required_body">Versi Freedom Network ini tidak berfungsi lagi. Pasang versi baru untuk melanjutkan.</string>
+    <string name="ui_update_available">Ada pembaruan</string>
+    <string name="ui_update_available_body">Versi baru Freedom Network sudah siap.</string>
+    <string name="ui_update_now">Perbarui</string>
 </resources>

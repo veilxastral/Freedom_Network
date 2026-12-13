@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Hali ishlatilmagan</string>
     <string name="ui_section_security">Xavfsizlik</string>
     <string name="ui_section_help">Yordam</string>
+    <string name="ui_link_computer">Kompyuterda kirish</string>
+    <string name="ui_link_computer_sub">Kompyuterda ko‘rsatilgan kodni kiriting</string>
+    <string name="ui_link_code">Kod</string>
+    <string name="ui_link_confirm_body">%1$s hisobingizga kiradi. Faqat bu kompyuter sizniki bo‘lsa tasdiqlang.</string>
+    <string name="ui_link_approve">Tasdiqlash</string>
+    <string name="ui_link_done">Kompyuterda kirildi</string>
+    <string name="ui_link_next">Davom etish</string>
+    <string name="ui_update_required">Yangilash kerak</string>
+    <string name="ui_update_required_body">Freedom Network’ning bu versiyasi endi ishlamaydi. Davom etish uchun yangi versiyani o‘rnating.</string>
+    <string name="ui_update_available">Yangilanish bor</string>
+    <string name="ui_update_available_body">Freedom Network’ning yangi versiyasi tayyor.</string>
+    <string name="ui_update_now">Yangilash</string>
 </resources>

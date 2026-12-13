@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Δεν έχει χρησιμοποιηθεί ακόμη</string>
     <string name="ui_section_security">Ασφάλεια</string>
     <string name="ui_section_help">Βοήθεια</string>
+    <string name="ui_link_computer">Σύνδεση σε υπολογιστή</string>
+    <string name="ui_link_computer_sub">Εισαγάγετε τον κωδικό που εμφανίζεται στον υπολογιστή</string>
+    <string name="ui_link_code">Κωδικός</string>
+    <string name="ui_link_confirm_body">Ο %1$s θα συνδεθεί στον λογαριασμό σας. Εγκρίνετε μόνο αν ο υπολογιστής είναι δικός σας.</string>
+    <string name="ui_link_approve">Έγκριση</string>
+    <string name="ui_link_done">Ο υπολογιστής συνδέθηκε</string>
+    <string name="ui_link_next">Συνέχεια</string>
+    <string name="ui_update_required">Απαιτείται ενημέρωση</string>
+    <string name="ui_update_required_body">Αυτή η έκδοση του Freedom Network δεν λειτουργεί πια. Εγκαταστήστε τη νέα έκδοση για να συνεχίσετε.</string>
+    <string name="ui_update_available">Υπάρχει ενημέρωση</string>
+    <string name="ui_update_available_body">Μια νέα έκδοση του Freedom Network είναι έτοιμη.</string>
+    <string name="ui_update_now">Ενημέρωση</string>
 </resources>

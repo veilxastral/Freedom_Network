@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">ยังไม่เคยใช้</string>
     <string name="ui_section_security">ความปลอดภัย</string>
     <string name="ui_section_help">ความช่วยเหลือ</string>
+    <string name="ui_link_computer">ลงชื่อเข้าใช้บนคอมพิวเตอร์</string>
+    <string name="ui_link_computer_sub">ป้อนรหัสที่แสดงบนคอมพิวเตอร์</string>
+    <string name="ui_link_code">รหัส</string>
+    <string name="ui_link_confirm_body">%1$s จะลงชื่อเข้าใช้บัญชีของคุณ อนุมัติเฉพาะเมื่อคอมพิวเตอร์นี้เป็นของคุณ</string>
+    <string name="ui_link_approve">อนุมัติ</string>
+    <string name="ui_link_done">คอมพิวเตอร์ลงชื่อเข้าใช้แล้ว</string>
+    <string name="ui_link_next">ดำเนินการต่อ</string>
+    <string name="ui_update_required">ต้องอัปเดต</string>
+    <string name="ui_update_required_body">Freedom Network เวอร์ชันนี้ใช้งานไม่ได้แล้ว ติดตั้งเวอร์ชันใหม่เพื่อใช้งานต่อ</string>
+    <string name="ui_update_available">มีอัปเดต</string>
+    <string name="ui_update_available_body">Freedom Network เวอร์ชันใหม่พร้อมแล้ว</string>
+    <string name="ui_update_now">อัปเดต</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">עדיין לא בשימוש</string>
     <string name="ui_section_security">אבטחה</string>
     <string name="ui_section_help">עזרה</string>
+    <string name="ui_link_computer">כניסה במחשב</string>
+    <string name="ui_link_computer_sub">הזן את הקוד שמוצג במחשב</string>
+    <string name="ui_link_code">קוד</string>
+    <string name="ui_link_confirm_body">%1$s יתחבר לחשבון שלך. אשר רק אם המחשב הזה שלך.</string>
+    <string name="ui_link_approve">אישור</string>
+    <string name="ui_link_done">המחשב מחובר</string>
+    <string name="ui_link_next">המשך</string>
+    <string name="ui_update_required">נדרש עדכון</string>
+    <string name="ui_update_required_body">הגרסה הזו של Freedom Network כבר לא עובדת. התקן את הגרסה החדשה כדי להמשיך.</string>
+    <string name="ui_update_available">יש עדכון</string>
+    <string name="ui_update_available_body">גרסה חדשה של Freedom Network מוכנה.</string>
+    <string name="ui_update_now">עדכון</string>
 </resources>

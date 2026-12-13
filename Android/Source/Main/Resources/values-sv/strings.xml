@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Inte använd än</string>
     <string name="ui_section_security">Säkerhet</string>
     <string name="ui_section_help">Hjälp</string>
+    <string name="ui_link_computer">Logga in på en dator</string>
+    <string name="ui_link_computer_sub">Ange koden som visas på datorn</string>
+    <string name="ui_link_code">Kod</string>
+    <string name="ui_link_confirm_body">%1$s loggas in på ditt konto. Godkänn bara om datorn är din.</string>
+    <string name="ui_link_approve">Godkänn</string>
+    <string name="ui_link_done">Datorn är inloggad</string>
+    <string name="ui_link_next">Fortsätt</string>
+    <string name="ui_update_required">Uppdatering krävs</string>
+    <string name="ui_update_required_body">Den här versionen av Freedom Network fungerar inte längre. Installera den nya versionen för att fortsätta.</string>
+    <string name="ui_update_available">Uppdatering finns</string>
+    <string name="ui_update_available_body">En ny version av Freedom Network är klar.</string>
+    <string name="ui_update_now">Uppdatera</string>
 </resources>

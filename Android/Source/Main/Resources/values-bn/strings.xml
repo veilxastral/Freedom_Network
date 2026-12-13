@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">এখনও ব্যবহার হয়নি</string>
     <string name="ui_section_security">নিরাপত্তা</string>
     <string name="ui_section_help">সহায়তা</string>
+    <string name="ui_link_computer">কম্পিউটারে সাইন ইন করুন</string>
+    <string name="ui_link_computer_sub">কম্পিউটারে দেখানো কোডটি লিখুন</string>
+    <string name="ui_link_code">কোড</string>
+    <string name="ui_link_confirm_body">%1$s আপনার অ্যাকাউন্টে সাইন ইন করবে। কম্পিউটারটি আপনার হলেই অনুমোদন দিন।</string>
+    <string name="ui_link_approve">অনুমোদন</string>
+    <string name="ui_link_done">কম্পিউটারে সাইন ইন হয়েছে</string>
+    <string name="ui_link_next">চালিয়ে যান</string>
+    <string name="ui_update_required">আপডেট প্রয়োজন</string>
+    <string name="ui_update_required_body">Freedom Network-এর এই সংস্করণ আর কাজ করে না। চালিয়ে যেতে নতুন সংস্করণ ইনস্টল করুন।</string>
+    <string name="ui_update_available">আপডেট আছে</string>
+    <string name="ui_update_available_body">Freedom Network-এর নতুন সংস্করণ প্রস্তুত।</string>
+    <string name="ui_update_now">আপডেট করুন</string>
 </resources>

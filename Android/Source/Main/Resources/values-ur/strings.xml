@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">ابھی استعمال نہیں ہوئی</string>
     <string name="ui_section_security">سیکیورٹی</string>
     <string name="ui_section_help">مدد</string>
+    <string name="ui_link_computer">کمپیوٹر پر سائن ان کریں</string>
+    <string name="ui_link_computer_sub">کمپیوٹر پر دکھایا گیا کوڈ درج کریں</string>
+    <string name="ui_link_code">کوڈ</string>
+    <string name="ui_link_confirm_body">%1$s آپ کے اکاؤنٹ میں سائن ان ہوگا۔ صرف اسی صورت منظور کریں جب یہ کمپیوٹر آپ کا ہو۔</string>
+    <string name="ui_link_approve">منظور کریں</string>
+    <string name="ui_link_done">کمپیوٹر پر سائن ان ہو گیا</string>
+    <string name="ui_link_next">جاری رکھیں</string>
+    <string name="ui_update_required">اپ ڈیٹ ضروری ہے</string>
+    <string name="ui_update_required_body">Freedom Network کا یہ ورژن اب کام نہیں کرتا۔ جاری رکھنے کے لیے نیا ورژن انسٹال کریں۔</string>
+    <string name="ui_update_available">اپ ڈیٹ دستیاب ہے</string>
+    <string name="ui_update_available_body">Freedom Network کا نیا ورژن تیار ہے۔</string>
+    <string name="ui_update_now">اپ ڈیٹ کریں</string>
 </resources>

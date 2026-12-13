@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Nog niet gebruikt</string>
     <string name="ui_section_security">Beveiliging</string>
     <string name="ui_section_help">Hulp</string>
+    <string name="ui_link_computer">Inloggen op een computer</string>
+    <string name="ui_link_computer_sub">Voer de code in die op de computer staat</string>
+    <string name="ui_link_code">Code</string>
+    <string name="ui_link_confirm_body">%1$s wordt ingelogd op je account. Keur alleen goed als deze computer van jou is.</string>
+    <string name="ui_link_approve">Goedkeuren</string>
+    <string name="ui_link_done">De computer is ingelogd</string>
+    <string name="ui_link_next">Doorgaan</string>
+    <string name="ui_update_required">Update vereist</string>
+    <string name="ui_update_required_body">Deze versie van Freedom Network werkt niet meer. Installeer de nieuwe versie om door te gaan.</string>
+    <string name="ui_update_available">Update beschikbaar</string>
+    <string name="ui_update_available_body">Er staat een nieuwe versie van Freedom Network klaar.</string>
+    <string name="ui_update_now">Bijwerken</string>
 </resources>

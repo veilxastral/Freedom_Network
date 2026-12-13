@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Încă nefolosită</string>
     <string name="ui_section_security">Securitate</string>
     <string name="ui_section_help">Ajutor</string>
+    <string name="ui_link_computer">Conectează-te pe un computer</string>
+    <string name="ui_link_computer_sub">Introdu codul afișat pe computer</string>
+    <string name="ui_link_code">Cod</string>
+    <string name="ui_link_confirm_body">%1$s se va conecta la contul tău. Aprobă doar dacă acest computer este al tău.</string>
+    <string name="ui_link_approve">Aprobă</string>
+    <string name="ui_link_done">Computerul este conectat</string>
+    <string name="ui_link_next">Continuă</string>
+    <string name="ui_update_required">Actualizare necesară</string>
+    <string name="ui_update_required_body">Această versiune Freedom Network nu mai funcționează. Instalează noua versiune pentru a continua.</string>
+    <string name="ui_update_available">Actualizare disponibilă</string>
+    <string name="ui_update_available_body">O nouă versiune Freedom Network este gata.</string>
+    <string name="ui_update_now">Actualizează</string>
 </resources>

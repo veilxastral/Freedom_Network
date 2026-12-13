@@ -318,4 +318,16 @@
     <string name="ui_section_security">Security</string>
     <string name="ui_section_help">Help</string>
     <string name="asset_statements" translatable="false">[{\"include\": \"https://freedom.eaquel.blahaj.tr/.well-known/assetlinks.json\"}]</string>
+    <string name="ui_link_computer">Sign in on a computer</string>
+    <string name="ui_link_computer_sub">Enter the code shown on the computer</string>
+    <string name="ui_link_code">Code</string>
+    <string name="ui_link_confirm_body">%1$s will be signed in to your account. Approve only if this computer is yours.</string>
+    <string name="ui_link_approve">Approve</string>
+    <string name="ui_link_done">The computer is signed in</string>
+    <string name="ui_link_next">Continue</string>
+    <string name="ui_update_required">Update needed</string>
+    <string name="ui_update_required_body">This version of Freedom Network no longer works. Install the new version to continue.</string>
+    <string name="ui_update_available">Update available</string>
+    <string name="ui_update_available_body">A new version of Freedom Network is ready.</string>
+    <string name="ui_update_now">Update</string>
 </resources>

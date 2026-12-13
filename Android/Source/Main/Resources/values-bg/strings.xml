@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Още не е използван</string>
     <string name="ui_section_security">Сигурност</string>
     <string name="ui_section_help">Помощ</string>
+    <string name="ui_link_computer">Вход на компютър</string>
+    <string name="ui_link_computer_sub">Въведете кода, показан на компютъра</string>
+    <string name="ui_link_code">Код</string>
+    <string name="ui_link_confirm_body">%1$s ще влезе в профила ви. Одобрете само ако този компютър е ваш.</string>
+    <string name="ui_link_approve">Одобряване</string>
+    <string name="ui_link_done">Компютърът е влязъл</string>
+    <string name="ui_link_next">Напред</string>
+    <string name="ui_update_required">Нужна е актуализация</string>
+    <string name="ui_update_required_body">Тази версия на Freedom Network вече не работи. Инсталирайте новата версия, за да продължите.</string>
+    <string name="ui_update_available">Има актуализация</string>
+    <string name="ui_update_available_body">Нова версия на Freedom Network е готова.</string>
+    <string name="ui_update_now">Актуализиране</string>
 </resources>

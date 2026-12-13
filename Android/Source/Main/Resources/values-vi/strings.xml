@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Chưa dùng</string>
     <string name="ui_section_security">Bảo mật</string>
     <string name="ui_section_help">Trợ giúp</string>
+    <string name="ui_link_computer">Đăng nhập trên máy tính</string>
+    <string name="ui_link_computer_sub">Nhập mã hiển thị trên máy tính</string>
+    <string name="ui_link_code">Mã</string>
+    <string name="ui_link_confirm_body">%1$s sẽ đăng nhập vào tài khoản của bạn. Chỉ phê duyệt nếu máy tính này là của bạn.</string>
+    <string name="ui_link_approve">Phê duyệt</string>
+    <string name="ui_link_done">Máy tính đã đăng nhập</string>
+    <string name="ui_link_next">Tiếp tục</string>
+    <string name="ui_update_required">Cần cập nhật</string>
+    <string name="ui_update_required_body">Phiên bản Freedom Network này không còn hoạt động. Hãy cài phiên bản mới để tiếp tục.</string>
+    <string name="ui_update_available">Có bản cập nhật</string>
+    <string name="ui_update_available_body">Phiên bản mới của Freedom Network đã sẵn sàng.</string>
+    <string name="ui_update_now">Cập nhật</string>
 </resources>

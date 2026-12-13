@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">ఇంకా ఉపయోగించలేదు</string>
     <string name="ui_section_security">భద్రత</string>
     <string name="ui_section_help">సహాయం</string>
+    <string name="ui_link_computer">కంప్యూటర్‌లో సైన్ ఇన్ చేయండి</string>
+    <string name="ui_link_computer_sub">కంప్యూటర్‌లో కనిపించే కోడ్‌ను నమోదు చేయండి</string>
+    <string name="ui_link_code">కోడ్</string>
+    <string name="ui_link_confirm_body">%1$s మీ ఖాతాలో సైన్ ఇన్ అవుతుంది. ఈ కంప్యూటర్ మీదైతేనే ఆమోదించండి.</string>
+    <string name="ui_link_approve">ఆమోదించు</string>
+    <string name="ui_link_done">కంప్యూటర్‌లో సైన్ ఇన్ అయింది</string>
+    <string name="ui_link_next">కొనసాగించు</string>
+    <string name="ui_update_required">అప్‌డేట్ అవసరం</string>
+    <string name="ui_update_required_body">Freedom Network యొక్క ఈ వెర్షన్ ఇకపై పనిచేయదు. కొనసాగించడానికి కొత్త వెర్షన్ ఇన్‌స్టాల్ చేయండి.</string>
+    <string name="ui_update_available">అప్‌డేట్ అందుబాటులో ఉంది</string>
+    <string name="ui_update_available_body">Freedom Network కొత్త వెర్షన్ సిద్ధంగా ఉంది.</string>
+    <string name="ui_update_now">అప్‌డేట్ చేయి</string>
 </resources>

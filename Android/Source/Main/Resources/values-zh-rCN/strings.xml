@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">尚未使用</string>
     <string name="ui_section_security">安全</string>
     <string name="ui_section_help">帮助</string>
+    <string name="ui_link_computer">在电脑上登录</string>
+    <string name="ui_link_computer_sub">输入电脑上显示的代码</string>
+    <string name="ui_link_code">代码</string>
+    <string name="ui_link_confirm_body">%1$s 将登录你的账号。仅当这台电脑属于你时才批准。</string>
+    <string name="ui_link_approve">批准</string>
+    <string name="ui_link_done">电脑已登录</string>
+    <string name="ui_link_next">继续</string>
+    <string name="ui_update_required">需要更新</string>
+    <string name="ui_update_required_body">此版本的 Freedom Network 已无法使用。请安装新版本以继续。</string>
+    <string name="ui_update_available">有可用更新</string>
+    <string name="ui_update_available_body">Freedom Network 新版本已就绪。</string>
+    <string name="ui_update_now">更新</string>
 </resources>

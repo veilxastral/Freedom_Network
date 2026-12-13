@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Әлі пайдаланылмаған</string>
     <string name="ui_section_security">Қауіпсіздік</string>
     <string name="ui_section_help">Анықтама</string>
+    <string name="ui_link_computer">Компьютерде кіру</string>
+    <string name="ui_link_computer_sub">Компьютерде көрсетілген кодты енгізіңіз</string>
+    <string name="ui_link_code">Код</string>
+    <string name="ui_link_confirm_body">%1$s аккаунтыңызға кіреді. Бұл компьютер сіздікі болса ғана растаңыз.</string>
+    <string name="ui_link_approve">Растау</string>
+    <string name="ui_link_done">Компьютер кірді</string>
+    <string name="ui_link_next">Жалғастыру</string>
+    <string name="ui_update_required">Жаңарту қажет</string>
+    <string name="ui_update_required_body">Freedom Network-тің бұл нұсқасы енді жұмыс істемейді. Жалғастыру үшін жаңа нұсқаны орнатыңыз.</string>
+    <string name="ui_update_available">Жаңарту бар</string>
+    <string name="ui_update_available_body">Freedom Network-тің жаңа нұсқасы дайын.</string>
+    <string name="ui_update_now">Жаңарту</string>
 </resources>

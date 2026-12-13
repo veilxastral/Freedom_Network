@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Még nem használt</string>
     <string name="ui_section_security">Biztonság</string>
     <string name="ui_section_help">Súgó</string>
+    <string name="ui_link_computer">Bejelentkezés számítógépen</string>
+    <string name="ui_link_computer_sub">Írd be a számítógépen látható kódot</string>
+    <string name="ui_link_code">Kód</string>
+    <string name="ui_link_confirm_body">%1$s bejelentkezik a fiókodba. Csak akkor hagyd jóvá, ha a számítógép a tiéd.</string>
+    <string name="ui_link_approve">Jóváhagyás</string>
+    <string name="ui_link_done">A számítógép bejelentkezett</string>
+    <string name="ui_link_next">Tovább</string>
+    <string name="ui_update_required">Frissítés szükséges</string>
+    <string name="ui_update_required_body">A Freedom Network ezen verziója már nem működik. A folytatáshoz telepítsd az új verziót.</string>
+    <string name="ui_update_available">Frissítés érhető el</string>
+    <string name="ui_update_available_body">A Freedom Network új verziója elkészült.</string>
+    <string name="ui_update_now">Frissítés</string>
 </resources>

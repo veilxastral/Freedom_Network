@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">아직 사용 안 함</string>
     <string name="ui_section_security">보안</string>
     <string name="ui_section_help">도움말</string>
+    <string name="ui_link_computer">컴퓨터에서 로그인</string>
+    <string name="ui_link_computer_sub">컴퓨터에 표시된 코드를 입력하세요</string>
+    <string name="ui_link_code">코드</string>
+    <string name="ui_link_confirm_body">%1$s 기기가 계정에 로그인합니다. 본인 컴퓨터인 경우에만 승인하세요.</string>
+    <string name="ui_link_approve">승인</string>
+    <string name="ui_link_done">컴퓨터에 로그인했습니다</string>
+    <string name="ui_link_next">계속</string>
+    <string name="ui_update_required">업데이트 필요</string>
+    <string name="ui_update_required_body">이 버전의 Freedom Network는 더 이상 작동하지 않습니다. 계속하려면 새 버전을 설치하세요.</string>
+    <string name="ui_update_available">업데이트 가능</string>
+    <string name="ui_update_available_body">Freedom Network 새 버전이 준비되었습니다.</string>
+    <string name="ui_update_now">업데이트</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Ещё не использовался</string>
     <string name="ui_section_security">Безопасность</string>
     <string name="ui_section_help">Помощь</string>
+    <string name="ui_link_computer">Вход на компьютере</string>
+    <string name="ui_link_computer_sub">Введите код, показанный на компьютере</string>
+    <string name="ui_link_code">Код</string>
+    <string name="ui_link_confirm_body">%1$s войдёт в ваш аккаунт. Подтверждайте, только если это ваш компьютер.</string>
+    <string name="ui_link_approve">Подтвердить</string>
+    <string name="ui_link_done">Вход на компьютере выполнен</string>
+    <string name="ui_link_next">Продолжить</string>
+    <string name="ui_update_required">Нужно обновление</string>
+    <string name="ui_update_required_body">Эта версия Freedom Network больше не работает. Установите новую версию, чтобы продолжить.</string>
+    <string name="ui_update_available">Доступно обновление</string>
+    <string name="ui_update_available_body">Новая версия Freedom Network готова.</string>
+    <string name="ui_update_now">Обновить</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="ui_passkey_never_used">Vēl nav lietota</string>
     <string name="ui_section_security">Drošība</string>
     <string name="ui_section_help">Palīdzība</string>
+    <string name="ui_link_computer">Pierakstīties datorā</string>
+    <string name="ui_link_computer_sub">Ievadiet datorā redzamo kodu</string>
+    <string name="ui_link_code">Kods</string>
+    <string name="ui_link_confirm_body">%1$s pierakstīsies jūsu kontā. Apstipriniet tikai tad, ja šis dators ir jūsu.</string>
+    <string name="ui_link_approve">Apstiprināt</string>
+    <string name="ui_link_done">Dators ir pierakstījies</string>
+    <string name="ui_link_next">Turpināt</string>
+    <string name="ui_update_required">Nepieciešams atjauninājums</string>
+    <string name="ui_update_required_body">Šī Freedom Network versija vairs nedarbojas. Lai turpinātu, instalējiet jauno versiju.</string>
+    <string name="ui_update_available">Pieejams atjauninājums</string>
+    <string name="ui_update_available_body">Jaunā Freedom Network versija ir gatava.</string>
+    <string name="ui_update_now">Atjaunināt</string>
 </resources>
