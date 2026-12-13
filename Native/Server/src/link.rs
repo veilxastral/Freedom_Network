@@ -22,6 +22,8 @@ const ALPHABET: &[u8] = b"ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 struct Pending {
     poll_hash: String,
     device_name: String,
+    /// The computer's public key, so its session is bound to it from the start ("" = none).
+    device_key: String,
     created_at: u64,
     /// Set when a phone approved: (user id, whether the approving session may administer).
     approved: Option<(i64, bool)>,
@@ -38,7 +40,7 @@ pub struct LinkBook {
 pub enum PollState {
     Waiting,
     /// Approved by this user; `admin` is true when the approving session was an admin session.
-    Approved { user_id: i64, admin: bool, device_name: String },
+    Approved { user_id: i64, admin: bool, device_name: String, device_key: String },
     Gone,
 }
 
@@ -78,7 +80,12 @@ impl LinkBook {
     }
 
     /// Opens a request. Returns (code shown on screen as XXXX-XXXX, secret poll token).
+    #[cfg(test)]
     pub fn start(&self, device_name: &str, now: u64) -> Result<(String, String), String> {
+        self.start_with_key(device_name, "", now)
+    }
+
+    pub fn start_with_key(&self, device_name: &str, device_key: &str, now: u64) -> Result<(String, String), String> {
         let poll = generate_random_token_b64()?;
         let mut map = self.pending.lock().unwrap_or_else(|e| e.into_inner());
         Self::sweep(&mut map, now);
@@ -100,6 +107,7 @@ impl LinkBook {
                 Pending {
                     poll_hash: sha256_hex(poll.as_bytes()),
                     device_name: clean_name(device_name),
+                    device_key: device_key.trim().to_owned(),
                     created_at: now,
                     approved: None,
                 },
@@ -173,7 +181,7 @@ impl LinkBook {
             None => PollState::Waiting,
             Some((user_id, admin)) => {
                 let p = map.remove(&code).expect("present");
-                PollState::Approved { user_id, admin, device_name: p.device_name }
+                PollState::Approved { user_id, admin, device_name: p.device_name, device_key: p.device_key }
             }
         }
     }
@@ -203,7 +211,7 @@ mod tests {
         book.approve(&code, 7, true, true, 1004).unwrap();
         assert_eq!(
             book.poll(&poll, 1005),
-            PollState::Approved { user_id: 7, admin: true, device_name: "Masaüstü".to_owned() }
+            PollState::Approved { user_id: 7, admin: true, device_name: "Masaüstü".to_owned(), device_key: String::new() }
         );
         assert_eq!(book.poll(&poll, 1006), PollState::Gone);
     }

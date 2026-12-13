@@ -2255,11 +2255,16 @@ fn handle_admin_set_ads(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext)
 struct LinkStartReq {
     #[serde(default)]
     device_name: String,
+    /// The computer's public key (see DeviceKey); its session is bound to it.
+    #[serde(default)]
+    device_key: String,
 }
 
 fn handle_link_start(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
-    let r = serde_json::from_slice::<LinkStartReq>(body).unwrap_or(LinkStartReq { device_name: String::new() });
-    match ctx.links.start(&r.device_name, now_unix()) {
+    let r = serde_json::from_slice::<LinkStartReq>(body).unwrap_or(LinkStartReq { device_name: String::new(), device_key: String::new() });
+    // Checked again when the session is made; a key that can't be read leaves it untied.
+    let key: String = r.device_key.trim().chars().take(1024).collect();
+    match ctx.links.start_with_key(&r.device_name, &key, now_unix()) {
         Ok((code, poll)) => write_json(
             stream,
             200,
@@ -2291,7 +2296,7 @@ fn handle_link_poll(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
             410,
             &serde_json::json!({ "error": "Kodun süresi doldu. Yeni kod al." }),
         ),
-        PollState::Approved { user_id, admin, device_name } => {
+        PollState::Approved { user_id, admin, device_name, device_key } => {
             let Some(user) = ctx.store.find_by_id(user_id) else {
                 write_json(stream, 410, &serde_json::json!({ "error": "Hesap bulunamadı" }));
                 return;
@@ -2305,7 +2310,7 @@ fn handle_link_poll(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
                 return;
             }
             let admin = admin && is_panel_owner(&user);
-            match issue_session_pair_with(&user, &device_name, admin, false, "", ctx) {
+            match issue_session_pair_with(&user, &device_name, admin, false, &device_key, ctx) {
                 Ok((access, refresh)) => {
                     eprintln!("[link] computer signed in for user {}", user.id);
                     write_json(
