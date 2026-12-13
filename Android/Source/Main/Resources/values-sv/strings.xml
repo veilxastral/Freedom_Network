@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Godkänn användarvillkoren och integritetspolicyn för att fortsätta.</string>
     <string name="auth_terms_link">Användarvillkor</string>
     <string name="auth_privacy_link">Integritetspolicy</string>
-    <string name="auth_terms_body">Genom att använda Freedom Network samtycker du till att följa gällande lagar, inte missbruka tjänsten (spam, DDoS, obehörig åtkomst) och hålla ditt konto säkert. Freedom Free är gratis; prenumerationer på Freedom Pro och Freedom Max hanteras via Google Play. Konton kan stängas av om missbruk upptäcks.</string>
+    <string name="auth_terms_body">Genom att använda Freedom Network samtycker du till att följa gällande lagar, inte missbruka tjänsten (spam, DDoS, obehörig åtkomst) och hålla ditt konto säkert. Freedom Free är gratis; prenumerationer på Freedom Pro hanteras via Google Play. Konton kan stängas av om missbruk upptäcks.</string>
     <string name="auth_privacy_body">Freedom Network sparar inga loggar: vi samlar inte in eller lagrar din surfhistorik, DNS-förfrågningar eller besökta adresser. Endast din e-postadress sparas för inloggning och synkronisering av prenumeration. Du kan när som helst radera ditt konto permanent under fliken Konto.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Snabbt, privat och oavbrutet internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Logga in med Google så att Pro-tiden från videon sparas på ditt konto.</string>
     <string name="ui_video_unavailable">Ingen video finns just nu. Försök igen senare.</string>
     <string name="ui_reward_done">Klart. Pro är aktivt i 3 timmar.</string>
-    <string name="ui_reward_need_full">Titta på hela videon för att få belöningen.</string>
+    <string name="ui_reward_need_full">Titta på annonserna till slutet för att få belöningen.</string>
     <string name="ui_2fa_code_label">6-siffrig kod</string>
     <string name="ui_2fa_copy_key">Kopiera nyckel</string>
     <string name="ui_2fa_disable_body">Ange en kod från din autentiseringsapp för att stänga av tvåstegsverifiering.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Uppdatering finns</string>
     <string name="ui_update_available_body">En ny version av Freedom Network är klar.</string>
     <string name="ui_update_now">Uppdatera</string>
+    <string name="ui_ad_counter">Annons %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Belöning om %1$d s</string>
+    <string name="ui_ad_reward_ready">Belöningen är klar</string>
+    <string name="ui_ad_more_info">Läs mer</string>
+    <string name="ui_ad_close">Stäng annonsen</string>
+    <string name="ui_ad_leave_title">Lämna annonsen?</string>
+    <string name="ui_ad_leave_body">Annonsen är pausad. Om du lämnar nu får du inte Pro-belöningen.</string>
+    <string name="ui_ad_keep_watching">Fortsätt titta</string>
+    <string name="ui_ad_leave">Lämna</string>
+    <string name="ui_price_soon">%1$s / månad · kommer snart</string>
 </resources>

@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Aby kontynuować, zaakceptuj Warunki korzystania i Politykę prywatności.</string>
     <string name="auth_terms_link">Warunki korzystania</string>
     <string name="auth_privacy_link">Polityka prywatności</string>
-    <string name="auth_terms_body">Korzystając z Freedom Network, zgadzasz się przestrzegać obowiązującego prawa, nie nadużywać usługi (spam, DDoS, nieautoryzowany dostęp) i dbać o bezpieczeństwo swojego konta. Freedom Free jest bezpłatny; subskrypcjami Freedom Pro i Freedom Max zarządza się przez Google Play. Konta mogą zostać zawieszone w przypadku wykrycia nadużyć.</string>
+    <string name="auth_terms_body">Korzystając z Freedom Network, zgadzasz się przestrzegać obowiązującego prawa, nie nadużywać usługi (spam, DDoS, nieautoryzowany dostęp) i dbać o bezpieczeństwo swojego konta. Freedom Free jest bezpłatny; subskrypcjami Freedom Pro zarządza się przez Google Play. Konta mogą zostać zawieszone w przypadku wykrycia nadużyć.</string>
     <string name="auth_privacy_body">Freedom Network nie prowadzi logów: nie zbieramy ani nie przechowujemy historii przeglądania, zapytań DNS ani odwiedzanych adresów. Przechowujemy tylko Twój adres e-mail na potrzeby logowania i synchronizacji subskrypcji. W każdej chwili możesz trwale usunąć konto na karcie Konto.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Szybki, prywatny, nieprzerwany internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Zaloguj się przez Google, aby czas Pro z filmu zapisał się na Twoim koncie.</string>
     <string name="ui_video_unavailable">Teraz nie ma dostępnego filmu. Spróbuj później.</string>
     <string name="ui_reward_done">Gotowe. Pro jest aktywne przez 3 godziny.</string>
-    <string name="ui_reward_need_full">Obejrzyj cały film, aby otrzymać nagrodę.</string>
+    <string name="ui_reward_need_full">Obejrzyj reklamy do końca, aby otrzymać nagrodę.</string>
     <string name="ui_2fa_code_label">6-cyfrowy kod</string>
     <string name="ui_2fa_copy_key">Kopiuj klucz</string>
     <string name="ui_2fa_disable_body">Wpisz kod z aplikacji uwierzytelniającej, aby wyłączyć weryfikację dwuetapową.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Dostępna aktualizacja</string>
     <string name="ui_update_available_body">Nowa wersja Freedom Network jest gotowa.</string>
     <string name="ui_update_now">Aktualizuj</string>
+    <string name="ui_ad_counter">Reklama %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Nagroda za %1$d s</string>
+    <string name="ui_ad_reward_ready">Nagroda gotowa</string>
+    <string name="ui_ad_more_info">Dowiedz się więcej</string>
+    <string name="ui_ad_close">Zamknij reklamę</string>
+    <string name="ui_ad_leave_title">Opuścić reklamę?</string>
+    <string name="ui_ad_leave_body">Reklama jest wstrzymana. Jeśli wyjdziesz teraz, nie dostaniesz nagrody Pro.</string>
+    <string name="ui_ad_keep_watching">Oglądaj dalej</string>
+    <string name="ui_ad_leave">Wyjdź</string>
+    <string name="ui_price_soon">%1$s / miesiąc · wkrótce</string>
 </resources>

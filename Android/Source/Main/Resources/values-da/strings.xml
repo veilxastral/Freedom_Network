@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Accepter Vilkår for brug og Privatlivspolitik for at fortsætte.</string>
     <string name="auth_terms_link">Vilkår for brug</string>
     <string name="auth_privacy_link">Privatlivspolitik</string>
-    <string name="auth_terms_body">Ved at bruge Freedom Network accepterer du at overholde gældende love, ikke at misbruge tjenesten (spam, DDoS, uautoriseret adgang) og at holde din konto sikker. Freedom Free er gratis; abonnementer på Freedom Pro og Freedom Max administreres via Google Play. Konti kan blive suspenderet, hvis der opdages misbrug.</string>
+    <string name="auth_terms_body">Ved at bruge Freedom Network accepterer du at overholde gældende love, ikke at misbruge tjenesten (spam, DDoS, uautoriseret adgang) og at holde din konto sikker. Freedom Free er gratis; abonnementer på Freedom Pro administreres via Google Play. Konti kan blive suspenderet, hvis der opdages misbrug.</string>
     <string name="auth_privacy_body">Freedom Network fører ingen logfiler: Vi indsamler og gemmer ikke din browserhistorik, DNS-forespørgsler eller besøgte adresser. Kun din e-mailadresse gemmes til login og synkronisering af abonnement. Du kan når som helst slette din konto permanent under fanen Konto.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Hurtigt, privat og uafbrudt internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Log ind med Google, så Pro-tiden fra videoen gemmes på din konto.</string>
     <string name="ui_video_unavailable">Der er ingen video lige nu. Prøv igen senere.</string>
     <string name="ui_reward_done">Færdig. Pro er aktiv i 3 timer.</string>
-    <string name="ui_reward_need_full">Se hele videoen for at få belønningen.</string>
+    <string name="ui_reward_need_full">Se annoncerne til ende for at få belønningen.</string>
     <string name="ui_2fa_code_label">6-cifret kode</string>
     <string name="ui_2fa_copy_key">Kopiér nøgle</string>
     <string name="ui_2fa_disable_body">Angiv en kode fra din godkendelsesapp for at slå totrinsbekræftelse fra.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Opdatering tilgængelig</string>
     <string name="ui_update_available_body">En ny version af Freedom Network er klar.</string>
     <string name="ui_update_now">Opdater</string>
+    <string name="ui_ad_counter">Annonce %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Belønning om %1$d s</string>
+    <string name="ui_ad_reward_ready">Belønning klar</string>
+    <string name="ui_ad_more_info">Få mere at vide</string>
+    <string name="ui_ad_close">Luk annonce</string>
+    <string name="ui_ad_leave_title">Forlad annoncen?</string>
+    <string name="ui_ad_leave_body">Annoncen er sat på pause. Hvis du går nu, får du ikke Pro-belønningen.</string>
+    <string name="ui_ad_keep_watching">Se videre</string>
+    <string name="ui_ad_leave">Forlad</string>
+    <string name="ui_price_soon">%1$s / måned · kommer snart</string>
 </resources>

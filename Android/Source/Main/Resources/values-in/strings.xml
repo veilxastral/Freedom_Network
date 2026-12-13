@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Untuk melanjutkan, harap setujui Ketentuan Penggunaan dan Kebijakan Privasi.</string>
     <string name="auth_terms_link">Ketentuan Penggunaan</string>
     <string name="auth_privacy_link">Kebijakan Privasi</string>
-    <string name="auth_terms_body">Dengan menggunakan Freedom Network, Anda setuju untuk mematuhi hukum yang berlaku, tidak menyalahgunakan layanan (spam, DDoS, akses tidak sah), dan menjaga keamanan akun Anda. Freedom Free gratis; langganan Freedom Pro dan Freedom Max dikelola melalui Google Play. Akun dapat ditangguhkan jika penyalahgunaan terdeteksi.</string>
+    <string name="auth_terms_body">Dengan menggunakan Freedom Network, Anda setuju untuk mematuhi hukum yang berlaku, tidak menyalahgunakan layanan (spam, DDoS, akses tidak sah), dan menjaga keamanan akun Anda. Freedom Free gratis; langganan Freedom Pro dikelola melalui Google Play. Akun dapat ditangguhkan jika penyalahgunaan terdeteksi.</string>
     <string name="auth_privacy_body">Freedom Network tidak menyimpan log: kami tidak mengumpulkan atau menyimpan riwayat penjelajahan, kueri DNS, atau alamat yang dikunjungi. Hanya alamat email Anda yang disimpan untuk masuk dan sinkronisasi langganan. Anda dapat menghapus akun secara permanen kapan saja dari tab Akun.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Internet cepat, privat, tanpa gangguan</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Masuk dengan Google agar waktu Pro dari video tersimpan di akun Anda.</string>
     <string name="ui_video_unavailable">Belum ada video yang tersedia. Coba lagi nanti.</string>
     <string name="ui_reward_done">Selesai. Pro aktif selama 3 jam.</string>
-    <string name="ui_reward_need_full">Tonton video sampai selesai untuk mendapatkan hadiah.</string>
+    <string name="ui_reward_need_full">Tonton iklan sampai selesai untuk mendapatkan hadiah.</string>
     <string name="ui_2fa_code_label">Kode 6 digit</string>
     <string name="ui_2fa_copy_key">Salin kunci</string>
     <string name="ui_2fa_disable_body">Masukkan kode dari aplikasi autentikator untuk menonaktifkan verifikasi 2 langkah.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Ada pembaruan</string>
     <string name="ui_update_available_body">Versi baru Freedom Network sudah siap.</string>
     <string name="ui_update_now">Perbarui</string>
+    <string name="ui_ad_counter">Iklan %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Hadiah dalam %1$d dtk</string>
+    <string name="ui_ad_reward_ready">Hadiah siap</string>
+    <string name="ui_ad_more_info">Pelajari lebih lanjut</string>
+    <string name="ui_ad_close">Tutup iklan</string>
+    <string name="ui_ad_leave_title">Tinggalkan iklan?</string>
+    <string name="ui_ad_leave_body">Iklan dijeda. Jika keluar sekarang, Anda tidak akan mendapatkan hadiah Pro.</string>
+    <string name="ui_ad_keep_watching">Lanjut menonton</string>
+    <string name="ui_ad_leave">Keluar</string>
+    <string name="ui_price_soon">%1$s / bulan · segera hadir</string>
 </resources>

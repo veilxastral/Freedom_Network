@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>接続</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>シールド</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>アカウント</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>保護されていません</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保護を接続</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>未接続</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>クリックして接続</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>モード</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>ブロック回避</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>無料・このパソコン内</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>フルVPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>すべての通信を暗号化</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>時間</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>接続数</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>保護されていません</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>接続中…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>保護されています</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>通信をロック中</value></data>
+  <data name="PillError" xml:space="preserve"><value>接続エラー</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>未接続</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>接続中…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>接続済み</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>通信をロック中</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>クリックして接続</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>クリックして再試行</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>通常は数秒で完了します。</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>ブラウザなど、Windows のプロキシ設定に従うアプリでブロック回避が有効です。</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>サーバーに接続できないため、安全のために通信を止めています。</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>保護を接続</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>保護を切断</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>接続エンジンが見つかりません</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll は FreedomNetwork.exe と同じ場所に置く必要があります。フォルダー全体をもう一度展開してください。</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>フルVPNにはProが必要です</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>このアカウントは Freedom Free です。スマホのアプリで短い広告を見ると無料でProを使えます。または、ブロック回避を選んでください。</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>接続できませんでした</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>エンジンが起動を拒否しました。</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>エンジンから応答がありません</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>もう一度お試しください。繰り返し発生する場合は、アプリを再起動してください。</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows のプロキシ設定を変更できませんでした</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>会社のポリシーによる可能性があります。このパソコンのアプリは Freedom Network を経由していません。</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>シールド</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>現在の保護</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>すべての保護がオンです。</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>一部の保護がオフです。</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>保護</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>広告・トラッカーブロック</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>すべてのアプリで広告とトラッカーのアドレスをブロックします</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>暗号化DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>どのアドレスを調べたか、プロバイダーに知られません</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTCリーク防止</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>通話中に実際のIPを隠します</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPNなしの通信をブロック</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>接続が切れたら、復旧するまでインターネットを止めます</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>保護は接続すると有効になります。</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>アカウント</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>ログインしていません</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Googleでログインすると、ここでもProを使えます。</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>ログイン済み</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Googleでログイン</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>ブラウザでログインを完了してください…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>このビルドでは、Googleログインはまだ有効になっていません。</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>ログアウト</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro 有効</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro（{0}まで）</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>お支払いはまもなく対応します。今はスマホの Freedom Network で短い広告を見るとProを使えます。同じGoogleアカウントでここにログインすれば、このパソコンでも使えます。</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>このパソコンでフルVPNを使う準備ができました。</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>有効</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>セッションが終了しました。もう一度ログインしてください。</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>サーバーに接続できませんでした。インターネット接続を確認してください。</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>ブラウザが開きませんでした。</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>ログインがキャンセルされたか、時間がかかりすぎました。</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Googleでのログインが完了しませんでした。もう一度お試しください。</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>ログインしました</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>このタブを閉じて Freedom Network に戻ってください。</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>ログインが完了しませんでした</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network に戻って、もう一度お試しください。</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>2段階認証</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>認証アプリの6桁のコードを入力してください。</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>このコードは使えませんでした。現在のコードを入力してください。</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>確認</value></data>
+  <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Proトンネルを取得できませんでした</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>フルVPNにはログインが必要です</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>フルVPNはProアカウントを使います。アカウントページでログインしてください。</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Proトンネルを取得できませんでした</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>サーバーからこのアカウント用のトンネルが提供されませんでした。</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>ブラウザなど、Windows のプロキシ設定に従うアプリでフルVPNが有効です。</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>サブスクリプションプラン</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>利用中のプラン</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99/月・近日提供</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>最大4台のデバイス</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>リーク保護</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>途切れない接続</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>脅威からの保護</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>既知のマルウェア、ボットネット、フィッシングのアドレスを{0}件ブロックしています。毎日更新されます。</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>危険なアドレスの日次リストを取得しています...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>広告・トラッカーブロックと一緒にオンになります。</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>オン</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>スマホでログイン</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>スマホでログイン</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>スマホで Freedom Network を開き、「アカウント › セキュリティとデバイス › パソコンでサインイン」に進んで、このコードを入力してください。</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>スマホからの操作を待っています…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>ログインしました。このパソコンはアカウントに追加されました。</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>コードの有効期限が切れました。新しいコードを取得して、もう一度お試しください。</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>管理</value></data>
+</root>

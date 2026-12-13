@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Muunganisho</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Ngao</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Akaunti</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Bila ulinzi</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Washa ulinzi</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Haijaunganishwa</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Bofya ili uunganishe</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Hali</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Kupita vizuizi</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Bure · kwenye kompyuta hii</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>VPN kamili</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Trafiki yote imesimbwa</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Muda</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Miunganisho</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Bila ulinzi</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Inaunganisha…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Imelindwa</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Trafiki imefungwa</value></data>
+  <data name="PillError" xml:space="preserve"><value>Hitilafu ya muunganisho</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Haijaunganishwa</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Inaunganisha…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Imeunganishwa</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Trafiki imefungwa</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Bofya ili uunganishe</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Bofya ili ujaribu tena</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Kwa kawaida huchukua sekunde chache.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Kupita vizuizi kumewashwa kwa programu zinazofuata mipangilio ya proksi ya Windows, kama vivinjari vyako.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Seva haipatikani, kwa hivyo trafiki imezuiwa ili uwe salama.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Washa ulinzi</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Zima ulinzi</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Injini ya muunganisho haipo</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll inapaswa kuwa kando ya FreedomNetwork.exe. Fungua folda yote kutoka kwenye zip tena.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>VPN kamili inahitaji Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Akaunti hii iko kwenye Freedom Free. Unaweza kupata Pro bure kwa kutazama tangazo fupi kwenye programu ya simu, au uchague Kupita vizuizi.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Imeshindwa kuunganisha</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Injini imekataa kuanza.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Injini haijajibu</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Jaribu tena. Tatizo likiendelea, zima programu kisha uiwashe tena.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Mipangilio ya proksi ya Windows haikuweza kubadilishwa</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Huenda ni sera ya kampuni. Programu kwenye kompyuta hii hazipiti kupitia Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Ngao</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Ulinzi sasa</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Ulinzi wote umewashwa.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Baadhi ya ulinzi umezimwa.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Ulinzi</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Kizuia matangazo na vifuatiliaji</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Huzuia anwani za matangazo na vifuatiliaji kwenye programu zote</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>DNS iliyosimbwa</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Mtoa huduma wako hawezi kuona anwani unazotafuta</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>Kinga ya uvujaji wa WebRTC</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Huficha IP yako halisi wakati wa simu</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Zuia trafiki isiyo na VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Muunganisho ukikatika, intaneti husimama hadi urudi</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Ulinzi huanza kufanya kazi ukishaunganishwa.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Akaunti</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Hujaingia</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Ingia kwa Google ili utumie Pro hapa pia.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Umeingia</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Ingia kwa Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Maliza kuingia kwenye kivinjari chako…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Kuingia kwa Google bado hakujawashwa kwenye toleo hili.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Ondoka</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro inatumika</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro hadi {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Malipo yanakuja hivi karibuni. Kwa sasa unaweza kupata Pro kwa kutazama tangazo fupi kwenye Freedom Network kwenye simu yako. Ingia hapa kwa akaunti ile ile ya Google na itafanya kazi kwenye kompyuta hii pia.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>VPN kamili iko tayari kwenye kompyuta hii.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Inatumika</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Kipindi chako kimeisha. Ingia tena.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Imeshindwa kufikia seva. Angalia muunganisho wako wa intaneti.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Kivinjari hakikufunguka.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Kuingia kumeghairiwa au kumechukua muda mrefu mno.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google haikukamilisha kuingia. Jaribu tena.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Umeingia</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Unaweza kufunga kichupo hiki na kurudi kwenye Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Kuingia hakukukamilika</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Rudi kwenye Freedom Network kisha ujaribu tena.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Uthibitishaji wa hatua mbili</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Weka msimbo wa tarakimu 6 kutoka kwenye programu yako ya uthibitishaji.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Msimbo huo haukufanya kazi. Weka msimbo wa sasa.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Thibitisha</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ghairi</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Imeshindwa kupata handaki la Pro</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Ingia ili utumie VPN kamili</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>VPN kamili inatumia akaunti yako ya Pro. Ingia kwenye ukurasa wa Akaunti.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Imeshindwa kupata handaki la Pro</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Seva haikutoa handaki kwa akaunti hii.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>VPN kamili imewashwa kwa programu zinazofuata mipangilio ya proksi ya Windows, kama vivinjari vyako.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Mipango ya usajili</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Mpango unaotumika</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / mwezi · inakuja hivi karibuni</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Hadi vifaa 4</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Kinga dhidi ya uvujaji</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Muunganisho usiokatika</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Kinga dhidi ya vitisho</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Inazuia anwani {0} zinazojulikana za programu hasidi, botnet na ulaghai. Husasishwa kila siku.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Inapakua orodha ya kila siku ya anwani hatari...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Huwashwa pamoja na kizuia matangazo na vifuatiliaji.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Imewashwa</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Ingia kwa simu yako</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Ingia kwa simu yako</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Kwenye simu yako, fungua Freedom Network, nenda kwenye Akaunti › Usalama na vifaa › Ingia kwenye kompyuta, kisha uweke msimbo huu.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Inasubiri simu yako…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Umeingia. Kompyuta hii sasa iko kwenye akaunti yako.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Muda wa msimbo umeisha. Pata mpya kisha ujaribu tena.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Msimamizi</value></data>
+</root>

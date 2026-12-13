@@ -121,7 +121,7 @@
     <string name="auth_terms_required">За да продължите, моля, приемете Условията за ползване и Политиката за поверителност.</string>
     <string name="auth_terms_link">Условия за ползване</string>
     <string name="auth_privacy_link">Политика за поверителност</string>
-    <string name="auth_terms_body">С използването на Freedom Network се съгласявате да спазвате приложимите закони, да не злоупотребявате с услугата (спам, DDoS, неоторизиран достъп) и да пазите акаунта си защитен. Freedom Free е безплатен; абонаментите Freedom Pro и Freedom Max се управляват през Google Play. Акаунтите могат да бъдат спрени при установена злоупотреба.</string>
+    <string name="auth_terms_body">С използването на Freedom Network се съгласявате да спазвате приложимите закони, да не злоупотребявате с услугата (спам, DDoS, неоторизиран достъп) и да пазите акаунта си защитен. Freedom Free е безплатен; абонаментите за Freedom Pro се управляват през Google Play. Акаунтите могат да бъдат спрени при установена злоупотреба.</string>
     <string name="auth_privacy_body">Freedom Network не пази логове: не събираме и не съхраняваме историята на сърфирането, DNS заявките или посетените адреси. Съхранява се само имейл адресът ви за вход и синхронизиране на абонамента. Можете да изтриете акаунта си завинаги по всяко време от раздела Акаунт.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Бърз, поверителен и непрекъснат интернет</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Влезте с Google, за да се запази времето с Pro от видеото в профила ви.</string>
     <string name="ui_video_unavailable">В момента няма налично видео. Опитайте по-късно.</string>
     <string name="ui_reward_done">Готово. Pro е активен за 3 часа.</string>
-    <string name="ui_reward_need_full">Изгледайте цялото видео, за да получите наградата.</string>
+    <string name="ui_reward_need_full">Изгледайте рекламите докрай, за да получите наградата.</string>
     <string name="ui_2fa_code_label">6-цифрен код</string>
     <string name="ui_2fa_copy_key">Копиране на ключа</string>
     <string name="ui_2fa_disable_body">Въведете код от приложението си за удостоверяване, за да изключите потвърждаването в две стъпки.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Има актуализация</string>
     <string name="ui_update_available_body">Нова версия на Freedom Network е готова.</string>
     <string name="ui_update_now">Актуализиране</string>
+    <string name="ui_ad_counter">Реклама %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Награда след %1$d с</string>
+    <string name="ui_ad_reward_ready">Наградата е готова</string>
+    <string name="ui_ad_more_info">Научете повече</string>
+    <string name="ui_ad_close">Затваряне на рекламата</string>
+    <string name="ui_ad_leave_title">Да напуснете ли рекламата?</string>
+    <string name="ui_ad_leave_body">Рекламата е на пауза. Ако излезете сега, няма да получите наградата Pro.</string>
+    <string name="ui_ad_keep_watching">Продължете да гледате</string>
+    <string name="ui_ad_leave">Изход</string>
+    <string name="ui_price_soon">%1$s / месец · очаквайте скоро</string>
 </resources>

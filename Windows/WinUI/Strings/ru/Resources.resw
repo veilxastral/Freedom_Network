@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Подключение</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Щит</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Не защищено</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Включить защиту</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Нажмите, чтобы подключиться</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Режим</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Обход блокировок</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Бесплатно · на этом компьютере</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Полный VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Весь трафик зашифрован</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Время</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Соединения</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Пинг</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Не защищено</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Защищено</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Трафик заблокирован</value></data>
+  <data name="PillError" xml:space="preserve"><value>Ошибка подключения</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Подключено</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Трафик заблокирован</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Нажмите, чтобы подключиться</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Нажмите, чтобы попробовать снова</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Обычно это занимает несколько секунд.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Обход блокировок работает для приложений, которые используют настройку прокси Windows, например для ваших браузеров.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Сервер недоступен, поэтому трафик задержан ради вашей безопасности.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Включить защиту</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Отключить защиту</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Не найден модуль подключения</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>Файл freedom_win.dll должен лежать рядом с FreedomNetwork.exe. Распакуйте всю папку заново.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Для полного VPN нужен Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>В этом аккаунте Freedom Free. Pro можно получить бесплатно, посмотрев короткую рекламу в приложении на телефоне, или выберите обход блокировок.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Не удалось подключиться</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Модуль подключения не запустился.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Модуль подключения не отвечает</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Попробуйте ещё раз. Если это повторяется, перезапустите приложение.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Не удалось изменить настройку прокси Windows</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Вероятно, это запрещено политикой компании. Приложения на этом компьютере не идут через Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Щит</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Защита сейчас</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Все средства защиты включены.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Некоторые средства защиты выключены.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Защита</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Блокировка рекламы и трекеров</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Блокирует адреса рекламы и трекеров во всех приложениях</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Зашифрованный DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Провайдер не видит, какие адреса вы открываете</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>Защита от утечек WebRTC</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Скрывает ваш настоящий IP во время звонков</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Блокировать трафик без VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Если соединение прервётся, интернет отключится до его восстановления</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Защита начнёт работать после подключения.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Вход не выполнен</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Войдите через Google, чтобы пользоваться Pro и здесь.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Вход выполнен</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Войти через Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Завершите вход в браузере…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Вход через Google в этой сборке пока не включён.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Выйти</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro активен</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro до {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Оплата скоро появится. Пока Pro можно получить, посмотрев короткую рекламу в Freedom Network на телефоне. Войдите здесь с тем же аккаунтом Google, и Pro заработает и на этом компьютере.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Полный VPN готов к работе на этом компьютере.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Активен</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Сеанс завершён. Войдите снова.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Не удалось связаться с сервером. Проверьте подключение к интернету.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Браузер не открылся.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Вход отменён или занял слишком много времени.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google не завершил вход. Попробуйте ещё раз.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Вход выполнен</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Можно закрыть эту вкладку и вернуться в Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Вход не завершён</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Вернитесь в Freedom Network и попробуйте ещё раз.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Двухэтапная проверка</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Введите 6-значный код из приложения-аутентификатора.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Код не подошёл. Введите текущий код.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Подтвердить</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Не удалось получить туннель Pro</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Войдите, чтобы включить полный VPN</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Полный VPN работает через ваш аккаунт Pro. Войдите на странице «Аккаунт».</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Не удалось получить туннель Pro</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Сервер не выдал туннель для этого аккаунта.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Полный VPN работает для приложений, которые используют настройку прокси Windows, например для ваших браузеров.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Тарифные планы</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Активный тариф</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / месяц · скоро</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>До 4 устройств</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Защита от утечек</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Стабильное соединение</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Защита от угроз</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Блокируется известных адресов вредоносных программ, ботнетов и фишинга: {0}. Список обновляется ежедневно.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Загрузка ежедневного списка опасных адресов...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Включается вместе с блокировкой рекламы и трекеров.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Включено</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Войти с помощью телефона</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Вход с помощью телефона</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>На телефоне откройте Freedom Network, перейдите в Аккаунт › Безопасность и устройства › Вход на компьютере и введите этот код.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Ожидание телефона…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Вход выполнен. Этот компьютер теперь привязан к вашему аккаунту.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Срок действия кода истёк. Получите новый код и попробуйте снова.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Админ</value></data>
+</root>

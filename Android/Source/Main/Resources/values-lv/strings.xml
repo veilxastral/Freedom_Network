@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Lai turpinātu, lūdzu, piekrītiet lietošanas noteikumiem un privātuma politikai.</string>
     <string name="auth_terms_link">Lietošanas noteikumi</string>
     <string name="auth_privacy_link">Privātuma politika</string>
-    <string name="auth_terms_body">Izmantojot Freedom Network, jūs piekrītat ievērot piemērojamos likumus, neļaunprātīgi neizmantot pakalpojumu (surogātpasts, DDoS, nesankcionēta piekļuve) un nodrošināt sava konta drošību. Freedom Free ir bezmaksas; Freedom Pro un Freedom Max abonementi tiek pārvaldīti, izmantojot Google Play. Konti var tikt apturēti, ja tiek konstatēta ļaunprātīga izmantošana.</string>
+    <string name="auth_terms_body">Izmantojot Freedom Network, jūs piekrītat ievērot piemērojamos likumus, neļaunprātīgi neizmantot pakalpojumu (surogātpasts, DDoS, nesankcionēta piekļuve) un nodrošināt sava konta drošību. Freedom Free ir bezmaksas; Freedom Pro abonementi tiek pārvaldīti, izmantojot Google Play. Konti var tikt apturēti, ja tiek konstatēta ļaunprātīga izmantošana.</string>
     <string name="auth_privacy_body">Freedom Network neveic žurnālēšanu: mēs nevācam un neglabājam jūsu pārlūkošanas vēsturi, DNS vaicājumus vai apmeklētās adreses. Tiek glabāta tikai jūsu e-pasta adrese pieteikšanās un abonementa sinhronizācijas vajadzībām. Jūs jebkurā laikā varat neatgriezeniski dzēst savu kontu cilnē Konts.</string>
     <string name="auth_ok">Labi</string>
     <string name="auth_tagline">Ātrs, privāts, nepārtraukts internets</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Pierakstieties ar Google, lai par video iegūtais Pro laiks tiktu saglabāts jūsu kontā.</string>
     <string name="ui_video_unavailable">Pašlaik nav pieejamu video. Mēģiniet vēlāk.</string>
     <string name="ui_reward_done">Gatavs. Pro ir aktīvs 3 stundas.</string>
-    <string name="ui_reward_need_full">Noskatieties visu video, lai saņemtu balvu.</string>
+    <string name="ui_reward_need_full">Noskatieties reklāmas līdz beigām, lai saņemtu balvu.</string>
     <string name="ui_2fa_code_label">6 ciparu kods</string>
     <string name="ui_2fa_copy_key">Kopēt atslēgu</string>
     <string name="ui_2fa_disable_body">Lai izslēgtu divpakāpju verifikāciju, ievadi kodu no autentifikācijas lietotnes.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Pieejams atjauninājums</string>
     <string name="ui_update_available_body">Jaunā Freedom Network versija ir gatava.</string>
     <string name="ui_update_now">Atjaunināt</string>
+    <string name="ui_ad_counter">Reklāma %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Balva pēc %1$d s</string>
+    <string name="ui_ad_reward_ready">Balva gatava</string>
+    <string name="ui_ad_more_info">Uzzināt vairāk</string>
+    <string name="ui_ad_close">Aizvērt reklāmu</string>
+    <string name="ui_ad_leave_title">Pamest reklāmu?</string>
+    <string name="ui_ad_leave_body">Reklāma ir apturēta. Ja aiziesiet tagad, Pro balvu nesaņemsiet.</string>
+    <string name="ui_ad_keep_watching">Turpināt skatīties</string>
+    <string name="ui_ad_leave">Pamest</string>
+    <string name="ui_price_soon">%1$s / mēnesī · drīzumā</string>
 </resources>

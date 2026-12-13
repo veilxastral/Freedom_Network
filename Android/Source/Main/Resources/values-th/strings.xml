@@ -121,7 +121,7 @@
     <string name="auth_terms_required">หากต้องการดำเนินการต่อ โปรดยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</string>
     <string name="auth_terms_link">ข้อกำหนดการใช้งาน</string>
     <string name="auth_privacy_link">นโยบายความเป็นส่วนตัว</string>
-    <string name="auth_terms_body">การใช้ Freedom Network หมายความว่าคุณตกลงปฏิบัติตามกฎหมายที่เกี่ยวข้อง ไม่ใช้บริการในทางที่ผิด (สแปม, DDoS, การเข้าถึงโดยไม่ได้รับอนุญาต) และรักษาความปลอดภัยของบัญชี Freedom Free ใช้งานฟรี ส่วนการสมัครสมาชิก Freedom Pro และ Freedom Max จัดการผ่าน Google Play บัญชีอาจถูกระงับหากตรวจพบการใช้งานในทางที่ผิด</string>
+    <string name="auth_terms_body">การใช้ Freedom Network หมายความว่าคุณตกลงปฏิบัติตามกฎหมายที่เกี่ยวข้อง ไม่ใช้บริการในทางที่ผิด (สแปม, DDoS, การเข้าถึงโดยไม่ได้รับอนุญาต) และรักษาความปลอดภัยของบัญชี Freedom Free ใช้งานฟรี ส่วนการสมัครสมาชิก Freedom Pro จัดการผ่าน Google Play บัญชีอาจถูกระงับหากตรวจพบการใช้งานในทางที่ผิด</string>
     <string name="auth_privacy_body">Freedom Network ไม่เก็บบันทึกใดๆ: เราไม่เก็บหรือจัดเก็บประวัติการท่องเว็บ คำค้น DNS หรือที่อยู่ที่คุณเข้าชม เราจัดเก็บเฉพาะที่อยู่อีเมลของคุณเพื่อใช้ลงชื่อเข้าใช้และซิงค์การสมัครสมาชิกเท่านั้น คุณสามารถลบบัญชีถาวรได้ทุกเมื่อจากแท็บบัญชี</string>
     <string name="auth_ok">ตกลง</string>
     <string name="auth_tagline">อินเทอร์เน็ตที่เร็ว เป็นส่วนตัว และไม่สะดุด</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">ลงชื่อเข้าใช้ด้วย Google เพื่อให้เวลา Pro จากวิดีโอบันทึกไว้ในบัญชีของคุณ</string>
     <string name="ui_video_unavailable">ยังไม่มีวิดีโอในตอนนี้ โปรดลองอีกครั้งภายหลัง</string>
     <string name="ui_reward_done">เรียบร้อย Pro ใช้งานได้ 3 ชั่วโมง</string>
-    <string name="ui_reward_need_full">ดูวิดีโอให้จบเพื่อรับรางวัล</string>
+    <string name="ui_reward_need_full">ดูโฆษณาให้จบเพื่อรับรางวัล</string>
     <string name="ui_2fa_code_label">รหัส 6 หลัก</string>
     <string name="ui_2fa_copy_key">คัดลอกคีย์</string>
     <string name="ui_2fa_disable_body">ป้อนรหัสจากแอปยืนยันตัวตนเพื่อปิดการยืนยัน 2 ขั้นตอน</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">มีอัปเดต</string>
     <string name="ui_update_available_body">Freedom Network เวอร์ชันใหม่พร้อมแล้ว</string>
     <string name="ui_update_now">อัปเดต</string>
+    <string name="ui_ad_counter">โฆษณา %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">รับรางวัลใน %1$d วินาที</string>
+    <string name="ui_ad_reward_ready">รับรางวัลได้แล้ว</string>
+    <string name="ui_ad_more_info">ดูข้อมูลเพิ่มเติม</string>
+    <string name="ui_ad_close">ปิดโฆษณา</string>
+    <string name="ui_ad_leave_title">ออกจากโฆษณาไหม</string>
+    <string name="ui_ad_leave_body">โฆษณาหยุดชั่วคราวอยู่ หากออกตอนนี้ คุณจะไม่ได้รับรางวัล Pro</string>
+    <string name="ui_ad_keep_watching">ดูต่อ</string>
+    <string name="ui_ad_leave">ออก</string>
+    <string name="ui_price_soon">%1$s / เดือน · เร็วๆ นี้</string>
 </resources>

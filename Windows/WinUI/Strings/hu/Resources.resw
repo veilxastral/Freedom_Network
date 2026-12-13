@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Kapcsolat</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Pajzs</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Fiók</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Nincs védve</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Védelem bekapcsolása</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Nincs csatlakozva</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Kattints a csatlakozáshoz</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Mód</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Tiltásmegkerülés</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Ingyenes · ezen a számítógépen</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Teljes VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Minden forgalom titkosítva</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Idő</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Kapcsolatok</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Nincs védve</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Csatlakozás…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Védett</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Forgalom zárolva</value></data>
+  <data name="PillError" xml:space="preserve"><value>Kapcsolódási hiba</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Nincs csatlakozva</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Csatlakozás…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Csatlakozva</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Forgalom zárolva</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Kattints a csatlakozáshoz</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Kattints az újrapróbáláshoz</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Ez általában pár másodperc.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>A tiltásmegkerülés be van kapcsolva a Windows proxybeállítását követő alkalmazásokban, például a böngészőidben.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>A szerver nem érhető el, ezért a biztonságod érdekében visszatartjuk a forgalmat.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Védelem bekapcsolása</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Védelem kikapcsolása</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Hiányzik a kapcsolatmotor</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>A freedom_win.dll fájlnak a FreedomNetwork.exe mellett kell lennie. Csomagold ki újra a teljes mappát.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>A teljes VPN-hez Pro kell</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Ez a fiók Freedom Free csomagot használ. A Pro-t ingyen megkaphatod, ha megnézel egy rövid hirdetést a telefonos appban, vagy válaszd a tiltásmegkerülést.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Nem sikerült csatlakozni</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>A motor nem volt hajlandó elindulni.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Nem válaszol a motor</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Próbáld újra. Ha ez ismétlődik, indítsd újra az appot.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Nem sikerült módosítani a Windows proxybeállítását</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Valószínűleg céges szabályzat miatt. A számítógép alkalmazásai nem a Freedom Networkön keresztül kapcsolódnak.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Pajzs</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Védelem most</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Minden védelem be van kapcsolva.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Néhány védelem ki van kapcsolva.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Védelem</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Hirdetés- és követőblokkoló</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Minden alkalmazásban blokkolja a hirdetések és követők címeit</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Titkosított DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>A szolgáltatód nem látja, milyen címeket kérdezel le</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC-szivárgásvédelem</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Elrejti a valódi IP-címedet hívás közben</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Forgalom tiltása VPN nélkül</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Ha megszakad a kapcsolat, az internet leáll, amíg vissza nem tér</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>A védelmek a csatlakozás után kezdenek működni.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Fiók</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Nem vagy bejelentkezve</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Jelentkezz be Google-lel, hogy itt is használhasd a Pro-t.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Bejelentkezve</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Bejelentkezés Google-lel</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Fejezd be a bejelentkezést a böngésződben…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>A Google-bejelentkezés ebben a buildben még nincs bekapcsolva.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Kijelentkezés</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>A Freedom Pro aktív</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro eddig: {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>A fizetés hamarosan érkezik. Addig úgy kaphatod meg a Pro-t, hogy megnézel egy rövid hirdetést a telefonodon lévő Freedom Network alkalmazásban. Jelentkezz be itt ugyanazzal a Google-fiókkal, és ezen a számítógépen is működik.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>A teljes VPN készen áll ezen a számítógépen.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Aktív</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>A munkameneted lejárt. Jelentkezz be újra.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Nem sikerült elérni a szervert. Ellenőrizd az internetkapcsolatot.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>A böngésző nem nyílt meg.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>A bejelentkezés megszakadt, vagy túl sokáig tartott.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>A Google nem fejezte be a bejelentkezést. Próbáld újra.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Bejelentkeztél</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Bezárhatod ezt a lapot, és visszatérhetsz a Freedom Network alkalmazásba.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>A bejelentkezés nem fejeződött be</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Térj vissza a Freedom Network alkalmazásba, és próbáld újra.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Kétlépcsős azonosítás</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Add meg a hitelesítő alkalmazásod 6 jegyű kódját.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Ez a kód nem működött. Add meg az aktuális kódot.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Megerősítés</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Mégse</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Nem sikerült megszerezni a Pro alagutat</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Jelentkezz be a teljes VPN-hez</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>A teljes VPN a Pro fiókodat használja. Jelentkezz be a Fiók oldalon.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Nem sikerült megszerezni a Pro alagutat</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>A szerver nem adott alagutat ehhez a fiókhoz.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>A teljes VPN be van kapcsolva a Windows proxybeállítását követő alkalmazásokban, például a böngészőidben.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Előfizetési csomagok</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Aktív csomag</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / hó · hamarosan</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Akár 4 eszköz</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Szivárgásvédelem</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Megszakítás nélküli kapcsolat</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Fenyegetések elleni védelem</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>{0} ismert kártevő-, botnet- és adathalász cím blokkolva. Naponta frissül.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>A veszélyes címek napi listájának letöltése...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>A hirdetés- és követőblokkolóval együtt kapcsol be.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Be</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Bejelentkezés telefonnal</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Bejelentkezés telefonnal</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>A telefonodon nyisd meg a Freedom Network alkalmazást, menj ide: Fiók › Biztonság és eszközök › Bejelentkezés számítógépen, és add meg ezt a kódot.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Várakozás a telefonodra…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Bejelentkezve. Ez a számítógép most már a fiókodhoz tartozik.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>A kód lejárt. Kérj egy újat, és próbáld újra.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Admin</value></data>
+</root>

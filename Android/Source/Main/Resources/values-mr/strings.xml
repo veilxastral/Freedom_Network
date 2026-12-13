@@ -121,7 +121,7 @@
     <string name="auth_terms_required">सुरू ठेवण्यासाठी, कृपया वापर अटी आणि गोपनीयता धोरण स्वीकारा.</string>
     <string name="auth_terms_link">वापर अटी</string>
     <string name="auth_privacy_link">गोपनीयता धोरण</string>
-    <string name="auth_terms_body">Freedom Network वापरून तुम्ही लागू कायद्यांचे पालन करण्यास, सेवेचा गैरवापर (स्पॅम, DDoS, अनधिकृत प्रवेश) न करण्यास आणि तुमचे खाते सुरक्षित ठेवण्यास सहमत आहात. Freedom Free विनामूल्य आहे; Freedom Pro आणि Freedom Max सबस्क्रिप्शन Google Play द्वारे व्यवस्थापित केले जातात. गैरवापर आढळल्यास खाती निलंबित केली जाऊ शकतात.</string>
+    <string name="auth_terms_body">Freedom Network वापरून तुम्ही लागू कायद्यांचे पालन करण्यास, सेवेचा गैरवापर (स्पॅम, DDoS, अनधिकृत प्रवेश) न करण्यास आणि तुमचे खाते सुरक्षित ठेवण्यास सहमत आहात. Freedom Free विनामूल्य आहे; Freedom Pro सबस्क्रिप्शन Google Play द्वारे व्यवस्थापित केले जातात. गैरवापर आढळल्यास खाती निलंबित केली जाऊ शकतात.</string>
     <string name="auth_privacy_body">Freedom Network कोणतेही लॉग ठेवत नाही: आम्ही तुमचा ब्राउझिंग इतिहास, DNS क्वेरी किंवा भेट दिलेले पत्ते गोळा करत नाही किंवा साठवत नाही. साइन-इन आणि सबस्क्रिप्शन सिंकसाठी फक्त तुमचा ईमेल पत्ता साठवला जातो. तुम्ही खाते टॅबमधून कधीही तुमचे खाते कायमचे हटवू शकता.</string>
     <string name="auth_ok">ठीक आहे</string>
     <string name="auth_tagline">वेगवान, खाजगी, अखंड इंटरनेट</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Google ने साइन इन करा, म्हणजे व्हिडिओतून मिळालेला Pro वेळ तुमच्या खात्यात जतन होईल.</string>
     <string name="ui_video_unavailable">आत्ता कोणताही व्हिडिओ उपलब्ध नाही. नंतर पुन्हा प्रयत्न करा.</string>
     <string name="ui_reward_done">झाले. Pro ३ तासांसाठी चालू आहे.</string>
-    <string name="ui_reward_need_full">बक्षीस मिळवण्यासाठी पूर्ण व्हिडिओ पाहा.</string>
+    <string name="ui_reward_need_full">बक्षीस मिळवण्यासाठी जाहिराती शेवटपर्यंत पाहा.</string>
     <string name="ui_2fa_code_label">6 अंकी कोड</string>
     <string name="ui_2fa_copy_key">की कॉपी करा</string>
     <string name="ui_2fa_disable_body">दोन-टप्पी पडताळणी बंद करण्यासाठी तुमच्या ऑथेंटिकेटर ॲपमधील कोड टाका.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">अपडेट उपलब्ध</string>
     <string name="ui_update_available_body">Freedom Network ची नवीन आवृत्ती तयार आहे.</string>
     <string name="ui_update_now">अपडेट करा</string>
+    <string name="ui_ad_counter">जाहिरात %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d से. मध्ये बक्षीस</string>
+    <string name="ui_ad_reward_ready">बक्षीस तयार</string>
+    <string name="ui_ad_more_info">अधिक जाणून घ्या</string>
+    <string name="ui_ad_close">जाहिरात बंद करा</string>
+    <string name="ui_ad_leave_title">जाहिरात सोडायची?</string>
+    <string name="ui_ad_leave_body">जाहिरात थांबवली आहे. आता बाहेर पडल्यास तुम्हाला Pro बक्षीस मिळणार नाही.</string>
+    <string name="ui_ad_keep_watching">पाहणे सुरू ठेवा</string>
+    <string name="ui_ad_leave">बाहेर पडा</string>
+    <string name="ui_price_soon">%1$s / महिना · लवकरच</string>
 </resources>

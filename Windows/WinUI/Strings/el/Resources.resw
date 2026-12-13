@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Ασπίδα</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Λογαριασμός</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Χωρίς προστασία</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ενεργοποίηση προστασίας</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Δεν είναι συνδεδεμένο</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Κάντε κλικ για σύνδεση</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Λειτουργία</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Παράκαμψη αποκλεισμών</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Δωρεάν · σε αυτόν τον υπολογιστή</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Πλήρες VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Όλη η κίνηση κρυπτογραφημένη</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Χρόνος</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Συνδέσεις</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Χωρίς προστασία</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Σύνδεση…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Προστατεύεται</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Η κίνηση κλειδώθηκε</value></data>
+  <data name="PillError" xml:space="preserve"><value>Σφάλμα σύνδεσης</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Δεν είναι συνδεδεμένο</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Σύνδεση…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Συνδεδεμένο</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Η κίνηση κλειδώθηκε</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Κάντε κλικ για σύνδεση</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Κάντε κλικ για νέα προσπάθεια</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Συνήθως διαρκεί λίγα δευτερόλεπτα.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Η παράκαμψη αποκλεισμών είναι ενεργή για τις εφαρμογές που ακολουθούν τη ρύθμιση διακομιστή μεσολάβησης των Windows, όπως τα προγράμματα περιήγησής σας.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Ο διακομιστής δεν είναι προσβάσιμος, οπότε η κίνηση συγκρατείται για την ασφάλειά σας.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Ενεργοποίηση προστασίας</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Απενεργοποίηση προστασίας</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Λείπει η μηχανή σύνδεσης</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>Το freedom_win.dll πρέπει να βρίσκεται δίπλα στο FreedomNetwork.exe. Αποσυμπιέστε ξανά ολόκληρο τον φάκελο.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Το Πλήρες VPN απαιτεί Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Αυτός ο λογαριασμός είναι στο Freedom Free. Μπορείτε να πάρετε δωρεάν Pro βλέποντας μια σύντομη διαφήμιση στην εφαρμογή του τηλεφώνου ή να επιλέξετε Παράκαμψη αποκλεισμών.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Η σύνδεση απέτυχε</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Η μηχανή αρνήθηκε να ξεκινήσει.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Καμία απάντηση από τη μηχανή</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Δοκιμάστε ξανά. Αν συνεχίσει να συμβαίνει, επανεκκινήστε την εφαρμογή.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Δεν ήταν δυνατή η αλλαγή της ρύθμισης διακομιστή μεσολάβησης των Windows</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Πιθανώς λόγω πολιτικής της εταιρείας. Οι εφαρμογές σε αυτόν τον υπολογιστή δεν περνούν μέσα από το Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Ασπίδα</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Προστασία τώρα</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Όλες οι προστασίες είναι ενεργές.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Κάποιες προστασίες είναι ανενεργές.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Προστασία</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Αποκλεισμός διαφημίσεων και ιχνηλατών</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Αποκλείει διευθύνσεις διαφημίσεων και ιχνηλατών σε όλες τις εφαρμογές</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Κρυπτογραφημένο DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Ο πάροχός σας δεν μπορεί να δει ποιες διευθύνσεις αναζητάτε</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>Προστασία από διαρροές WebRTC</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Κρύβει την πραγματική σας IP στις κλήσεις</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Αποκλεισμός κίνησης χωρίς VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Αν πέσει η σύνδεση, το διαδίκτυο σταματά μέχρι να επανέλθει</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Οι προστασίες αρχίζουν να λειτουργούν μόλις συνδεθείτε.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Λογαριασμός</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Δεν έχετε συνδεθεί</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Συνδεθείτε με Google για να χρησιμοποιείτε το Pro και εδώ.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Έχετε συνδεθεί</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Σύνδεση με Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Ολοκληρώστε τη σύνδεση στο πρόγραμμα περιήγησης…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Η σύνδεση με Google δεν είναι ακόμα ενεργή σε αυτή την έκδοση.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Το Freedom Pro είναι ενεργό</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro έως {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Οι πληρωμές έρχονται σύντομα. Προς το παρόν μπορείτε να πάρετε Pro βλέποντας μια σύντομη διαφήμιση στο Freedom Network στο τηλέφωνό σας. Συνδεθείτε εδώ με τον ίδιο λογαριασμό Google και θα λειτουργεί και σε αυτόν τον υπολογιστή.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Το Πλήρες VPN είναι έτοιμο σε αυτόν τον υπολογιστή.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Η περίοδος σύνδεσής σας έληξε. Συνδεθείτε ξανά.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Το πρόγραμμα περιήγησης δεν άνοιξε.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Η σύνδεση ακυρώθηκε ή άργησε πολύ.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Η Google δεν ολοκλήρωσε τη σύνδεση. Δοκιμάστε ξανά.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Έχετε συνδεθεί</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Μπορείτε να κλείσετε αυτή την καρτέλα και να επιστρέψετε στο Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Η σύνδεση δεν ολοκληρώθηκε</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Επιστρέψτε στο Freedom Network και δοκιμάστε ξανά.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Επαλήθευση σε δύο βήματα</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Εισαγάγετε τον κωδικό 6 ψηφίων από την εφαρμογή ελέγχου ταυτότητας.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Ο κωδικός δεν λειτούργησε. Εισαγάγετε τον τρέχοντα κωδικό.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Επιβεβαίωση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Δεν ήταν δυνατή η λήψη του τούνελ Pro</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Συνδεθείτε για Πλήρες VPN</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Το Πλήρες VPN χρησιμοποιεί τον λογαριασμό σας Pro. Συνδεθείτε στη σελίδα Λογαριασμός.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Δεν ήταν δυνατή η λήψη του τούνελ Pro</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Ο διακομιστής δεν έδωσε τούνελ για αυτόν τον λογαριασμό.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Το Πλήρες VPN είναι ενεργό για τις εφαρμογές που ακολουθούν τη ρύθμιση διακομιστή μεσολάβησης των Windows, όπως τα προγράμματα περιήγησής σας.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Προγράμματα συνδρομής</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Ενεργό πρόγραμμα</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / μήνα · σύντομα</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Έως 4 συσκευές</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Προστασία από διαρροές</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Αδιάκοπη σύνδεση</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Προστασία από απειλές</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Αποκλείονται {0} γνωστές διευθύνσεις κακόβουλου λογισμικού, botnet και ηλεκτρονικού ψαρέματος. Ενημερώνεται καθημερινά.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Λήψη της ημερήσιας λίστας επικίνδυνων διευθύνσεων...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Ενεργοποιείται μαζί με τον αποκλεισμό διαφημίσεων και ιχνηλατών.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Σύνδεση με το τηλέφωνό σας</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Σύνδεση με το τηλέφωνό σας</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Στο τηλέφωνό σας, ανοίξτε το Freedom Network, μεταβείτε στο Λογαριασμός › Ασφάλεια και συσκευές › Σύνδεση σε υπολογιστή και εισαγάγετε αυτόν τον κωδικό.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Αναμονή για το τηλέφωνό σας…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Έχετε συνδεθεί. Αυτός ο υπολογιστής είναι πλέον στον λογαριασμό σας.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Ο κωδικός έληξε. Πάρτε νέο κωδικό και δοκιμάστε ξανά.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Διαχείριση</value></data>
+</root>

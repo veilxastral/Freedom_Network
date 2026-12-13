@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Tilkobling</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Skjold</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Konto</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Ubeskyttet</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Koble til beskyttelse</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Ikke tilkoblet</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Klikk for å koble til</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Modus</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Omgåelse av blokkeringer</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Gratis · på denne datamaskinen</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Full VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>All trafikk kryptert</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Tid</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Tilkoblinger</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Ubeskyttet</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Kobler til…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Beskyttet</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Trafikken er låst</value></data>
+  <data name="PillError" xml:space="preserve"><value>Tilkoblingsfeil</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Ikke tilkoblet</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Kobler til…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Tilkoblet</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Trafikken er låst</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Klikk for å koble til</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Klikk for å prøve igjen</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Det tar vanligvis noen sekunder.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Omgåelse av blokkeringer er på for apper som følger proxy-innstillingen i Windows, som nettleserne dine.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Serveren kan ikke nås, så trafikken holdes tilbake for å beskytte deg.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Koble til beskyttelse</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Koble fra beskyttelse</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Tilkoblingsmotoren mangler</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll skal ligge ved siden av FreedomNetwork.exe. Pakk ut hele mappen på nytt.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Full VPN krever Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Denne kontoen har Freedom Free. Du kan få Pro gratis ved å se en kort reklame i telefonappen, eller velg Omgåelse av blokkeringer.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Kunne ikke koble til</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Motoren nektet å starte.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Ikke noe svar fra motoren</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Prøv igjen. Hvis det fortsetter, start appen på nytt.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Proxy-innstillingen i Windows kunne ikke endres</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Sannsynligvis en bedriftspolicy. Apper på denne datamaskinen går ikke gjennom Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Skjold</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Beskyttelse nå</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>All beskyttelse er på.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Noe beskyttelse er av.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Beskyttelse</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Reklame- og sporingsblokkering</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Blokkerer reklame- og sporingsadresser i alle apper</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Kryptert DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Leverandøren din kan ikke se hvilke adresser du slår opp</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>Vern mot WebRTC-lekkasjer</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Skjuler den ekte IP-en din under samtaler</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Blokker trafikk uten VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Hvis tilkoblingen faller ut, stopper internett til den er tilbake</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Beskyttelsen begynner å virke når du er tilkoblet.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Konto</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Ikke pålogget</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Logg på med Google for å bruke Pro her også.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Pålogget</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Logg på med Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Fullfør påloggingen i nettleseren…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Google-pålogging er ikke slått på i denne versjonen ennå.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Logg av</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro er aktivt</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro til {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Betaling kommer snart. Inntil videre kan du få Pro ved å se en kort reklame i Freedom Network på telefonen. Logg på her med den samme Google-kontoen, så virker det på denne datamaskinen også.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Full VPN er klar på denne datamaskinen.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Økten din er avsluttet. Logg på igjen.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Kunne ikke nå serveren. Sjekk internettilkoblingen.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Nettleseren ble ikke åpnet.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Påloggingen ble avbrutt eller tok for lang tid.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google fullførte ikke påloggingen. Prøv igjen.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Du er pålogget</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Du kan lukke denne fanen og gå tilbake til Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Påloggingen ble ikke fullført</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Gå tilbake til Freedom Network og prøv igjen.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Totrinnsbekreftelse</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Skriv inn den 6-sifrede koden fra autentiseringsappen.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Den koden virket ikke. Skriv inn den gjeldende koden.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Bekreft</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Kunne ikke hente Pro-tunnelen</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Logg på for Full VPN</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Full VPN bruker Pro-kontoen din. Logg på på Konto-siden.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Kunne ikke hente Pro-tunnelen</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Serveren ga ingen tunnel for denne kontoen.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Full VPN er på for apper som følger proxy-innstillingen i Windows, som nettleserne dine.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Abonnementer</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Aktivt abonnement</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / måned · kommer snart</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Opptil 4 enheter</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Lekkasjebeskyttelse</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Uavbrutt tilkobling</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Trusselbeskyttelse</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Blokkerer {0} kjente adresser for skadevare, botnett og nettfisking. Oppdateres daglig.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Henter den daglige listen over farlige adresser...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Slås på sammen med reklame- og sporingsblokkeringen.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>På</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Logg på med telefonen</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Logg på med telefonen</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Åpne Freedom Network på telefonen, gå til Konto › Sikkerhet og enheter › Logg inn på en datamaskin, og skriv inn denne koden.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Venter på telefonen…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Pålogget. Denne datamaskinen er nå knyttet til kontoen din.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Koden er utløpt. Hent en ny og prøv igjen.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Admin</value></data>
+</root>

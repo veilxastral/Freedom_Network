@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Жалғастыру үшін Пайдалану шарттары мен Құпиялылық саясатын қабылдаңыз.</string>
     <string name="auth_terms_link">Пайдалану шарттары</string>
     <string name="auth_privacy_link">Құпиялылық саясаты</string>
-    <string name="auth_terms_body">Freedom Network қызметін пайдалану арқылы сіз қолданыстағы заңдарды сақтауға, қызметті теріс пайдаланбауға (спам, DDoS, рұқсатсыз кіру) және тіркелгіңіздің қауіпсіздігін қамтамасыз етуге келісесіз. Freedom Free тегін; Freedom Pro және Freedom Max жазылымдары Google Play арқылы басқарылады. Теріс пайдалану анықталса, тіркелгі тоқтатылуы мүмкін.</string>
+    <string name="auth_terms_body">Freedom Network қызметін пайдалану арқылы сіз қолданыстағы заңдарды сақтауға, қызметті теріс пайдаланбауға (спам, DDoS, рұқсатсыз кіру) және аккаунтыңыздың қауіпсіздігін қамтамасыз етуге келісесіз. Freedom Free тегін; Freedom Pro жазылымдары Google Play арқылы басқарылады. Теріс пайдалану анықталса, аккаунттар тоқтатылуы мүмкін.</string>
     <string name="auth_privacy_body">Freedom Network журналдарды сақтамайды: біз шолу тарихын, DNS сұрауларын немесе қаралған мекенжайларды жинамаймыз және сақтамаймыз. Кіру және жазылымды синхрондау үшін тек электрондық пошта мекенжайыңыз сақталады. Тіркелгіні кез келген уақытта «Тіркелгі» қойындысынан біржола жоюға болады.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Жылдам, құпия, үзіліссіз интернет</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Бейнеден алған Pro уақыты аккаунтыңызда сақталуы үшін Google арқылы кіріңіз.</string>
     <string name="ui_video_unavailable">Қазір қолжетімді бейне жоқ. Кейінірек қайталаңыз.</string>
     <string name="ui_reward_done">Дайын. Pro 3 сағатқа қосулы.</string>
-    <string name="ui_reward_need_full">Сыйлық алу үшін бейнені соңына дейін көріңіз.</string>
+    <string name="ui_reward_need_full">Сыйлық алу үшін жарнамаларды соңына дейін көріңіз.</string>
     <string name="ui_2fa_code_label">6 таңбалы код</string>
     <string name="ui_2fa_copy_key">Кілтті көшіру</string>
     <string name="ui_2fa_disable_body">Екі қадамды растауды өшіру үшін аутентификатор қолданбасындағы кодты енгізіңіз.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Жаңарту бар</string>
     <string name="ui_update_available_body">Freedom Network-тің жаңа нұсқасы дайын.</string>
     <string name="ui_update_now">Жаңарту</string>
+    <string name="ui_ad_counter">Жарнама %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Сыйлыққа %1$d с</string>
+    <string name="ui_ad_reward_ready">Сыйлық дайын</string>
+    <string name="ui_ad_more_info">Толығырақ</string>
+    <string name="ui_ad_close">Жарнаманы жабу</string>
+    <string name="ui_ad_leave_title">Жарнамадан шығасыз ба?</string>
+    <string name="ui_ad_leave_body">Жарнама кідіртілді. Қазір шықсаңыз, Pro сыйлығын алмайсыз.</string>
+    <string name="ui_ad_keep_watching">Көруді жалғастыру</string>
+    <string name="ui_ad_leave">Шығу</string>
+    <string name="ui_price_soon">%1$s / ай · жақында</string>
 </resources>

@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Davam etmək üçün İstifadə Şərtləri və Məxfilik Siyasətini qəbul edin.</string>
     <string name="auth_terms_link">İstifadə Şərtləri</string>
     <string name="auth_privacy_link">Məxfilik Siyasəti</string>
-    <string name="auth_terms_body">Freedom Network xidmətindən istifadə etməklə qüvvədə olan qanunlara riayət etməyə, xidmətdən sui-istifadə etməməyə (spam, DDoS, icazəsiz giriş) və hesabınızın təhlükəsizliyini qorumağa razı olursunuz. Freedom Free pulsuzdur; Freedom Pro və Freedom Max abunəlikləri Google Play vasitəsilə idarə olunur. Sui-istifadə aşkar edilərsə, hesablar dayandırıla bilər.</string>
+    <string name="auth_terms_body">Freedom Network xidmətindən istifadə etməklə qüvvədə olan qanunlara riayət etməyə, xidmətdən sui-istifadə etməməyə (spam, DDoS, icazəsiz giriş) və hesabınızın təhlükəsizliyini qorumağa razı olursunuz. Freedom Free pulsuzdur; Freedom Pro abunəlikləri Google Play vasitəsilə idarə olunur. Sui-istifadə aşkar edilərsə, hesablar dayandırıla bilər.</string>
     <string name="auth_privacy_body">Freedom Network heç bir log saxlamır: brauzer tarixçənizi, DNS sorğularınızı və ziyarət etdiyiniz ünvanları toplamır və saxlamırıq. Yalnız e-poçt ünvanınız daxil olmaq və abunəliyin sinxronizasiyası üçün saxlanılır. Hesabınızı istənilən vaxt Hesab bölməsindən birdəfəlik silə bilərsiniz.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Sürətli, məxfi, fasiləsiz internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Videodan qazanılan Pro vaxtı hesabınızda saxlanılsın deyə Google ilə daxil olun.</string>
     <string name="ui_video_unavailable">Hazırda video yoxdur. Sonra yenidən cəhd edin.</string>
     <string name="ui_reward_done">Hazırdır. Pro 3 saat aktivdir.</string>
-    <string name="ui_reward_need_full">Mükafatı almaq üçün videonu sonadək izləyin.</string>
+    <string name="ui_reward_need_full">Mükafatı almaq üçün reklamları sonadək izləyin.</string>
     <string name="ui_2fa_code_label">6 rəqəmli kod</string>
     <string name="ui_2fa_copy_key">Açarı kopyala</string>
     <string name="ui_2fa_disable_body">İki addımlı doğrulamanı söndürmək üçün doğrulama tətbiqindəki kodu daxil et.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Yeniləmə var</string>
     <string name="ui_update_available_body">Freedom Network-un yeni versiyası hazırdır.</string>
     <string name="ui_update_now">Yenilə</string>
+    <string name="ui_ad_counter">Reklam %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Mükafata %1$d san</string>
+    <string name="ui_ad_reward_ready">Mükafat hazırdır</string>
+    <string name="ui_ad_more_info">Ətraflı</string>
+    <string name="ui_ad_close">Reklamı bağla</string>
+    <string name="ui_ad_leave_title">Reklamdan çıxılsın?</string>
+    <string name="ui_ad_leave_body">Reklam dayandırılıb. İndi çıxsanız, Pro mükafatını almayacaqsınız.</string>
+    <string name="ui_ad_keep_watching">İzləməyə davam et</string>
+    <string name="ui_ad_leave">Çıx</string>
+    <string name="ui_price_soon">%1$s / ay · tezliklə</string>
 </resources>

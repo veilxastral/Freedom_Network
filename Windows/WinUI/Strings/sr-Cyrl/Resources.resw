@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Веза</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Штит</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Налог</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Незаштићено</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Укључи заштиту</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Није повезано</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Кликните да бисте се повезали</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Режим</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Заобилажење блокада</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Бесплатно · на овом рачунару</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Пуни VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Сав саобраћај је шифрован</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Време</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Везе</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Пинг</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Незаштићено</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Повезивање…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Заштићено</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Саобраћај закључан</value></data>
+  <data name="PillError" xml:space="preserve"><value>Грешка везе</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Није повезано</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Повезивање…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Повезано</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Саобраћај закључан</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Кликните да бисте се повезали</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Кликните да бисте покушали поново</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Обично траје неколико секунди.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Заобилажење блокада је укључено за апликације које прате Windows подешавање проксија, као што су ваши прегледачи.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Сервер није доступан, па је саобраћај задржан ради ваше безбедности.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Укључи заштиту</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Искључи заштиту</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Недостаје модул за везу</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>Датотека freedom_win.dll треба да буде поред FreedomNetwork.exe. Поново распакујте целу фасциклу.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>За пуни VPN је потребан Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Овај налог користи Freedom Free. Pro можете бесплатно да добијете ако погледате кратак оглас у апликацији на телефону, или изаберите Заобилажење блокада.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Повезивање није успело</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Модул за везу није хтео да се покрене.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Модул за везу не одговара</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Покушајте поново. Ако се понавља, поново покрените апликацију.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows подешавање проксија није могло да се промени</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Вероватно због смерница компаније. Апликације на овом рачунару не иду преко Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Штит</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Тренутна заштита</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Све заштите су укључене.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Неке заштите су искључене.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Заштита</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Блокирање огласа и алатки за праћење</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Блокира адресе огласа и алатки за праћење у свим апликацијама</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Шифровани DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Ваш провајдер не види које адресе тражите</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>Заштита од WebRTC цурења</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Скрива вашу праву IP адресу током позива</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Блокирај саобраћај без VPN-а</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Ако веза падне, интернет стаје док се она не врати</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Заштите почињу да раде када се повежете.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Налог</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Нисте пријављени</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Пријавите се преко Google-а да бисте и овде користили Pro.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Пријављени сте</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Пријави се преко Google-а</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Довршите пријаву у прегледачу…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Пријава преко Google-а још није укључена у овој верзији.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Одјави ме</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro је активан</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro до {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Плаћања стижу ускоро. За сада Pro можете да добијете ако погледате кратак оглас у Freedom Network на телефону. Пријавите се овде истим Google налогом и радиће и на овом рачунару.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Пуни VPN је спреман на овом рачунару.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Активан</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Ваша сесија је истекла. Пријавите се поново.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Сервер није доступан. Проверите интернет везу.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Прегледач се није отворио.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Пријава је отказана или је трајала предуго.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google није довршио пријаву. Покушајте поново.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Пријављени сте</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Можете да затворите ову картицу и вратите се у Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Пријава није довршена</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Вратите се у Freedom Network и покушајте поново.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Верификација у два корака</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Унесите шестоцифрени кôд из апликације за потврду идентитета.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Тај кôд није успео. Унесите тренутни кôд.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Потврди</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Откажи</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Није могуће добити Pro тунел</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Пријавите се за пуни VPN</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Пуни VPN користи ваш Pro налог. Пријавите се на страници Налог.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Није могуће добити Pro тунел</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Сервер није доделио тунел за овај налог.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Пуни VPN је укључен за апликације које прате Windows подешавање проксија, као што су ваши прегледачи.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Планови претплате</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Активан план</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / месечно · ускоро</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>До 4 уређаја</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Заштита од цурења</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Непрекидна веза</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Заштита од претњи</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Блокиране познате адресе злонамерног софтвера, ботнета и пецања: {0}. Листа се ажурира свакодневно.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Преузимање дневне листе опасних адреса...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Укључује се заједно са блокирањем огласа и алатки за праћење.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Укључено</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Пријава телефоном</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Пријава телефоном</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>На телефону отворите Freedom Network, идите на Налог › Безбедност и уређаји › Пријава на рачунару и унесите овај кôд.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Чека се телефон…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Пријављени сте. Овај рачунар је сада на вашем налогу.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Кôд је истекао. Узмите нови и покушајте поново.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Админ</value></data>
+</root>

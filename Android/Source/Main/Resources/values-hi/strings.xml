@@ -121,7 +121,7 @@
     <string name="auth_terms_required">जारी रखने के लिए, कृपया उपयोग की शर्तें और गोपनीयता नीति स्वीकार करें।</string>
     <string name="auth_terms_link">उपयोग की शर्तें</string>
     <string name="auth_privacy_link">गोपनीयता नीति</string>
-    <string name="auth_terms_body">Freedom Network का उपयोग करके आप लागू कानूनों का पालन करने, सेवा का दुरुपयोग न करने (स्पैम, DDoS, अनधिकृत पहुँच) और अपना खाता सुरक्षित रखने के लिए सहमत होते हैं। Freedom Free निःशुल्क है; Freedom Pro और Freedom Max सदस्यताएँ Google Play के माध्यम से प्रबंधित की जाती हैं। दुरुपयोग पाए जाने पर खाते निलंबित किए जा सकते हैं।</string>
+    <string name="auth_terms_body">Freedom Network का उपयोग करके आप लागू कानूनों का पालन करने, सेवा का दुरुपयोग न करने (स्पैम, DDoS, अनधिकृत पहुँच) और अपना खाता सुरक्षित रखने के लिए सहमत होते हैं। Freedom Free निःशुल्क है; Freedom Pro सदस्यताएँ Google Play के माध्यम से प्रबंधित की जाती हैं। दुरुपयोग पाए जाने पर खाते निलंबित किए जा सकते हैं।</string>
     <string name="auth_privacy_body">Freedom Network कोई लॉग नहीं रखता: हम आपका ब्राउज़िंग इतिहास, DNS क्वेरी या देखे गए पते एकत्र या संग्रहीत नहीं करते। साइन-इन और सदस्यता सिंक के लिए केवल आपका ईमेल पता संग्रहीत किया जाता है। आप खाता टैब से किसी भी समय अपना खाता स्थायी रूप से हटा सकते हैं।</string>
     <string name="auth_ok">ठीक है</string>
     <string name="auth_tagline">तेज़, निजी, निर्बाध इंटरनेट</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Google से साइन इन करें ताकि वीडियो से मिला Pro समय आपके खाते में सेव रहे।</string>
     <string name="ui_video_unavailable">अभी कोई वीडियो उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
     <string name="ui_reward_done">हो गया। Pro 3 घंटे के लिए चालू है।</string>
-    <string name="ui_reward_need_full">इनाम पाने के लिए पूरा वीडियो देखें।</string>
+    <string name="ui_reward_need_full">इनाम पाने के लिए विज्ञापन अंत तक देखें।</string>
     <string name="ui_2fa_code_label">6 अंकों का कोड</string>
     <string name="ui_2fa_copy_key">कुंजी कॉपी करें</string>
     <string name="ui_2fa_disable_body">दो-चरणीय पुष्टि बंद करने के लिए अपने ऑथेंटिकेटर ऐप से कोड डालें।</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">अपडेट उपलब्ध है</string>
     <string name="ui_update_available_body">Freedom Network का नया संस्करण तैयार है।</string>
     <string name="ui_update_now">अपडेट करें</string>
+    <string name="ui_ad_counter">विज्ञापन %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d सेकंड में इनाम</string>
+    <string name="ui_ad_reward_ready">इनाम तैयार है</string>
+    <string name="ui_ad_more_info">और जानें</string>
+    <string name="ui_ad_close">विज्ञापन बंद करें</string>
+    <string name="ui_ad_leave_title">विज्ञापन छोड़ें?</string>
+    <string name="ui_ad_leave_body">विज्ञापन रुका हुआ है। अभी छोड़ने पर आपको Pro इनाम नहीं मिलेगा।</string>
+    <string name="ui_ad_keep_watching">देखते रहें</string>
+    <string name="ui_ad_leave">छोड़ें</string>
+    <string name="ui_price_soon">%1$s / महीना · जल्द आ रहा है</string>
 </resources>

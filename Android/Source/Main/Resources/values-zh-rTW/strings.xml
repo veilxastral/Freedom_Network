@@ -121,7 +121,7 @@
     <string name="auth_terms_required">若要繼續，請接受使用條款和隱私權政策。</string>
     <string name="auth_terms_link">使用條款</string>
     <string name="auth_privacy_link">隱私權政策</string>
-    <string name="auth_terms_body">使用 Freedom Network 即表示您同意遵守適用法律，不濫用本服務（垃圾訊息、DDoS、未經授權的存取），並確保帳戶安全。Freedom Free 免費；Freedom Pro 和 Freedom Max 訂閱透過 Google Play 管理。若發現濫用行為，帳戶可能會被停權。</string>
+    <string name="auth_terms_body">使用 Freedom Network 即表示您同意遵守適用法律，不濫用本服務（垃圾訊息、DDoS、未經授權的存取），並確保帳戶安全。Freedom Free 免費；Freedom Pro 訂閱透過 Google Play 管理。若發現濫用行為，帳戶可能會被停權。</string>
     <string name="auth_privacy_body">Freedom Network 不保留記錄：我們不會收集或儲存您的瀏覽記錄、DNS 查詢或造訪過的位址。僅儲存您的電子郵件地址，用於登入和訂閱同步。您可以隨時在「帳戶」分頁中永久刪除帳戶。</string>
     <string name="auth_ok">確定</string>
     <string name="auth_tagline">快速、私密、不中斷的網路</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">請使用 Google 登入，影片換得的 Pro 時間才會儲存到你的帳戶。</string>
     <string name="ui_video_unavailable">目前沒有可觀看的影片，請稍後再試。</string>
     <string name="ui_reward_done">完成。Pro 已啟用 3 小時。</string>
-    <string name="ui_reward_need_full">請看完整部影片以獲得獎勵。</string>
+    <string name="ui_reward_need_full">請看完廣告以獲得獎勵。</string>
     <string name="ui_2fa_code_label">6 位數驗證碼</string>
     <string name="ui_2fa_copy_key">複製金鑰</string>
     <string name="ui_2fa_disable_body">輸入驗證器應用程式中的驗證碼，即可關閉兩步驟驗證。</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">有可用更新</string>
     <string name="ui_update_available_body">Freedom Network 新版本已就緒。</string>
     <string name="ui_update_now">更新</string>
+    <string name="ui_ad_counter">廣告 %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d 秒後獲得獎勵</string>
+    <string name="ui_ad_reward_ready">獎勵已就緒</string>
+    <string name="ui_ad_more_info">瞭解詳情</string>
+    <string name="ui_ad_close">關閉廣告</string>
+    <string name="ui_ad_leave_title">要離開廣告嗎？</string>
+    <string name="ui_ad_leave_body">廣告已暫停。如果現在離開，你將無法獲得 Pro 獎勵。</string>
+    <string name="ui_ad_keep_watching">繼續觀看</string>
+    <string name="ui_ad_leave">離開</string>
+    <string name="ui_price_soon">%1$s / 月 · 即將推出</string>
 </resources>

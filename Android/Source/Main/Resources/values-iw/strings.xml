@@ -121,7 +121,7 @@
     <string name="auth_terms_required">כדי להמשיך, יש לאשר את תנאי השימוש ואת מדיניות הפרטיות.</string>
     <string name="auth_terms_link">תנאי שימוש</string>
     <string name="auth_privacy_link">מדיניות פרטיות</string>
-    <string name="auth_terms_body">בשימוש ב-Freedom Network אתה מסכים לציית לחוקים החלים, לא לנצל לרעה את השירות (ספאם, DDoS, גישה לא מורשית) ולשמור על אבטחת החשבון שלך. Freedom Free הוא חינמי; מנויי Freedom Pro ו-Freedom Max מנוהלים דרך Google Play. חשבונות עלולים להיות מושעים אם יזוהה ניצול לרעה.</string>
+    <string name="auth_terms_body">בשימוש ב-Freedom Network אתה מסכים לציית לחוקים החלים, לא לנצל לרעה את השירות (ספאם, DDoS, גישה לא מורשית) ולשמור על אבטחת החשבון שלך. Freedom Free הוא חינמי; מנויי Freedom Pro מנוהלים דרך Google Play. חשבונות עלולים להיות מושעים אם יזוהה ניצול לרעה.</string>
     <string name="auth_privacy_body">Freedom Network אינה שומרת יומנים: איננו אוספים או שומרים את היסטוריית הגלישה, שאילתות ה-DNS או הכתובות שבהן ביקרת. רק כתובת האימייל שלך נשמרת לצורך התחברות וסנכרון המנוי. ניתן למחוק את החשבון לצמיתות בכל עת מלשונית החשבון.</string>
     <string name="auth_ok">אישור</string>
     <string name="auth_tagline">אינטרנט מהיר, פרטי וללא הפרעות</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">כדאי להתחבר עם Google כדי שזמן ה-Pro מהסרטון יישמר בחשבון שלך.</string>
     <string name="ui_video_unavailable">אין כרגע סרטון זמין. אפשר לנסות שוב מאוחר יותר.</string>
     <string name="ui_reward_done">בוצע. Pro פעיל ל-3 שעות.</string>
-    <string name="ui_reward_need_full">יש לצפות בסרטון עד הסוף כדי לקבל את הפרס.</string>
+    <string name="ui_reward_need_full">יש לצפות במודעות עד הסוף כדי לקבל את הפרס.</string>
     <string name="ui_2fa_code_label">קוד בן 6 ספרות</string>
     <string name="ui_2fa_copy_key">העתקת המפתח</string>
     <string name="ui_2fa_disable_body">כדי לכבות את האימות הדו-שלבי, צריך להזין קוד מאפליקציית האימות.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">יש עדכון</string>
     <string name="ui_update_available_body">גרסה חדשה של Freedom Network מוכנה.</string>
     <string name="ui_update_now">עדכון</string>
+    <string name="ui_ad_counter">מודעה %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">פרס בעוד %1$d שנ׳</string>
+    <string name="ui_ad_reward_ready">הפרס מוכן</string>
+    <string name="ui_ad_more_info">מידע נוסף</string>
+    <string name="ui_ad_close">סגירת המודעה</string>
+    <string name="ui_ad_leave_title">לצאת מהמודעה?</string>
+    <string name="ui_ad_leave_body">המודעה מושהית. יציאה עכשיו תגרום לך לפספס את פרס ה-Pro.</string>
+    <string name="ui_ad_keep_watching">המשך צפייה</string>
+    <string name="ui_ad_leave">יציאה</string>
+    <string name="ui_price_soon">%1$s / חודש · בקרוב</string>
 </resources>

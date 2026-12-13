@@ -121,7 +121,7 @@
     <string name="auth_terms_required">جاری رکھنے کے لیے، براہ کرم استعمال کی شرائط اور رازداری کی پالیسی قبول کریں۔</string>
     <string name="auth_terms_link">استعمال کی شرائط</string>
     <string name="auth_privacy_link">رازداری کی پالیسی</string>
-    <string name="auth_terms_body">Freedom Network استعمال کرنے سے آپ قابل اطلاق قوانین کی پابندی کرنے، سروس کا غلط استعمال نہ کرنے (اسپام، DDoS، غیر مجاز رسائی) اور اپنے اکاؤنٹ کو محفوظ رکھنے سے اتفاق کرتے ہیں۔ Freedom Free مفت ہے؛ Freedom Pro اور Freedom Max سبسکرپشنز Google Play کے ذریعے منظم کی جاتی ہیں۔ غلط استعمال کا پتا چلنے پر اکاؤنٹس معطل کیے جا سکتے ہیں۔</string>
+    <string name="auth_terms_body">Freedom Network استعمال کرنے سے آپ قابل اطلاق قوانین کی پابندی کرنے، سروس کا غلط استعمال نہ کرنے (اسپام، DDoS، غیر مجاز رسائی) اور اپنے اکاؤنٹ کو محفوظ رکھنے سے اتفاق کرتے ہیں۔ Freedom Free مفت ہے؛ Freedom Pro سبسکرپشنز Google Play کے ذریعے منظم کی جاتی ہیں۔ غلط استعمال کا پتا چلنے پر اکاؤنٹس معطل کیے جا سکتے ہیں۔</string>
     <string name="auth_privacy_body">Freedom Network کوئی لاگ نہیں رکھتا: ہم آپ کی براؤزنگ ہسٹری، DNS کوئریز یا دیکھے گئے پتے جمع یا محفوظ نہیں کرتے۔ صرف آپ کا ای میل پتا سائن اِن اور سبسکرپشن سنک کے لیے محفوظ کیا جاتا ہے۔ آپ کسی بھی وقت اکاؤنٹ ٹیب سے اپنا اکاؤنٹ مستقل طور پر حذف کر سکتے ہیں۔</string>
     <string name="auth_ok">ٹھیک ہے</string>
     <string name="auth_tagline">تیز، نجی، بلا رکاوٹ انٹرنیٹ</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Google سے سائن ان کریں تاکہ ویڈیو سے ملا Pro وقت آپ کے اکاؤنٹ میں محفوظ رہے۔</string>
     <string name="ui_video_unavailable">ابھی کوئی ویڈیو دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="ui_reward_done">ہو گیا۔ Pro 3 گھنٹے کے لیے فعال ہے۔</string>
-    <string name="ui_reward_need_full">انعام پانے کے لیے پوری ویڈیو دیکھیں۔</string>
+    <string name="ui_reward_need_full">انعام پانے کے لیے اشتہارات آخر تک دیکھیں۔</string>
     <string name="ui_2fa_code_label">6 ہندسوں کا کوڈ</string>
     <string name="ui_2fa_copy_key">کلید کاپی کریں</string>
     <string name="ui_2fa_disable_body">دو مرحلہ توثیق بند کرنے کے لیے اپنی تصدیقی ایپ سے کوڈ درج کریں۔</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">اپ ڈیٹ دستیاب ہے</string>
     <string name="ui_update_available_body">Freedom Network کا نیا ورژن تیار ہے۔</string>
     <string name="ui_update_now">اپ ڈیٹ کریں</string>
+    <string name="ui_ad_counter">اشتہار %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d سیکنڈ میں انعام</string>
+    <string name="ui_ad_reward_ready">انعام تیار ہے</string>
+    <string name="ui_ad_more_info">مزید جانیں</string>
+    <string name="ui_ad_close">اشتہار بند کریں</string>
+    <string name="ui_ad_leave_title">اشتہار چھوڑ دیں؟</string>
+    <string name="ui_ad_leave_body">اشتہار رکا ہوا ہے۔ اگر آپ ابھی چھوڑ دیں تو آپ کو Pro انعام نہیں ملے گا۔</string>
+    <string name="ui_ad_keep_watching">دیکھتے رہیں</string>
+    <string name="ui_ad_leave">چھوڑ دیں</string>
+    <string name="ui_price_soon">%1$s / ماہانہ · جلد آ رہا ہے</string>
 </resources>

@@ -121,7 +121,7 @@
     <string name="auth_terms_required">للمتابعة، يرجى قبول شروط الاستخدام وسياسة الخصوصية.</string>
     <string name="auth_terms_link">شروط الاستخدام</string>
     <string name="auth_privacy_link">سياسة الخصوصية</string>
-    <string name="auth_terms_body">باستخدامك Freedom Network فإنك توافق على الالتزام بالقوانين المعمول بها، وعدم إساءة استخدام الخدمة (البريد العشوائي، هجمات DDoS، الوصول غير المصرح به)، والحفاظ على أمان حسابك. Freedom Free مجاني؛ أما اشتراكات Freedom Pro وFreedom Max فتتم إدارتها عبر Google Play. قد يتم تعليق الحسابات عند اكتشاف إساءة استخدام.</string>
+    <string name="auth_terms_body">باستخدامك Freedom Network فإنك توافق على الالتزام بالقوانين المعمول بها، وعدم إساءة استخدام الخدمة (البريد العشوائي، هجمات DDoS، الوصول غير المصرح به)، والحفاظ على أمان حسابك. Freedom Free مجاني؛ أما اشتراكات Freedom Pro فتتم إدارتها عبر Google Play. قد يتم تعليق الحسابات عند اكتشاف إساءة استخدام.</string>
     <string name="auth_privacy_body">لا تحتفظ Freedom Network بأي سجلات: نحن لا نجمع ولا نخزّن سجل التصفح أو استعلامات DNS أو العناوين التي زرتها. يتم تخزين بريدك الإلكتروني فقط لتسجيل الدخول ومزامنة الاشتراك. يمكنك حذف حسابك نهائيًا في أي وقت من علامة تبويب الحساب.</string>
     <string name="auth_ok">حسنًا</string>
     <string name="auth_tagline">إنترنت سريع وخاص وبلا انقطاع</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">سجّل الدخول عبر Google حتى يُحفظ وقت Pro من الفيديو في حسابك.</string>
     <string name="ui_video_unavailable">لا يتوفر فيديو حاليًا. حاول لاحقًا.</string>
     <string name="ui_reward_done">تم. Pro مفعّل لمدة 3 ساعات.</string>
-    <string name="ui_reward_need_full">شاهد الفيديو كاملًا للحصول على المكافأة.</string>
+    <string name="ui_reward_need_full">شاهد الإعلانات حتى النهاية للحصول على المكافأة.</string>
     <string name="ui_2fa_code_label">رمز من 6 أرقام</string>
     <string name="ui_2fa_copy_key">نسخ المفتاح</string>
     <string name="ui_2fa_disable_body">أدخل رمزًا من تطبيق المصادقة لإيقاف التحقق بخطوتين.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">يتوفر تحديث</string>
     <string name="ui_update_available_body">إصدار جديد من Freedom Network جاهز.</string>
     <string name="ui_update_now">تحديث</string>
+    <string name="ui_ad_counter">إعلان %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">المكافأة بعد %1$d ث</string>
+    <string name="ui_ad_reward_ready">المكافأة جاهزة</string>
+    <string name="ui_ad_more_info">معرفة المزيد</string>
+    <string name="ui_ad_close">إغلاق الإعلان</string>
+    <string name="ui_ad_leave_title">هل تريد مغادرة الإعلان؟</string>
+    <string name="ui_ad_leave_body">الإعلان متوقف مؤقتًا. إذا غادرت الآن فلن تحصل على مكافأة Pro.</string>
+    <string name="ui_ad_keep_watching">متابعة المشاهدة</string>
+    <string name="ui_ad_leave">مغادرة</string>
+    <string name="ui_price_soon">%1$s / شهريًا · قريبًا</string>
 </resources>

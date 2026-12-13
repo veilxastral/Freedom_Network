@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>कनेक्शन</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>कवच</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>खाते</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>असुरक्षित</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>संरक्षण कनेक्ट करा</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>कनेक्ट नाही</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>कनेक्ट करण्यासाठी क्लिक करा</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>मोड</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>ब्लॉक बायपास</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>फ्री · या संगणकावर</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>पूर्ण VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>सर्व ट्रॅफिक एन्क्रिप्टेड</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>वेळ</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>कनेक्शन</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>पिंग</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>असुरक्षित</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>कनेक्ट होत आहे…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>सुरक्षित</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>ट्रॅफिक लॉक केले</value></data>
+  <data name="PillError" xml:space="preserve"><value>कनेक्शन त्रुटी</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>कनेक्ट नाही</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>कनेक्ट होत आहे…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>कनेक्टेड</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>ट्रॅफिक लॉक केले</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>कनेक्ट करण्यासाठी क्लिक करा</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>पुन्हा प्रयत्न करण्यासाठी क्लिक करा</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>साधारणपणे काही सेकंद लागतात.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Windows ची प्रॉक्सी सेटिंग पाळणाऱ्या ॲप्ससाठी, जसे की तुमचे ब्राउझर, ब्लॉक बायपास चालू आहे.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>सर्व्हरपर्यंत पोहोचता येत नाही, म्हणून तुम्हाला सुरक्षित ठेवण्यासाठी ट्रॅफिक रोखले आहे.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>संरक्षण कनेक्ट करा</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>संरक्षण डिस्कनेक्ट करा</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>कनेक्शन इंजिन सापडले नाही</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll ही FreedomNetwork.exe च्या शेजारी असायला हवी. संपूर्ण फोल्डर पुन्हा अनझिप करा.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>पूर्ण VPN साठी Pro लागते</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>हे खाते Freedom Free वर आहे. फोन ॲपमध्ये एक छोटी जाहिरात पाहून तुम्ही Pro मोफत मिळवू शकता, किंवा ब्लॉक बायपास निवडा.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>कनेक्ट होऊ शकले नाही</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>इंजिनने सुरू होण्यास नकार दिला.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>इंजिनकडून उत्तर नाही</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>पुन्हा प्रयत्न करा. असे होत राहिल्यास ॲप रीस्टार्ट करा.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows ची प्रॉक्सी सेटिंग बदलता आली नाही</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>बहुधा कंपनी धोरणामुळे. या संगणकावरील ॲप्स Freedom Network मधून जात नाहीत.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>कवच</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>सध्याचे संरक्षण</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>सर्व संरक्षणे चालू आहेत.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>काही संरक्षणे बंद आहेत.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>संरक्षण</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>जाहिरात आणि ट्रॅकर ब्लॉकर</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>प्रत्येक ॲपमध्ये जाहिरात आणि ट्रॅकर पत्ते ब्लॉक करते</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>एन्क्रिप्टेड DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>तुम्ही कोणते पत्ते शोधता हे तुमच्या प्रदात्याला दिसत नाही</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC लीक संरक्षण</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>कॉलदरम्यान तुमचा खरा IP लपवते</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN शिवाय ट्रॅफिक ब्लॉक करा</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>कनेक्शन तुटल्यास, ते परत येईपर्यंत इंटरनेट थांबते</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>तुम्ही कनेक्ट झाल्यावर संरक्षणे काम सुरू करतात.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>खाते</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>साइन इन केलेले नाही</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>येथेही Pro वापरण्यासाठी Google ने साइन इन करा.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>साइन इन केले</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Google ने साइन इन करा</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>तुमच्या ब्राउझरमध्ये साइन इन पूर्ण करा…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>या बिल्डमध्ये Google साइन-इन अजून चालू केलेले नाही.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>साइन आउट</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro सक्रिय आहे</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>{0} पर्यंत Freedom Pro</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>पेमेंट लवकरच येत आहे. सध्या तुमच्या फोनवरील Freedom Network मध्ये एक छोटी जाहिरात पाहून तुम्ही Pro मिळवू शकता. येथे त्याच Google खात्याने साइन इन करा, म्हणजे ते या संगणकावरही चालेल.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>या संगणकावर पूर्ण VPN तयार आहे.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>सक्रिय</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>तुमचे सत्र संपले. पुन्हा साइन इन करा.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>सर्व्हरपर्यंत पोहोचता आले नाही. तुमचे इंटरनेट कनेक्शन तपासा.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>ब्राउझर उघडला नाही.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>साइन-इन रद्द झाले किंवा खूप वेळ लागला.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google ने साइन-इन पूर्ण केले नाही. पुन्हा प्रयत्न करा.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>तुम्ही साइन इन केले आहे</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>तुम्ही हा टॅब बंद करून Freedom Network वर परत जाऊ शकता.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>साइन-इन पूर्ण झाले नाही</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network वर परत जा आणि पुन्हा प्रयत्न करा.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>दोन-टप्पी पडताळणी</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>तुमच्या ऑथेंटिकेटर ॲपमधील 6 अंकी कोड टाका.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>तो कोड चालला नाही. सध्याचा कोड टाका.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>पुष्टी करा</value></data>
+  <data name="Cancel" xml:space="preserve"><value>रद्द करा</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro टनेल मिळू शकला नाही</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>पूर्ण VPN साठी साइन इन करा</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>पूर्ण VPN तुमचे Pro खाते वापरते. खाते पेजवर साइन इन करा.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro टनेल मिळू शकला नाही</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>सर्व्हरने या खात्यासाठी टनेल दिला नाही.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Windows ची प्रॉक्सी सेटिंग पाळणाऱ्या ॲप्ससाठी, जसे की तुमचे ब्राउझर, पूर्ण VPN चालू आहे.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>सबस्क्रिप्शन प्लॅन</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>सक्रिय प्लॅन</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / महिना · लवकरच</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>4 उपकरणांपर्यंत</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>लीक संरक्षण</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>अखंड कनेक्शन</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>धोक्यांपासून संरक्षण</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>{0} ज्ञात मालवेअर, बॉटनेट आणि फिशिंग पत्ते ब्लॉक करत आहे. दररोज अपडेट होते.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>धोकादायक पत्त्यांची दैनिक यादी मिळवत आहे...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>जाहिरात आणि ट्रॅकर ब्लॉकरसोबत चालू होते.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>चालू</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>तुमच्या फोनने साइन इन करा</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>तुमच्या फोनने साइन इन करा</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>तुमच्या फोनवर Freedom Network उघडा, खाते › सुरक्षा आणि डिव्हाइस › संगणकावर साइन इन करा येथे जा आणि हा कोड टाका.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>तुमच्या फोनची वाट पाहत आहे…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>साइन इन झाले. हा संगणक आता तुमच्या खात्यावर आहे.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>कोडची मुदत संपली. नवीन कोड घ्या आणि पुन्हा प्रयत्न करा.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>ॲडमिन</value></data>
+</root>

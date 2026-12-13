@@ -121,7 +121,7 @@
     <string name="auth_terms_required">కొనసాగడానికి, దయచేసి ఉపయోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరించండి.</string>
     <string name="auth_terms_link">ఉపయోగ నిబంధనలు</string>
     <string name="auth_privacy_link">గోప్యతా విధానం</string>
-    <string name="auth_terms_body">Freedom Network ను ఉపయోగించడం ద్వారా మీరు వర్తించే చట్టాలను పాటించడానికి, సేవను దుర్వినియోగం చేయకుండా ఉండటానికి (స్పామ్, DDoS, అనధికార ప్రవేశం) మరియు మీ ఖాతాను సురక్షితంగా ఉంచుకోవడానికి అంగీకరిస్తున్నారు. Freedom Free ఉచితం; Freedom Pro మరియు Freedom Max సబ్‌స్క్రిప్షన్‌లు Google Play ద్వారా నిర్వహించబడతాయి. దుర్వినియోగం గుర్తిస్తే ఖాతాలు నిలిపివేయబడవచ్చు.</string>
+    <string name="auth_terms_body">Freedom Network ను ఉపయోగించడం ద్వారా మీరు వర్తించే చట్టాలను పాటించడానికి, సేవను దుర్వినియోగం చేయకుండా ఉండటానికి (స్పామ్, DDoS, అనధికార ప్రవేశం) మరియు మీ ఖాతాను సురక్షితంగా ఉంచుకోవడానికి అంగీకరిస్తున్నారు. Freedom Free ఉచితం; Freedom Pro సబ్‌స్క్రిప్షన్‌లు Google Play ద్వారా నిర్వహించబడతాయి. దుర్వినియోగం గుర్తిస్తే ఖాతాలు నిలిపివేయబడవచ్చు.</string>
     <string name="auth_privacy_body">Freedom Network ఎలాంటి లాగ్‌లను ఉంచదు: మేము మీ బ్రౌజింగ్ చరిత్ర, DNS అభ్యర్థనలు లేదా సందర్శించిన చిరునామాలను సేకరించం లేదా నిల్వ చేయం. సైన్-ఇన్ మరియు సబ్‌స్క్రిప్షన్ సమకాలీకరణ కోసం మీ ఇమెయిల్ చిరునామా మాత్రమే నిల్వ చేయబడుతుంది. మీరు ఎప్పుడైనా ఖాతా ట్యాబ్ నుండి మీ ఖాతాను శాశ్వతంగా తొలగించవచ్చు.</string>
     <string name="auth_ok">సరే</string>
     <string name="auth_tagline">వేగవంతమైన, ప్రైవేట్, అంతరాయం లేని ఇంటర్నెట్</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">వీడియో ద్వారా వచ్చిన Pro సమయం మీ ఖాతాలో సేవ్ అయ్యేలా Googleతో సైన్ ఇన్ చేయండి.</string>
     <string name="ui_video_unavailable">ప్రస్తుతం వీడియో అందుబాటులో లేదు. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="ui_reward_done">పూర్తయింది. Pro 3 గంటల పాటు యాక్టివ్‌గా ఉంటుంది.</string>
-    <string name="ui_reward_need_full">రివార్డ్ పొందడానికి వీడియో మొత్తం చూడండి.</string>
+    <string name="ui_reward_need_full">రివార్డ్ పొందడానికి యాడ్‌లను చివరి వరకు చూడండి.</string>
     <string name="ui_2fa_code_label">6 అంకెల కోడ్</string>
     <string name="ui_2fa_copy_key">కీని కాపీ చేయండి</string>
     <string name="ui_2fa_disable_body">రెండు దశల ధృవీకరణను ఆఫ్ చేయడానికి మీ ఆథెంటికేటర్ యాప్ నుండి కోడ్ ఎంటర్ చేయండి.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">అప్‌డేట్ అందుబాటులో ఉంది</string>
     <string name="ui_update_available_body">Freedom Network కొత్త వెర్షన్ సిద్ధంగా ఉంది.</string>
     <string name="ui_update_now">అప్‌డేట్ చేయి</string>
+    <string name="ui_ad_counter">యాడ్ %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d సెకన్లలో రివార్డ్</string>
+    <string name="ui_ad_reward_ready">రివార్డ్ సిద్ధం</string>
+    <string name="ui_ad_more_info">మరింత తెలుసుకోండి</string>
+    <string name="ui_ad_close">యాడ్ మూసివేయి</string>
+    <string name="ui_ad_leave_title">యాడ్ నుండి వెళ్లిపోవాలా?</string>
+    <string name="ui_ad_leave_body">యాడ్ పాజ్ అయింది. ఇప్పుడు వెళ్లిపోతే, మీకు Pro రివార్డ్ రాదు.</string>
+    <string name="ui_ad_keep_watching">చూస్తూ ఉండండి</string>
+    <string name="ui_ad_leave">వెళ్లిపో</string>
+    <string name="ui_price_soon">%1$s / నెల · త్వరలో</string>
 </resources>

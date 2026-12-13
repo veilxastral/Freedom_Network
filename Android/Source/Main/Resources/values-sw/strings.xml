@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Ili kuendelea, tafadhali kubali Masharti ya Matumizi na Sera ya Faragha.</string>
     <string name="auth_terms_link">Masharti ya Matumizi</string>
     <string name="auth_privacy_link">Sera ya Faragha</string>
-    <string name="auth_terms_body">Kwa kutumia Freedom Network unakubali kufuata sheria zinazotumika, kutotumia huduma vibaya (barua taka, DDoS, ufikiaji usioruhusiwa) na kuweka akaunti yako salama. Freedom Free ni bure; usajili wa Freedom Pro na Freedom Max unasimamiwa kupitia Google Play. Akaunti zinaweza kusimamishwa iwapo matumizi mabaya yatagunduliwa.</string>
+    <string name="auth_terms_body">Kwa kutumia Freedom Network unakubali kufuata sheria zinazotumika, kutotumia huduma vibaya (barua taka, DDoS, ufikiaji usioruhusiwa) na kuweka akaunti yako salama. Freedom Free ni bure; usajili wa Freedom Pro unasimamiwa kupitia Google Play. Akaunti zinaweza kusimamishwa iwapo matumizi mabaya yatagunduliwa.</string>
     <string name="auth_privacy_body">Freedom Network haihifadhi kumbukumbu: hatukusanyi wala kuhifadhi historia yako ya kuvinjari, maombi ya DNS au anwani ulizotembelea. Barua pepe yako pekee ndiyo huhifadhiwa kwa ajili ya kuingia na kusawazisha usajili. Unaweza kufuta akaunti yako kabisa wakati wowote kutoka kichupo cha Akaunti.</string>
     <string name="auth_ok">Sawa</string>
     <string name="auth_tagline">Intaneti ya haraka, ya faragha, isiyokatika</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Ingia kwa Google ili muda wa Pro kutoka kwenye video uhifadhiwe kwenye akaunti yako.</string>
     <string name="ui_video_unavailable">Hakuna video kwa sasa. Jaribu tena baadaye.</string>
     <string name="ui_reward_done">Tayari. Pro inatumika kwa saa 3.</string>
-    <string name="ui_reward_need_full">Tazama video yote ili upate zawadi.</string>
+    <string name="ui_reward_need_full">Tazama matangazo hadi mwisho ili upate zawadi.</string>
     <string name="ui_2fa_code_label">Msimbo wa tarakimu 6</string>
     <string name="ui_2fa_copy_key">Nakili ufunguo</string>
     <string name="ui_2fa_disable_body">Weka msimbo kutoka kwenye programu yako ya uthibitishaji ili kuzima uthibitishaji wa hatua mbili.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Sasisho linapatikana</string>
     <string name="ui_update_available_body">Toleo jipya la Freedom Network liko tayari.</string>
     <string name="ui_update_now">Sasisha</string>
+    <string name="ui_ad_counter">Tangazo %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Zawadi baada ya sekunde %1$d</string>
+    <string name="ui_ad_reward_ready">Zawadi iko tayari</string>
+    <string name="ui_ad_more_info">Pata maelezo zaidi</string>
+    <string name="ui_ad_close">Funga tangazo</string>
+    <string name="ui_ad_leave_title">Uondoke kwenye tangazo?</string>
+    <string name="ui_ad_leave_body">Tangazo limesitishwa. Ukiondoka sasa, hutapata zawadi ya Pro.</string>
+    <string name="ui_ad_keep_watching">Endelea kutazama</string>
+    <string name="ui_ad_leave">Ondoka</string>
+    <string name="ui_price_soon">%1$s / mwezi · inakuja hivi karibuni</string>
 </resources>

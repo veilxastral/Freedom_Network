@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>இணைப்பு</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>கவசம்</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>கணக்கு</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>பாதுகாப்பில்லை</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>பாதுகாப்பை இயக்கு</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>இணைக்கப்படவில்லை</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>இணைக்கக் கிளிக் செய்யவும்</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>பயன்முறை</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>தடை கடத்தல்</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>இலவசம் · இந்தக் கணினியில்</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>முழு VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>எல்லா டிராஃபிக்கும் என்க்ரிப்ட் செய்யப்படும்</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>நேரம்</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>இணைப்புகள்</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>பிங்</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>பாதுகாப்பில்லை</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>இணைக்கிறது…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>பாதுகாக்கப்பட்டது</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>டிராஃபிக் பூட்டப்பட்டது</value></data>
+  <data name="PillError" xml:space="preserve"><value>இணைப்புப் பிழை</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>இணைக்கப்படவில்லை</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>இணைக்கிறது…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>இணைக்கப்பட்டது</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>டிராஃபிக் பூட்டப்பட்டது</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>இணைக்கக் கிளிக் செய்யவும்</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>மீண்டும் முயலக் கிளிக் செய்யவும்</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>பொதுவாகச் சில வினாடிகள் ஆகும்.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>உங்கள் உலாவிகள் போன்று Windows ப்ராக்ஸி அமைப்பைப் பின்பற்றும் ஆப்ஸுக்குத் தடை கடத்தல் இயக்கத்தில் உள்ளது.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>சர்வரை அணுக முடியவில்லை, எனவே உங்கள் பாதுகாப்பிற்காக டிராஃபிக் நிறுத்தி வைக்கப்பட்டுள்ளது.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>பாதுகாப்பை இயக்கு</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>பாதுகாப்பை நிறுத்து</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>இணைப்பு எஞ்சின் இல்லை</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll கோப்பு FreedomNetwork.exe இருக்கும் அதே இடத்தில் இருக்க வேண்டும். முழுக் கோப்புறையையும் மீண்டும் அன்ஜிப் செய்யவும்.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>முழு VPN-க்கு Pro தேவை</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>இந்தக் கணக்கு Freedom Free-இல் உள்ளது. ஃபோன் ஆப்ஸில் ஒரு சிறிய விளம்பரத்தைப் பார்த்து Pro-வை இலவசமாகப் பெறலாம், அல்லது தடை கடத்தலைத் தேர்ந்தெடுக்கலாம்.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>இணைக்க முடியவில்லை</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>எஞ்சின் தொடங்க மறுத்தது.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>எஞ்சினிடமிருந்து பதில் இல்லை</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>மீண்டும் முயலவும். தொடர்ந்து நடந்தால், ஆப்ஸை மீண்டும் தொடங்கவும்.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows ப்ராக்ஸி அமைப்பை மாற்ற முடியவில்லை</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>நிறுவனக் கொள்கையாக இருக்கலாம். இந்தக் கணினியில் உள்ள ஆப்ஸ் Freedom Network வழியாகச் செல்லவில்லை.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>கவசம்</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>தற்போதைய பாதுகாப்பு</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>எல்லாப் பாதுகாப்புகளும் ஆனில் உள்ளன.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>சில பாதுகாப்புகள் ஆஃபில் உள்ளன.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>பாதுகாப்பு</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>விளம்பரம் மற்றும் டிராக்கர் தடுப்பான்</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>எல்லா ஆப்ஸிலும் விளம்பர, டிராக்கர் முகவரிகளைத் தடுக்கும்</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>என்க்ரிப்ட் செய்யப்பட்ட DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>நீங்கள் தேடும் முகவரிகளை உங்கள் வழங்குநரால் பார்க்க முடியாது</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC கசிவுப் பாதுகாப்பு</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>அழைப்புகளின்போது உங்கள் உண்மையான IP-ஐ மறைக்கும்</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN இல்லாத டிராஃபிக்கைத் தடு</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>இணைப்பு துண்டிக்கப்பட்டால், அது திரும்பும் வரை இணையம் நிறுத்தப்படும்</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>நீங்கள் இணைந்ததும் பாதுகாப்புகள் செயல்படத் தொடங்கும்.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>கணக்கு</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>உள்நுழையவில்லை</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>இங்கும் Pro-வைப் பயன்படுத்த Google மூலம் உள்நுழையுங்கள்.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>உள்நுழைந்துள்ளீர்கள்</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Google மூலம் உள்நுழை</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>உங்கள் உலாவியில் உள்நுழைவை முடிக்கவும்…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>இந்தப் பதிப்பில் Google உள்நுழைவு இன்னும் இயக்கப்படவில்லை.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>வெளியேறு</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro செயலில் உள்ளது</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>{0} வரை Freedom Pro</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>பேமெண்ட் விரைவில் வருகிறது. இப்போதைக்கு, உங்கள் ஃபோனில் உள்ள Freedom Network-இல் ஒரு சிறிய விளம்பரத்தைப் பார்த்து Pro பெறலாம். அதே Google கணக்கில் இங்கே உள்நுழைந்தால், இந்தக் கணினியிலும் அது செயல்படும்.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>இந்தக் கணினியில் முழு VPN தயாராக உள்ளது.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>செயலில்</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>உங்கள் அமர்வு முடிந்தது. மீண்டும் உள்நுழையவும்.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>சர்வரை அணுக முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>உலாவி திறக்கவில்லை.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>உள்நுழைவு ரத்துசெய்யப்பட்டது அல்லது அதிக நேரம் ஆனது.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google உள்நுழைவை முடிக்கவில்லை. மீண்டும் முயலவும்.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>உள்நுழைந்துவிட்டீர்கள்</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>இந்தத் தாவலை மூடிவிட்டு Freedom Network-க்குத் திரும்பலாம்.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>உள்நுழைவு முடியவில்லை</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network-க்குத் திரும்பி மீண்டும் முயலவும்.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>இரண்டு படிச் சரிபார்ப்பு</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>அங்கீகரிப்பு ஆப்ஸிலுள்ள 6 இலக்கக் குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>அந்தக் குறியீடு வேலை செய்யவில்லை. தற்போதைய குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>உறுதிசெய்</value></data>
+  <data name="Cancel" xml:space="preserve"><value>ரத்துசெய்</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro டனலைப் பெற முடியவில்லை</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>முழு VPN-க்கு உள்நுழையவும்</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>முழு VPN உங்கள் Pro கணக்கைப் பயன்படுத்துகிறது. கணக்கு பக்கத்தில் உள்நுழையவும்.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro டனலைப் பெற முடியவில்லை</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>இந்தக் கணக்கிற்கு சர்வர் டனலை வழங்கவில்லை.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>உங்கள் உலாவிகள் போன்று Windows ப்ராக்ஸி அமைப்பைப் பின்பற்றும் ஆப்ஸுக்கு முழு VPN இயக்கத்தில் உள்ளது.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>சந்தா திட்டங்கள்</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>செயலில் உள்ள திட்டம்</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / மாதம் · விரைவில்</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>4 சாதனங்கள் வரை</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>கசிவுப் பாதுகாப்பு</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>தடையற்ற இணைப்பு</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>அச்சுறுத்தல் பாதுகாப்பு</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>அறியப்பட்ட {0} மால்வேர், பாட்நெட், ஃபிஷிங் முகவரிகள் தடுக்கப்படுகின்றன. தினமும் புதுப்பிக்கப்படும்.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>ஆபத்தான முகவரிகளின் தினசரிப் பட்டியலைப் பெறுகிறது...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>விளம்பரம் மற்றும் டிராக்கர் தடுப்பானுடன் சேர்ந்து இயங்கும்.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>ஆன்</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>ஃபோன் மூலம் உள்நுழை</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>ஃபோன் மூலம் உள்நுழை</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>உங்கள் ஃபோனில் Freedom Network-ஐத் திறந்து, கணக்கு › பாதுகாப்பும் சாதனங்களும் › கணினியில் உள்நுழை என்பதற்குச் சென்று, இந்தக் குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>உங்கள் ஃபோனுக்காகக் காத்திருக்கிறது…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>உள்நுழைந்துவிட்டீர்கள். இந்தக் கணினி இப்போது உங்கள் கணக்கில் உள்ளது.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>குறியீடு காலாவதியானது. புதியதைப் பெற்று மீண்டும் முயலவும்.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>நிர்வாகி</value></data>
+</root>

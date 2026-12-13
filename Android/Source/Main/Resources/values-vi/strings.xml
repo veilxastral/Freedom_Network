@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Để tiếp tục, vui lòng chấp nhận Điều khoản sử dụng và Chính sách quyền riêng tư.</string>
     <string name="auth_terms_link">Điều khoản sử dụng</string>
     <string name="auth_privacy_link">Chính sách quyền riêng tư</string>
-    <string name="auth_terms_body">Khi sử dụng Freedom Network, bạn đồng ý tuân thủ luật hiện hành, không lạm dụng dịch vụ (spam, DDoS, truy cập trái phép) và giữ an toàn cho tài khoản. Freedom Free miễn phí; gói đăng ký Freedom Pro và Freedom Max được quản lý qua Google Play. Tài khoản có thể bị tạm ngưng nếu phát hiện hành vi lạm dụng.</string>
+    <string name="auth_terms_body">Khi sử dụng Freedom Network, bạn đồng ý tuân thủ luật hiện hành, không lạm dụng dịch vụ (spam, DDoS, truy cập trái phép) và giữ an toàn cho tài khoản. Freedom Free miễn phí; gói đăng ký Freedom Pro được quản lý qua Google Play. Tài khoản có thể bị tạm ngưng nếu phát hiện hành vi lạm dụng.</string>
     <string name="auth_privacy_body">Freedom Network không lưu nhật ký: chúng tôi không thu thập hay lưu lịch sử duyệt web, truy vấn DNS hoặc địa chỉ bạn truy cập. Chỉ địa chỉ email của bạn được lưu để đăng nhập và đồng bộ gói đăng ký. Bạn có thể xóa vĩnh viễn tài khoản bất cứ lúc nào từ tab Tài khoản.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Internet nhanh, riêng tư, không gián đoạn</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Đăng nhập bằng Google để thời gian Pro từ video được lưu vào tài khoản.</string>
     <string name="ui_video_unavailable">Hiện chưa có video. Vui lòng thử lại sau.</string>
     <string name="ui_reward_done">Xong. Pro đã bật trong 3 giờ.</string>
-    <string name="ui_reward_need_full">Xem hết video để nhận thưởng.</string>
+    <string name="ui_reward_need_full">Xem hết quảng cáo để nhận thưởng.</string>
     <string name="ui_2fa_code_label">Mã 6 chữ số</string>
     <string name="ui_2fa_copy_key">Sao chép khóa</string>
     <string name="ui_2fa_disable_body">Nhập mã từ ứng dụng xác thực để tắt xác minh 2 bước.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Có bản cập nhật</string>
     <string name="ui_update_available_body">Phiên bản mới của Freedom Network đã sẵn sàng.</string>
     <string name="ui_update_now">Cập nhật</string>
+    <string name="ui_ad_counter">Quảng cáo %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Nhận thưởng sau %1$d giây</string>
+    <string name="ui_ad_reward_ready">Phần thưởng đã sẵn sàng</string>
+    <string name="ui_ad_more_info">Tìm hiểu thêm</string>
+    <string name="ui_ad_close">Đóng quảng cáo</string>
+    <string name="ui_ad_leave_title">Rời khỏi quảng cáo?</string>
+    <string name="ui_ad_leave_body">Quảng cáo đang tạm dừng. Nếu rời đi bây giờ, bạn sẽ không nhận được phần thưởng Pro.</string>
+    <string name="ui_ad_keep_watching">Tiếp tục xem</string>
+    <string name="ui_ad_leave">Rời đi</string>
+    <string name="ui_price_soon">%1$s / tháng · sắp ra mắt</string>
 </resources>

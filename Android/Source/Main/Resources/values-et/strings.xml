@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Jätkamiseks nõustu kasutustingimuste ja privaatsuspoliitikaga.</string>
     <string name="auth_terms_link">Kasutustingimused</string>
     <string name="auth_privacy_link">Privaatsuspoliitika</string>
-    <string name="auth_terms_body">Freedom Networki kasutades nõustud järgima kehtivaid seadusi, mitte kuritarvitama teenust (rämpspost, DDoS, volitamata juurdepääs) ning hoidma oma kontot turvalisena. Freedom Free on tasuta; Freedom Pro ja Freedom Max tellimusi hallatakse Google Play kaudu. Kuritarvituse avastamisel võidakse konto peatada.</string>
+    <string name="auth_terms_body">Freedom Networki kasutades nõustud järgima kehtivaid seadusi, mitte kuritarvitama teenust (rämpspost, DDoS, volitamata juurdepääs) ning hoidma oma kontot turvalisena. Freedom Free on tasuta; Freedom Pro tellimusi hallatakse Google Play kaudu. Kuritarvituse avastamisel võidakse konto peatada.</string>
     <string name="auth_privacy_body">Freedom Network ei salvesta logisid: me ei kogu ega salvesta sinu sirvimisajalugu, DNS-päringuid ega külastatud aadresse. Salvestatakse ainult sinu e-posti aadress sisselogimiseks ja tellimuse sünkroonimiseks. Saad oma konto igal ajal vahekaardil Konto jäädavalt kustutada.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Kiire, privaatne ja katkematu internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Logi Google\'iga sisse, et video eest saadud Pro aeg salvestuks sinu kontole.</string>
     <string name="ui_video_unavailable">Praegu pole ühtegi videot saadaval. Proovi hiljem uuesti.</string>
     <string name="ui_reward_done">Valmis. Pro on aktiivne 3 tundi.</string>
-    <string name="ui_reward_need_full">Vaata video lõpuni, et preemia saada.</string>
+    <string name="ui_reward_need_full">Vaata reklaamid lõpuni, et preemia saada.</string>
     <string name="ui_2fa_code_label">6-kohaline kood</string>
     <string name="ui_2fa_copy_key">Kopeeri võti</string>
     <string name="ui_2fa_disable_body">Kaheastmelise kinnitamise väljalülitamiseks sisesta kood oma autentimisrakendusest.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Uuendus on saadaval</string>
     <string name="ui_update_available_body">Freedom Networki uus versioon on valmis.</string>
     <string name="ui_update_now">Uuenda</string>
+    <string name="ui_ad_counter">Reklaam %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Preemia %1$d s pärast</string>
+    <string name="ui_ad_reward_ready">Preemia on valmis</string>
+    <string name="ui_ad_more_info">Loe lähemalt</string>
+    <string name="ui_ad_close">Sulge reklaam</string>
+    <string name="ui_ad_leave_title">Kas lahkud reklaamist?</string>
+    <string name="ui_ad_leave_body">Reklaam on peatatud. Kui praegu lahkud, ei saa sa Pro preemiat.</string>
+    <string name="ui_ad_keep_watching">Vaata edasi</string>
+    <string name="ui_ad_leave">Lahku</string>
+    <string name="ui_price_soon">%1$s / kuu · varsti</string>
 </resources>

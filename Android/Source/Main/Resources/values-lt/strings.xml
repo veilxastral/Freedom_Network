@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Norėdami tęsti, sutikite su Naudojimo sąlygomis ir Privatumo politika.</string>
     <string name="auth_terms_link">Naudojimo sąlygos</string>
     <string name="auth_privacy_link">Privatumo politika</string>
-    <string name="auth_terms_body">Naudodamiesi Freedom Network sutinkate laikytis taikomų įstatymų, nenaudoti paslaugos netinkamai (šlamštas, DDoS, neteisėta prieiga) ir saugoti savo paskyrą. Freedom Free yra nemokama; Freedom Pro ir Freedom Max prenumeratos tvarkomos per Google Play. Aptikus piktnaudžiavimą, paskyra gali būti sustabdyta.</string>
+    <string name="auth_terms_body">Naudodamiesi Freedom Network sutinkate laikytis taikomų įstatymų, nenaudoti paslaugos netinkamai (šlamštas, DDoS, neteisėta prieiga) ir saugoti savo paskyrą. Freedom Free yra nemokama; Freedom Pro prenumeratos tvarkomos per Google Play. Aptikus piktnaudžiavimą, paskyros gali būti sustabdytos.</string>
     <string name="auth_privacy_body">Freedom Network nesaugo žurnalų: nerenkame ir nesaugome jūsų naršymo istorijos, DNS užklausų ar aplankytų adresų. Prisijungimui ir prenumeratos sinchronizavimui saugomas tik jūsų el. pašto adresas. Paskyrą bet kada galite visam laikui ištrinti skirtuke Paskyra.</string>
     <string name="auth_ok">Gerai</string>
     <string name="auth_tagline">Greitas, privatus, nepertraukiamas internetas</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Prisijunkite su Google, kad už vaizdo įrašą gautas Pro laikas būtų išsaugotas jūsų paskyroje.</string>
     <string name="ui_video_unavailable">Šiuo metu vaizdo įrašų nėra. Bandykite vėliau.</string>
     <string name="ui_reward_done">Atlikta. Pro aktyvus 3 valandas.</string>
-    <string name="ui_reward_need_full">Peržiūrėkite visą vaizdo įrašą, kad gautumėte prizą.</string>
+    <string name="ui_reward_need_full">Peržiūrėkite reklamas iki galo, kad gautumėte prizą.</string>
     <string name="ui_2fa_code_label">6 skaitmenų kodas</string>
     <string name="ui_2fa_copy_key">Kopijuoti raktą</string>
     <string name="ui_2fa_disable_body">Kad išjungtumėte patvirtinimą dviem veiksmais, įveskite kodą iš autentifikavimo programos.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Yra atnaujinimas</string>
     <string name="ui_update_available_body">Nauja Freedom Network versija paruošta.</string>
     <string name="ui_update_now">Atnaujinti</string>
+    <string name="ui_ad_counter">Reklama %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Prizas po %1$d s</string>
+    <string name="ui_ad_reward_ready">Prizas paruoštas</string>
+    <string name="ui_ad_more_info">Sužinoti daugiau</string>
+    <string name="ui_ad_close">Uždaryti reklamą</string>
+    <string name="ui_ad_leave_title">Išeiti iš reklamos?</string>
+    <string name="ui_ad_leave_body">Reklama pristabdyta. Jei išeisite dabar, negausite Pro prizo.</string>
+    <string name="ui_ad_keep_watching">Žiūrėti toliau</string>
+    <string name="ui_ad_leave">Išeiti</string>
+    <string name="ui_price_soon">%1$s / mėn. · netrukus</string>
 </resources>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>కనెక్షన్</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>షీల్డ్</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>ఖాతా</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>రక్షణ లేదు</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>రక్షణ ప్రారంభించు</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>కనెక్ట్ కాలేదు</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>కనెక్ట్ చేయడానికి క్లిక్ చేయండి</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>మోడ్</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>బ్లాక్ బైపాస్</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>ఉచితం · ఈ కంప్యూటర్‌లో</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>పూర్తి VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>మొత్తం ట్రాఫిక్ ఎన్‌క్రిప్ట్ చేయబడింది</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>సమయం</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>కనెక్షన్లు</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>పింగ్</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>రక్షణ లేదు</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>కనెక్ట్ అవుతోంది…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>రక్షించబడింది</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>ట్రాఫిక్ లాక్ చేయబడింది</value></data>
+  <data name="PillError" xml:space="preserve"><value>కనెక్షన్ లోపం</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>కనెక్ట్ కాలేదు</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>కనెక్ట్ అవుతోంది…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>కనెక్ట్ అయింది</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>ట్రాఫిక్ లాక్ చేయబడింది</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>కనెక్ట్ చేయడానికి క్లిక్ చేయండి</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>మళ్లీ ప్రయత్నించడానికి క్లిక్ చేయండి</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>సాధారణంగా కొన్ని సెకన్లు పడుతుంది.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>మీ బ్రౌజర్‌ల వంటి, Windows ప్రాక్సీ సెట్టింగ్‌ను అనుసరించే యాప్‌లకు బ్లాక్ బైపాస్ ఆన్‌లో ఉంది.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>సర్వర్‌ను చేరుకోలేకపోతున్నాం, అందుకే మిమ్మల్ని సురక్షితంగా ఉంచడానికి ట్రాఫిక్ ఆపి ఉంచబడింది.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>రక్షణ ప్రారంభించు</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>రక్షణ ఆపు</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>కనెక్షన్ ఇంజిన్ లేదు</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll ఫైల్ FreedomNetwork.exe పక్కనే ఉండాలి. మొత్తం ఫోల్డర్‌ను మళ్లీ అన్‌జిప్ చేయండి.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>పూర్తి VPN కి Pro అవసరం</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>ఈ ఖాతా Freedom Free లో ఉంది. ఫోన్ యాప్‌లో చిన్న యాడ్ చూసి Pro ను ఉచితంగా పొందవచ్చు, లేదా బ్లాక్ బైపాస్ ఎంచుకోండి.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>కనెక్ట్ చేయలేకపోయాం</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>ఇంజిన్ ప్రారంభం కావడానికి నిరాకరించింది.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>ఇంజిన్ నుండి స్పందన లేదు</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>మళ్లీ ప్రయత్నించండి. ఇలాగే జరుగుతూ ఉంటే, యాప్‌ను రీస్టార్ట్ చేయండి.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows ప్రాక్సీ సెట్టింగ్‌ను మార్చలేకపోయాం</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>బహుశా కంపెనీ పాలసీ కారణం కావచ్చు. ఈ కంప్యూటర్‌లోని యాప్‌లు Freedom Network ద్వారా వెళ్లడం లేదు.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>షీల్డ్</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>ప్రస్తుత రక్షణ</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>అన్ని రక్షణలు ఆన్‌లో ఉన్నాయి.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>కొన్ని రక్షణలు ఆఫ్‌లో ఉన్నాయి.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>రక్షణ</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>యాడ్, ట్రాకర్ బ్లాకర్</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>అన్ని యాప్‌లలో యాడ్, ట్రాకర్ చిరునామాలను బ్లాక్ చేస్తుంది</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>ఎన్‌క్రిప్ట్ చేసిన DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>మీరు ఏ చిరునామాలను వెతుకుతున్నారో మీ ప్రొవైడర్ చూడలేరు</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC లీక్ రక్షణ</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>కాల్స్ సమయంలో మీ నిజమైన IP ని దాచుతుంది</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN లేని ట్రాఫిక్‌ను బ్లాక్ చేయి</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>కనెక్షన్ తెగిపోతే, అది తిరిగి వచ్చే వరకు ఇంటర్నెట్ ఆగిపోతుంది</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>మీరు కనెక్ట్ అయిన వెంటనే రక్షణలు పనిచేయడం ప్రారంభిస్తాయి.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>ఖాతా</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>సైన్ ఇన్ చేయలేదు</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>ఇక్కడ కూడా Pro ఉపయోగించడానికి Googleతో సైన్ ఇన్ చేయండి.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>సైన్ ఇన్ అయింది</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Googleతో సైన్ ఇన్ చేయండి</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>మీ బ్రౌజర్‌లో సైన్ ఇన్ పూర్తి చేయండి…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>ఈ బిల్డ్‌లో Google సైన్ ఇన్ ఇంకా ఆన్ చేయబడలేదు.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>సైన్ అవుట్</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro యాక్టివ్‌గా ఉంది</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>{0} వరకు Freedom Pro</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>చెల్లింపులు త్వరలో వస్తాయి. ప్రస్తుతానికి మీ ఫోన్‌లోని Freedom Network లో చిన్న యాడ్ చూసి Pro పొందవచ్చు. అదే Google ఖాతాతో ఇక్కడ సైన్ ఇన్ చేస్తే, ఇది ఈ కంప్యూటర్‌లో కూడా పనిచేస్తుంది.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>ఈ కంప్యూటర్‌లో పూర్తి VPN సిద్ధంగా ఉంది.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>యాక్టివ్</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>మీ సెషన్ ముగిసింది. మళ్లీ సైన్ ఇన్ చేయండి.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>సర్వర్‌ను చేరుకోలేకపోయాం. మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>బ్రౌజర్ తెరుచుకోలేదు.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>సైన్ ఇన్ రద్దు చేయబడింది లేదా చాలా సమయం పట్టింది.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google సైన్ ఇన్‌ను పూర్తి చేయలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>మీరు సైన్ ఇన్ అయ్యారు</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>మీరు ఈ ట్యాబ్‌ను మూసివేసి Freedom Network కి తిరిగి వెళ్లవచ్చు.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>సైన్ ఇన్ పూర్తి కాలేదు</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network కి తిరిగి వెళ్లి మళ్లీ ప్రయత్నించండి.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>రెండు దశల ధృవీకరణ</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>మీ ఆథెంటికేటర్ యాప్ నుండి 6 అంకెల కోడ్‌ను ఎంటర్ చేయండి.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>ఆ కోడ్ పని చేయలేదు. ప్రస్తుత కోడ్‌ను ఎంటర్ చేయండి.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>నిర్ధారించు</value></data>
+  <data name="Cancel" xml:space="preserve"><value>రద్దు చేయి</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro టన్నెల్ పొందలేకపోయాం</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>పూర్తి VPN కోసం సైన్ ఇన్ చేయండి</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>పూర్తి VPN మీ Pro ఖాతాను ఉపయోగిస్తుంది. ఖాతా పేజీలో సైన్ ఇన్ చేయండి.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro టన్నెల్ పొందలేకపోయాం</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>ఈ ఖాతాకు సర్వర్ టన్నెల్ ఇవ్వలేదు.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>మీ బ్రౌజర్‌ల వంటి, Windows ప్రాక్సీ సెట్టింగ్‌ను అనుసరించే యాప్‌లకు పూర్తి VPN ఆన్‌లో ఉంది.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ ప్లాన్లు</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>సక్రియ ప్లాన్</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / నెల · త్వరలో</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>4 పరికరాల వరకు</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>లీక్ రక్షణ</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>అంతరాయం లేని కనెక్షన్</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>ముప్పుల నుండి రక్షణ</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>తెలిసిన {0} మాల్‌వేర్, బాట్‌నెట్, ఫిషింగ్ చిరునామాలను బ్లాక్ చేస్తోంది. ప్రతిరోజూ అప్‌డేట్ అవుతుంది.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>ప్రమాదకర చిరునామాల రోజువారీ జాబితాను పొందుతోంది...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>యాడ్, ట్రాకర్ బ్లాకర్‌తో పాటు ఆన్ అవుతుంది.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>ఆన్</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>మీ ఫోన్‌తో సైన్ ఇన్ చేయండి</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>మీ ఫోన్‌తో సైన్ ఇన్ చేయండి</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>మీ ఫోన్‌లో Freedom Network తెరిచి, ఖాతా › భద్రత, పరికరాలు › కంప్యూటర్‌లో సైన్ ఇన్ చేయండి కి వెళ్లి, ఈ కోడ్‌ను ఎంటర్ చేయండి.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>మీ ఫోన్ కోసం వేచి ఉంది…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>సైన్ ఇన్ అయింది. ఈ కంప్యూటర్ ఇప్పుడు మీ ఖాతాలో ఉంది.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>కోడ్ గడువు ముగిసింది. కొత్తది పొంది మళ్లీ ప్రయత్నించండి.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>అడ్మిన్</value></data>
+</root>

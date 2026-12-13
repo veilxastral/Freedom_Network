@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Pentru a continua, acceptă Termenii de utilizare și Politica de confidențialitate.</string>
     <string name="auth_terms_link">Termeni de utilizare</string>
     <string name="auth_privacy_link">Politica de confidențialitate</string>
-    <string name="auth_terms_body">Folosind Freedom Network, accepți să respecți legile aplicabile, să nu abuzezi de serviciu (spam, DDoS, acces neautorizat) și să-ți păstrezi contul în siguranță. Freedom Free este gratuit; abonamentele Freedom Pro și Freedom Max se gestionează prin Google Play. Conturile pot fi suspendate dacă se detectează abuzuri.</string>
+    <string name="auth_terms_body">Folosind Freedom Network, accepți să respecți legile aplicabile, să nu abuzezi de serviciu (spam, DDoS, acces neautorizat) și să-ți păstrezi contul în siguranță. Freedom Free este gratuit; abonamentele Freedom Pro se gestionează prin Google Play. Conturile pot fi suspendate dacă se detectează abuzuri.</string>
     <string name="auth_privacy_body">Freedom Network nu păstrează jurnale: nu colectăm și nu stocăm istoricul de navigare, interogările DNS sau adresele vizitate. Doar adresa ta de e-mail este stocată pentru autentificare și sincronizarea abonamentului. Îți poți șterge definitiv contul oricând din fila Cont.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Internet rapid, privat, fără întreruperi</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Conectează-te cu Google ca timpul Pro din videoclip să fie salvat în contul tău.</string>
     <string name="ui_video_unavailable">Momentan nu e disponibil niciun videoclip. Încearcă mai târziu.</string>
     <string name="ui_reward_done">Gata. Pro este activ timp de 3 ore.</string>
-    <string name="ui_reward_need_full">Vizionează tot videoclipul ca să primești recompensa.</string>
+    <string name="ui_reward_need_full">Vizionează reclamele până la capăt ca să primești recompensa.</string>
     <string name="ui_2fa_code_label">Cod din 6 cifre</string>
     <string name="ui_2fa_copy_key">Copiază cheia</string>
     <string name="ui_2fa_disable_body">Introdu un cod din aplicația de autentificare pentru a dezactiva verificarea în doi pași.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Actualizare disponibilă</string>
     <string name="ui_update_available_body">O nouă versiune Freedom Network este gata.</string>
     <string name="ui_update_now">Actualizează</string>
+    <string name="ui_ad_counter">Reclama %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Recompensă în %1$d s</string>
+    <string name="ui_ad_reward_ready">Recompensa e gata</string>
+    <string name="ui_ad_more_info">Află mai multe</string>
+    <string name="ui_ad_close">Închide reclama</string>
+    <string name="ui_ad_leave_title">Ieși din reclamă?</string>
+    <string name="ui_ad_leave_body">Reclama e pe pauză. Dacă ieși acum, nu primești recompensa Pro.</string>
+    <string name="ui_ad_keep_watching">Continuă vizionarea</string>
+    <string name="ui_ad_leave">Ieși</string>
+    <string name="ui_price_soon">%1$s / lună · în curând</string>
 </resources>

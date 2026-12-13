@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>کنکشن</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>شیلڈ</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>اکاؤنٹ</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>غیر محفوظ</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>تحفظ آن کریں</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>کنیکٹ نہیں</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>کنیکٹ کرنے کے لیے کلک کریں</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>موڈ</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>پابندی سے گزرنا</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>مفت · اس کمپیوٹر پر</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>مکمل VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>سارا ٹریفک انکرپٹڈ</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>وقت</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>کنکشنز</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>پنگ</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>غیر محفوظ</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>منسلک ہو رہا ہے…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>ٹریفک لاک ہے</value></data>
+  <data name="PillError" xml:space="preserve"><value>کنکشن خرابی</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>کنیکٹ نہیں</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>منسلک ہو رہا ہے…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>منسلک</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>ٹریفک لاک ہے</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>کنیکٹ کرنے کے لیے کلک کریں</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>دوبارہ کوشش کرنے کے لیے کلک کریں</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>عام طور پر چند سیکنڈ لگتے ہیں۔</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>پابندی سے گزرنا ان ایپس کے لیے آن ہے جو Windows کی پراکسی سیٹنگ استعمال کرتی ہیں، جیسے آپ کے براؤزرز۔</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>سرور تک رسائی نہیں ہو پا رہی، اس لیے آپ کی حفاظت کے لیے ٹریفک روک دیا گیا ہے۔</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>تحفظ آن کریں</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>تحفظ بند کریں</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>کنکشن انجن موجود نہیں</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll کو FreedomNetwork.exe کے ساتھ ہی ہونا چاہیے۔ پورا فولڈر دوبارہ ان زِپ کریں۔</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>مکمل VPN کے لیے Pro درکار ہے</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>یہ اکاؤنٹ Freedom Free پر ہے۔ آپ فون ایپ میں ایک مختصر اشتہار دیکھ کر مفت Pro حاصل کر سکتے ہیں، یا پابندی سے گزرنا منتخب کریں۔</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>کنیکٹ نہیں ہو سکا</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>انجن نے شروع ہونے سے انکار کر دیا۔</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>انجن سے کوئی جواب نہیں</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>دوبارہ کوشش کریں۔ اگر یہ بار بار ہو تو ایپ دوبارہ شروع کریں۔</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows کی پراکسی سیٹنگ تبدیل نہیں ہو سکی</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>غالباً کمپنی کی پالیسی ہے۔ اس کمپیوٹر کی ایپس Freedom Network سے نہیں گزر رہیں۔</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>شیلڈ</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>موجودہ حفاظت</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>تمام حفاظتیں آن ہیں۔</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>کچھ حفاظتیں آف ہیں۔</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>حفاظت</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>اشتہار اور ٹریکر بلاکر</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>ہر ایپ میں اشتہار اور ٹریکر پتے بلاک کرتا ہے</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>انکرپٹڈ DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>آپ کا فراہم کنندہ نہیں دیکھ سکتا کہ آپ کون سے پتے تلاش کرتے ہیں</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC لیک سے تحفظ</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>کالز کے دوران آپ کا اصل IP چھپاتا ہے</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN کے بغیر ٹریفک بلاک کریں</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>اگر کنکشن ٹوٹ جائے تو اس کے واپس آنے تک انٹرنیٹ رک جاتا ہے</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>کنیکٹ ہوتے ہی حفاظتیں کام شروع کر دیتی ہیں۔</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>اکاؤنٹ</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>سائن ان نہیں</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>یہاں بھی Pro استعمال کرنے کے لیے Google سے سائن ان کریں۔</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>سائن ان ہے</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Google سے سائن ان کریں</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>اپنے براؤزر میں سائن ان مکمل کریں…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>اس بلڈ میں Google سائن ان ابھی آن نہیں ہے۔</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>سائن آؤٹ</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro فعال ہے</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro تا {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>ادائیگی جلد آ رہی ہے۔ فی الحال آپ اپنے فون پر Freedom Network میں ایک مختصر اشتہار دیکھ کر Pro حاصل کر سکتے ہیں۔ یہاں اسی Google اکاؤنٹ سے سائن ان کریں تو یہ اس کمپیوٹر پر بھی کام کرے گا۔</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>مکمل VPN اس کمپیوٹر پر تیار ہے۔</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>فعال</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>آپ کا سیشن ختم ہو گیا۔ دوبارہ سائن ان کریں۔</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>سرور تک رسائی نہیں ہو سکی۔ اپنا انٹرنیٹ کنکشن چیک کریں۔</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>براؤزر نہیں کھلا۔</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>سائن ان منسوخ ہو گیا یا بہت دیر لگ گئی۔</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google نے سائن ان مکمل نہیں کیا۔ دوبارہ کوشش کریں۔</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>آپ سائن ان ہو گئے</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>آپ یہ ٹیب بند کر کے Freedom Network پر واپس جا سکتے ہیں۔</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>سائن ان مکمل نہیں ہوا</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network پر واپس جائیں اور دوبارہ کوشش کریں۔</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>دو مرحلہ توثیق</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>اپنی تصدیقی ایپ سے 6 ہندسوں کا کوڈ درج کریں۔</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>یہ کوڈ کام نہیں کیا۔ موجودہ کوڈ درج کریں۔</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>تصدیق کریں</value></data>
+  <data name="Cancel" xml:space="preserve"><value>منسوخ کریں</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro ٹنل نہیں مل سکی</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>مکمل VPN کے لیے سائن ان کریں</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>مکمل VPN آپ کا Pro اکاؤنٹ استعمال کرتا ہے۔ اکاؤنٹ والے صفحے پر سائن ان کریں۔</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro ٹنل نہیں مل سکی</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>سرور نے اس اکاؤنٹ کے لیے ٹنل نہیں دی۔</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>مکمل VPN ان ایپس کے لیے آن ہے جو Windows کی پراکسی سیٹنگ استعمال کرتی ہیں، جیسے آپ کے براؤزرز۔</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>سبسکرپشن پلانز</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>فعال پلان</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / ماہانہ · جلد آ رہا ہے</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>4 ڈیوائسز تک</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>لیک سے تحفظ</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>بلا رکاوٹ کنیکشن</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>خطرات سے تحفظ</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>{0} معلوم مالویئر، بوٹ نیٹ اور فشنگ پتے بلاک کیے جا رہے ہیں۔ روزانہ اپ ڈیٹ ہوتا ہے۔</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>خطرناک پتوں کی روزانہ فہرست حاصل کی جا رہی ہے...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>اشتہار اور ٹریکر بلاکر کے ساتھ آن ہوتا ہے۔</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>آن</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>اپنے فون سے سائن ان کریں</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>اپنے فون سے سائن ان کریں</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>اپنے فون پر Freedom Network کھولیں، اکاؤنٹ › سیکیورٹی اور آلات › کمپیوٹر پر سائن ان کریں پر جائیں، اور یہ کوڈ درج کریں۔</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>آپ کے فون کا انتظار ہے…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>سائن ان ہو گیا۔ یہ کمپیوٹر اب آپ کے اکاؤنٹ میں ہے۔</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>کوڈ کی میعاد ختم ہو گئی۔ نیا کوڈ لیں اور دوبارہ کوشش کریں۔</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>ایڈمن</value></data>
+</root>

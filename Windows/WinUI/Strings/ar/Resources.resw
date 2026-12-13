@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>الاتصال</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>الدرع</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>الحساب</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>غير محمي</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>تشغيل الحماية</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>غير متصل</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>انقر للاتصال</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>الوضع</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>تجاوز الحجب</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>مجاني · على هذا الكمبيوتر</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>VPN كامل</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>كل البيانات مشفّرة</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>الوقت</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>زمن الاستجابة</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>غير محمي</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>جارٍ الاتصال…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>محمي</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>حركة البيانات مقفلة</value></data>
+  <data name="PillError" xml:space="preserve"><value>خطأ في الاتصال</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>غير متصل</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>جارٍ الاتصال…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>متصل</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>حركة البيانات مقفلة</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>انقر للاتصال</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>انقر للمحاولة مرة أخرى</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>يستغرق ذلك عادةً بضع ثوانٍ.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>تجاوز الحجب مفعّل للتطبيقات التي تتبع إعداد الوكيل في Windows، مثل متصفحاتك.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>لا يمكن الوصول إلى الخادم، لذا أُوقفت حركة البيانات حفاظًا على أمانك.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>تشغيل الحماية</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>إيقاف الحماية</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>محرك الاتصال غير موجود</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>يجب أن يكون freedom_win.dll بجوار FreedomNetwork.exe. فك ضغط المجلد كاملًا مرة أخرى.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>VPN الكامل يتطلب Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>هذا الحساب على Freedom Free. يمكنك الحصول على Pro مجانًا بمشاهدة إعلان قصير في تطبيق الهاتف، أو اختر تجاوز الحجب.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>تعذّر الاتصال</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>رفض المحرك بدء التشغيل.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>لا استجابة من المحرك</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>حاول مرة أخرى. إذا تكرر ذلك، أعد تشغيل التطبيق.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>تعذّر تغيير إعداد الوكيل في Windows</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>غالبًا بسبب سياسة الشركة. التطبيقات على هذا الكمبيوتر لا تمر عبر Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>الدرع</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>الحماية الآن</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>كل وسائل الحماية مفعّلة.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>بعض وسائل الحماية متوقفة.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>الحماية</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>حاجب الإعلانات وأدوات التتبع</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>يحظر عناوين الإعلانات وأدوات التتبع في جميع التطبيقات</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>DNS مشفّر</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>لا يستطيع مزوّد الخدمة رؤية العناوين التي تبحث عنها</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>الحماية من تسريب WebRTC</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>يخفي عنوان IP الحقيقي أثناء المكالمات</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>حظر حركة البيانات بدون VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>إذا انقطع الاتصال، يتوقف الإنترنت حتى يعود</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>تبدأ وسائل الحماية بالعمل بمجرد اتصالك.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>الحساب</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>لم تسجّل الدخول</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>سجّل الدخول عبر Google لاستخدام Pro هنا أيضًا.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>تم تسجيل الدخول</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>تسجيل الدخول عبر Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>أكمل تسجيل الدخول في المتصفح…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>تسجيل الدخول عبر Google غير مفعّل في هذا الإصدار بعد.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro مفعّل</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro حتى {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>الدفع قادم قريبًا. حاليًا يمكنك الحصول على Pro بمشاهدة إعلان قصير في Freedom Network على هاتفك. سجّل الدخول هنا بحساب Google نفسه ليعمل على هذا الكمبيوتر أيضًا.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>VPN الكامل جاهز على هذا الكمبيوتر.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>نشط</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>انتهت جلستك. سجّل الدخول مرة أخرى.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>تعذّر الوصول إلى الخادم. تحقّق من اتصالك بالإنترنت.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>لم يُفتح المتصفح.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>أُلغي تسجيل الدخول أو استغرق وقتًا طويلًا.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>لم يُكمل Google تسجيل الدخول. حاول مرة أخرى.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>تم تسجيل دخولك</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>يمكنك إغلاق علامة التبويب هذه والعودة إلى Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>لم يكتمل تسجيل الدخول</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>عُد إلى Freedom Network وحاول مرة أخرى.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>التحقق بخطوتين</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>هذا الرمز غير صالح. أدخل الرمز الحالي.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>تعذّر الحصول على نفق Pro</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>سجّل الدخول لاستخدام VPN الكامل</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>يستخدم VPN الكامل حساب Pro الخاص بك. سجّل الدخول من صفحة الحساب.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>تعذّر الحصول على نفق Pro</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>لم يمنح الخادم نفقًا لهذا الحساب.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>VPN الكامل مفعّل للتطبيقات التي تتبع إعداد الوكيل في Windows، مثل متصفحاتك.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>خطط الاشتراك</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>الخطة النشطة</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / شهريًا · قريبًا</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>حتى 4 أجهزة</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>الحماية من التسريب</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>اتصال دون انقطاع</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>الحماية من التهديدات</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>يتم حظر {0} من عناوين البرامج الضارة والبوت نت والتصيّد المعروفة. يُحدَّث يوميًا.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>جارٍ جلب القائمة اليومية للعناوين الخطرة...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>يتفعّل مع تشغيل حاجب الإعلانات وأدوات التتبع.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>تسجيل الدخول بهاتفك</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>تسجيل الدخول بهاتفك</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>افتح Freedom Network على هاتفك، وانتقل إلى الحساب › الأمان والأجهزة › تسجيل الدخول على كمبيوتر، وأدخل هذا الرمز.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>في انتظار هاتفك…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>تم تسجيل الدخول. أصبح هذا الكمبيوتر مرتبطًا بحسابك.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>انتهت صلاحية الرمز. احصل على رمز جديد وحاول مرة أخرى.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>الإدارة</value></data>
+</root>

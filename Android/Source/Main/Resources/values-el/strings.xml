@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Για να συνεχίσετε, αποδεχτείτε τους Όρους χρήσης και την Πολιτική απορρήτου.</string>
     <string name="auth_terms_link">Όροι χρήσης</string>
     <string name="auth_privacy_link">Πολιτική απορρήτου</string>
-    <string name="auth_terms_body">Χρησιμοποιώντας το Freedom Network συμφωνείτε να τηρείτε την ισχύουσα νομοθεσία, να μην κάνετε κατάχρηση της υπηρεσίας (spam, DDoS, μη εξουσιοδοτημένη πρόσβαση) και να διατηρείτε ασφαλή τον λογαριασμό σας. Το Freedom Free είναι δωρεάν· οι συνδρομές Freedom Pro και Freedom Max διαχειρίζονται μέσω Google Play. Οι λογαριασμοί ενδέχεται να ανασταλούν αν εντοπιστεί κατάχρηση.</string>
+    <string name="auth_terms_body">Χρησιμοποιώντας το Freedom Network συμφωνείτε να τηρείτε την ισχύουσα νομοθεσία, να μην κάνετε κατάχρηση της υπηρεσίας (spam, DDoS, μη εξουσιοδοτημένη πρόσβαση) και να διατηρείτε ασφαλή τον λογαριασμό σας. Το Freedom Free είναι δωρεάν· οι συνδρομές Freedom Pro διαχειρίζονται μέσω Google Play. Οι λογαριασμοί ενδέχεται να ανασταλούν αν εντοπιστεί κατάχρηση.</string>
     <string name="auth_privacy_body">Το Freedom Network δεν τηρεί αρχεία καταγραφής: δεν συλλέγουμε και δεν αποθηκεύουμε το ιστορικό περιήγησης, τα αιτήματα DNS ή τις διευθύνσεις που επισκέπτεστε. Αποθηκεύεται μόνο η διεύθυνση email σας για τη σύνδεση και τον συγχρονισμό της συνδρομής. Μπορείτε να διαγράψετε οριστικά τον λογαριασμό σας ανά πάσα στιγμή από την καρτέλα Λογαριασμός.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Γρήγορο, ιδιωτικό, αδιάκοπο διαδίκτυο</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Συνδεθείτε με Google ώστε ο χρόνος Pro από το βίντεο να αποθηκευτεί στον λογαριασμό σας.</string>
     <string name="ui_video_unavailable">Δεν υπάρχει διαθέσιμο βίντεο τώρα. Δοκιμάστε αργότερα.</string>
     <string name="ui_reward_done">Έγινε. Το Pro είναι ενεργό για 3 ώρες.</string>
-    <string name="ui_reward_need_full">Δείτε όλο το βίντεο για να πάρετε την ανταμοιβή.</string>
+    <string name="ui_reward_need_full">Δείτε τις διαφημίσεις μέχρι το τέλος για να πάρετε την ανταμοιβή.</string>
     <string name="ui_2fa_code_label">Κωδικός 6 ψηφίων</string>
     <string name="ui_2fa_copy_key">Αντιγραφή κλειδιού</string>
     <string name="ui_2fa_disable_body">Εισαγάγετε έναν κωδικό από την εφαρμογή ελέγχου ταυτότητας για να απενεργοποιήσετε την επαλήθευση σε δύο βήματα.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Υπάρχει ενημέρωση</string>
     <string name="ui_update_available_body">Μια νέα έκδοση του Freedom Network είναι έτοιμη.</string>
     <string name="ui_update_now">Ενημέρωση</string>
+    <string name="ui_ad_counter">Διαφήμιση %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Ανταμοιβή σε %1$d δευτ.</string>
+    <string name="ui_ad_reward_ready">Η ανταμοιβή είναι έτοιμη</string>
+    <string name="ui_ad_more_info">Μάθετε περισσότερα</string>
+    <string name="ui_ad_close">Κλείσιμο διαφήμισης</string>
+    <string name="ui_ad_leave_title">Έξοδος από τη διαφήμιση;</string>
+    <string name="ui_ad_leave_body">Η διαφήμιση έχει τεθεί σε παύση. Αν φύγετε τώρα, δεν θα πάρετε την ανταμοιβή Pro.</string>
+    <string name="ui_ad_keep_watching">Συνέχεια παρακολούθησης</string>
+    <string name="ui_ad_leave">Έξοδος</string>
+    <string name="ui_price_soon">%1$s / μήνα · σύντομα</string>
 </resources>

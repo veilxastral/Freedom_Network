@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Чтобы продолжить, примите Условия использования и Политику конфиденциальности.</string>
     <string name="auth_terms_link">Условия использования</string>
     <string name="auth_privacy_link">Политика конфиденциальности</string>
-    <string name="auth_terms_body">Используя Freedom Network, вы соглашаетесь соблюдать применимое законодательство, не злоупотреблять сервисом (спам, DDoS, несанкционированный доступ) и обеспечивать безопасность своего аккаунта. Freedom Free бесплатен; подписки Freedom Pro и Freedom Max оформляются через Google Play. При обнаружении злоупотреблений аккаунт может быть заблокирован.</string>
+    <string name="auth_terms_body">Используя Freedom Network, вы соглашаетесь соблюдать применимое законодательство, не злоупотреблять сервисом (спам, DDoS, несанкционированный доступ) и обеспечивать безопасность своего аккаунта. Freedom Free бесплатен; подписки Freedom Pro управляются через Google Play. При обнаружении злоупотреблений аккаунт может быть заблокирован.</string>
     <string name="auth_privacy_body">Freedom Network не ведёт журналов: мы не собираем и не храним историю просмотров, DNS-запросы и посещённые адреса. Хранится только ваш адрес электронной почты для входа и синхронизации подписки. Вы можете навсегда удалить аккаунт в любой момент на вкладке «Аккаунт».</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Быстрый, приватный интернет без перебоев</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Войдите через Google, чтобы время Pro за видео сохранилось в вашем аккаунте.</string>
     <string name="ui_video_unavailable">Сейчас нет доступных видео. Попробуйте позже.</string>
     <string name="ui_reward_done">Готово. Pro активен на 3 часа.</string>
-    <string name="ui_reward_need_full">Досмотрите видео до конца, чтобы получить награду.</string>
+    <string name="ui_reward_need_full">Досмотрите рекламу до конца, чтобы получить награду.</string>
     <string name="ui_2fa_code_label">6-значный код</string>
     <string name="ui_2fa_copy_key">Скопировать ключ</string>
     <string name="ui_2fa_disable_body">Чтобы отключить двухэтапную проверку, введите код из приложения-аутентификатора.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Доступно обновление</string>
     <string name="ui_update_available_body">Новая версия Freedom Network готова.</string>
     <string name="ui_update_now">Обновить</string>
+    <string name="ui_ad_counter">Реклама %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Награда через %1$d с</string>
+    <string name="ui_ad_reward_ready">Награда готова</string>
+    <string name="ui_ad_more_info">Подробнее</string>
+    <string name="ui_ad_close">Закрыть рекламу</string>
+    <string name="ui_ad_leave_title">Выйти из рекламы?</string>
+    <string name="ui_ad_leave_body">Реклама на паузе. Если выйти сейчас, награда Pro не будет начислена.</string>
+    <string name="ui_ad_keep_watching">Продолжить просмотр</string>
+    <string name="ui_ad_leave">Выйти</string>
+    <string name="ui_price_soon">%1$s / месяц · скоро</string>
 </resources>

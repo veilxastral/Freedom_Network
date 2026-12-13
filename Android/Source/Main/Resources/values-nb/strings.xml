@@ -121,7 +121,7 @@
     <string name="auth_terms_required">For å fortsette må du godta vilkårene for bruk og personvernreglene.</string>
     <string name="auth_terms_link">Vilkår for bruk</string>
     <string name="auth_privacy_link">Personvern</string>
-    <string name="auth_terms_body">Ved å bruke Freedom Network samtykker du i å følge gjeldende lover, ikke misbruke tjenesten (spam, DDoS, uautorisert tilgang) og holde kontoen din sikker. Freedom Free er gratis; abonnementene Freedom Pro og Freedom Max administreres via Google Play. Kontoer kan bli suspendert hvis misbruk oppdages.</string>
+    <string name="auth_terms_body">Ved å bruke Freedom Network samtykker du i å følge gjeldende lover, ikke misbruke tjenesten (spam, DDoS, uautorisert tilgang) og holde kontoen din sikker. Freedom Free er gratis; Freedom Pro-abonnementer administreres via Google Play. Kontoer kan bli suspendert hvis misbruk oppdages.</string>
     <string name="auth_privacy_body">Freedom Network fører ingen logger: vi samler ikke inn eller lagrer nettleserloggen din, DNS-oppslag eller besøkte adresser. Bare e-postadressen din lagres for innlogging og synkronisering av abonnement. Du kan når som helst slette kontoen din permanent fra Konto-fanen.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Raskt, privat, uavbrutt Internett</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Logg på med Google slik at Pro-tiden fra videoen lagres på kontoen din.</string>
     <string name="ui_video_unavailable">Ingen video er tilgjengelig nå. Prøv igjen senere.</string>
     <string name="ui_reward_done">Ferdig. Pro er aktivt i 3 timer.</string>
-    <string name="ui_reward_need_full">Se hele videoen for å få belønningen.</string>
+    <string name="ui_reward_need_full">Se reklamene helt til slutt for å få belønningen.</string>
     <string name="ui_2fa_code_label">6-sifret kode</string>
     <string name="ui_2fa_copy_key">Kopier nøkkel</string>
     <string name="ui_2fa_disable_body">Skriv inn en kode fra autentiseringsappen for å slå av totrinnsbekreftelse.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Oppdatering tilgjengelig</string>
     <string name="ui_update_available_body">En ny versjon av Freedom Network er klar.</string>
     <string name="ui_update_now">Oppdater</string>
+    <string name="ui_ad_counter">Reklame %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Belønning om %1$d s</string>
+    <string name="ui_ad_reward_ready">Belønningen er klar</string>
+    <string name="ui_ad_more_info">Finn ut mer</string>
+    <string name="ui_ad_close">Lukk reklamen</string>
+    <string name="ui_ad_leave_title">Forlate reklamen?</string>
+    <string name="ui_ad_leave_body">Reklamen er satt på pause. Hvis du går nå, får du ikke Pro-belønningen.</string>
+    <string name="ui_ad_keep_watching">Fortsett å se</string>
+    <string name="ui_ad_leave">Forlat</string>
+    <string name="ui_price_soon">%1$s / måned · kommer snart</string>
 </resources>

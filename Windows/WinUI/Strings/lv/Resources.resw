@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Savienojums</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Vairogs</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Konts</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Neaizsargāts</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ieslēgt aizsardzību</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Nav savienots</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Noklikšķiniet, lai savienotu</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Režīms</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Bloķēšanas apiešana</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Bezmaksas · šajā datorā</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Pilns VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Visa datplūsma šifrēta</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Laiks</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Savienojumi</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Pings</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Neaizsargāts</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Savienojas…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Aizsargāts</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Datplūsma bloķēta</value></data>
+  <data name="PillError" xml:space="preserve"><value>Savienojuma kļūda</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Nav savienots</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Savienojas…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Savienots</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Datplūsma bloķēta</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Noklikšķiniet, lai savienotu</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Noklikšķiniet, lai mēģinātu vēlreiz</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Parasti tas aizņem dažas sekundes.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Bloķēšanas apiešana ir ieslēgta lietotnēm, kas izmanto Windows starpniekservera iestatījumu, piemēram, jūsu pārlūkiem.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Serveris nav sasniedzams, tāpēc datplūsma tiek aizturēta jūsu drošībai.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Ieslēgt aizsardzību</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Izslēgt aizsardzību</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Trūkst savienojuma dzinēja</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>Failam freedom_win.dll jāatrodas blakus FreedomNetwork.exe. Atarhivējiet visu mapi vēlreiz.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Pilnam VPN nepieciešams Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Šim kontam ir Freedom Free. Pro varat iegūt bez maksas, tālruņa lietotnē noskatoties īsu reklāmu, vai izvēlieties bloķēšanas apiešanu.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Neizdevās savienot</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Dzinējs atteicās startēt.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Dzinējs neatbild</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Mēģiniet vēlreiz. Ja tas atkārtojas, restartējiet lietotni.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Neizdevās mainīt Windows starpniekservera iestatījumu</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Iespējams, uzņēmuma politika. Lietotnes šajā datorā neiet caur Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Vairogs</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Aizsardzība tagad</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Visas aizsardzības ir ieslēgtas.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Dažas aizsardzības ir izslēgtas.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Aizsardzība</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Reklāmu un izsekotāju bloķētājs</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Bloķē reklāmu un izsekotāju adreses visās lietotnēs</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Šifrēts DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Jūsu pakalpojumu sniedzējs neredz, kuras adreses jūs meklējat</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC noplūžu aizsardzība</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Slēpj jūsu īsto IP zvanu laikā</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Bloķēt datplūsmu bez VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Ja savienojums pārtrūkst, internets apstājas, līdz tas atjaunojas</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Aizsardzība sāk darboties, kad esat savienots.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Konts</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Nav pierakstījies</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Pierakstieties ar Google, lai izmantotu Pro arī šeit.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Pierakstījies</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Pierakstīties ar Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Pabeidziet pierakstīšanos pārlūkā…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Pierakstīšanās ar Google šajā versijā vēl nav ieslēgta.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Izrakstīties</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro ir aktīvs</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro līdz {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Maksājumi būs drīzumā. Pagaidām Pro varat iegūt, noskatoties īsu reklāmu Freedom Network tālrunī. Pierakstieties šeit ar to pašu Google kontu, un tas darbosies arī šajā datorā.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Pilns VPN šajā datorā ir gatavs.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Aktīvs</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Jūsu sesija beidzās. Pierakstieties vēlreiz.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Neizdevās sasniegt serveri. Pārbaudiet interneta savienojumu.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Pārlūks netika atvērts.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Pierakstīšanās tika atcelta vai ilga pārāk ilgi.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google nepabeidza pierakstīšanos. Mēģiniet vēlreiz.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Jūs esat pierakstījies</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Varat aizvērt šo cilni un atgriezties Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Pierakstīšanās netika pabeigta</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Atgriezieties Freedom Network un mēģiniet vēlreiz.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Divpakāpju verifikācija</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Ievadiet 6 ciparu kodu no autentifikācijas lietotnes.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Šis kods nederēja. Ievadiet pašreizējo kodu.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Apstiprināt</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Atcelt</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Neizdevās iegūt Pro tuneli</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Pierakstieties, lai izmantotu pilnu VPN</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Pilns VPN izmanto jūsu Pro kontu. Pierakstieties lapā Konts.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Neizdevās iegūt Pro tuneli</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Serveris nepiešķīra tuneli šim kontam.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Pilns VPN ir ieslēgts lietotnēm, kas izmanto Windows starpniekservera iestatījumu, piemēram, jūsu pārlūkiem.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Abonēšanas plāni</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Aktīvais plāns</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / mēnesī · drīzumā</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Līdz 4 ierīcēm</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Aizsardzība pret noplūdēm</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Nepārtraukts savienojums</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Aizsardzība pret draudiem</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Tiek bloķētas {0} zināmas ļaunprogrammatūras, robottīklu un pikšķerēšanas adreses. Atjaunināts katru dienu.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Tiek iegūts dienas bīstamo adrešu saraksts...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Ieslēdzas kopā ar reklāmu un izsekotāju bloķētāju.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Ieslēgts</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Pierakstīties ar tālruni</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Pierakstīties ar tālruni</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Tālrunī atveriet Freedom Network, dodieties uz Konts › Drošība un ierīces › Pierakstīties datorā un ievadiet šo kodu.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Gaida jūsu tālruni…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Pierakstījies. Šis dators tagad ir piesaistīts jūsu kontam.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Koda derīgums beidzās. Iegūstiet jaunu un mēģiniet vēlreiz.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Administrēšana</value></data>
+</root>

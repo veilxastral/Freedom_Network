@@ -121,7 +121,7 @@
     <string name="auth_terms_required">要继续，请接受使用条款和隐私政策。</string>
     <string name="auth_terms_link">使用条款</string>
     <string name="auth_privacy_link">隐私政策</string>
-    <string name="auth_terms_body">使用 Freedom Network 即表示您同意遵守适用法律，不滥用本服务（垃圾信息、DDoS、未经授权的访问），并保障账户安全。Freedom Free 免费；Freedom Pro 和 Freedom Max 订阅通过 Google Play 管理。如发现滥用行为，账户可能被暂停。</string>
+    <string name="auth_terms_body">使用 Freedom Network 即表示您同意遵守适用法律，不滥用本服务（垃圾信息、DDoS、未经授权的访问），并保障账户安全。Freedom Free 免费；Freedom Pro 订阅通过 Google Play 管理。如发现滥用行为，账户可能被暂停。</string>
     <string name="auth_privacy_body">Freedom Network 不保留日志：我们不会收集或存储您的浏览历史、DNS 查询或访问过的地址。仅存储您的邮箱地址，用于登录和订阅同步。您可以随时在“账户”标签页中永久删除账户。</string>
     <string name="auth_ok">确定</string>
     <string name="auth_tagline">快速、私密、不间断的互联网</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">请使用 Google 登录，这样视频获得的 Pro 时长会保存到你的账号。</string>
     <string name="ui_video_unavailable">目前没有可观看的视频，请稍后再试。</string>
     <string name="ui_reward_done">完成。Pro 已开启 3 小时。</string>
-    <string name="ui_reward_need_full">请看完整个视频以获得奖励。</string>
+    <string name="ui_reward_need_full">请看完广告以获得奖励。</string>
     <string name="ui_2fa_code_label">6 位验证码</string>
     <string name="ui_2fa_copy_key">复制密钥</string>
     <string name="ui_2fa_disable_body">输入身份验证器应用中的验证码以关闭两步验证。</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">有可用更新</string>
     <string name="ui_update_available_body">Freedom Network 新版本已就绪。</string>
     <string name="ui_update_now">更新</string>
+    <string name="ui_ad_counter">广告 %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d 秒后获得奖励</string>
+    <string name="ui_ad_reward_ready">奖励已就绪</string>
+    <string name="ui_ad_more_info">了解详情</string>
+    <string name="ui_ad_close">关闭广告</string>
+    <string name="ui_ad_leave_title">要离开广告吗？</string>
+    <string name="ui_ad_leave_body">广告已暂停。如果现在离开，你将无法获得 Pro 奖励。</string>
+    <string name="ui_ad_keep_watching">继续观看</string>
+    <string name="ui_ad_leave">离开</string>
+    <string name="ui_price_soon">%1$s / 月 · 即将推出</string>
 </resources>

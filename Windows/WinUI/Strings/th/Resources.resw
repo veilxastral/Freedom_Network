@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>เกราะป้องกัน</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>บัญชี</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>ไม่ได้รับการป้องกัน</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>เปิดการป้องกัน</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>ไม่ได้เชื่อมต่อ</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>คลิกเพื่อเชื่อมต่อ</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>โหมด</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>ผ่านการบล็อก</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>ฟรี · บนคอมพิวเตอร์เครื่องนี้</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>VPN เต็มรูปแบบ</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>เข้ารหัสทราฟฟิกทั้งหมด</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>เวลา</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>ปิง</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>ไม่ได้รับการป้องกัน</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>กำลังเชื่อมต่อ…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>ได้รับการป้องกัน</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>ล็อกทราฟฟิกแล้ว</value></data>
+  <data name="PillError" xml:space="preserve"><value>ข้อผิดพลาดการเชื่อมต่อ</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>ไม่ได้เชื่อมต่อ</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>กำลังเชื่อมต่อ…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>เชื่อมต่อแล้ว</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>ล็อกทราฟฟิกแล้ว</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>คลิกเพื่อเชื่อมต่อ</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>คลิกเพื่อลองอีกครั้ง</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>ปกติใช้เวลาเพียงไม่กี่วินาที</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>ผ่านการบล็อกเปิดอยู่สำหรับแอปที่ใช้การตั้งค่าพร็อกซีของ Windows เช่น เบราว์เซอร์ของคุณ</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>ติดต่อเซิร์ฟเวอร์ไม่ได้ จึงพักทราฟฟิกไว้ก่อนเพื่อความปลอดภัยของคุณ</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>เปิดการป้องกัน</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>ปิดการป้องกัน</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>ไม่พบเอนจินการเชื่อมต่อ</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>ไฟล์ freedom_win.dll ต้องอยู่ข้างๆ FreedomNetwork.exe โปรดแตกไฟล์ทั้งโฟลเดอร์อีกครั้ง</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>VPN เต็มรูปแบบต้องใช้ Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>บัญชีนี้ใช้ Freedom Free คุณรับ Pro ได้ฟรีโดยดูโฆษณาสั้นๆ ในแอปบนโทรศัพท์ หรือเลือกผ่านการบล็อก</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>เชื่อมต่อไม่ได้</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>เอนจินไม่ยอมเริ่มทำงาน</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>เอนจินไม่ตอบสนอง</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>ลองอีกครั้ง หากยังเกิดขึ้นอีก ให้รีสตาร์ทแอป</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>เปลี่ยนการตั้งค่าพร็อกซีของ Windows ไม่ได้</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>อาจเป็นเพราะนโยบายของบริษัท แอปบนคอมพิวเตอร์เครื่องนี้ไม่ได้ผ่าน Freedom Network</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>เกราะป้องกัน</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>การป้องกันตอนนี้</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>การป้องกันทั้งหมดเปิดอยู่</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>การป้องกันบางส่วนปิดอยู่</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>การป้องกัน</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>ตัวบล็อกโฆษณาและตัวติดตาม</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>บล็อกที่อยู่โฆษณาและตัวติดตามในทุกแอป</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>DNS ที่เข้ารหัส</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>ผู้ให้บริการของคุณมองไม่เห็นว่าคุณค้นหาที่อยู่ใดบ้าง</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>ป้องกัน WebRTC รั่วไหล</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>ซ่อน IP จริงของคุณระหว่างการโทร</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>บล็อกทราฟฟิกที่ไม่ผ่าน VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>หากการเชื่อมต่อหลุด อินเทอร์เน็ตจะหยุดจนกว่าจะเชื่อมต่อกลับมา</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>การป้องกันจะเริ่มทำงานเมื่อคุณเชื่อมต่อแล้ว</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>บัญชี</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>ยังไม่ได้ลงชื่อเข้าใช้</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>ลงชื่อเข้าใช้ด้วย Google เพื่อใช้ Pro ที่นี่ด้วย</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>ลงชื่อเข้าใช้แล้ว</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>ลงชื่อเข้าใช้ด้วย Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>ลงชื่อเข้าใช้ให้เสร็จในเบราว์เซอร์ของคุณ…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>บิลด์นี้ยังไม่ได้เปิดการลงชื่อเข้าใช้ด้วย Google</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>ออกจากระบบ</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro ใช้งานอยู่</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro ถึง {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>การชำระเงินจะมาเร็วๆ นี้ ตอนนี้คุณรับ Pro ได้โดยดูโฆษณาสั้นๆ ใน Freedom Network บนโทรศัพท์ จากนั้นลงชื่อเข้าใช้ที่นี่ด้วยบัญชี Google เดียวกัน ก็จะใช้งานบนคอมพิวเตอร์เครื่องนี้ได้ด้วย</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>VPN เต็มรูปแบบพร้อมใช้งานบนคอมพิวเตอร์เครื่องนี้แล้ว</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>ใช้งานอยู่</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>เซสชันของคุณหมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้ง</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณ</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>เบราว์เซอร์ไม่เปิดขึ้นมา</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>การลงชื่อเข้าใช้ถูกยกเลิกหรือใช้เวลานานเกินไป</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google ลงชื่อเข้าใช้ไม่สำเร็จ ลองอีกครั้ง</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>คุณลงชื่อเข้าใช้แล้ว</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>คุณปิดแท็บนี้แล้วกลับไปที่ Freedom Network ได้เลย</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>ลงชื่อเข้าใช้ไม่สำเร็จ</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>กลับไปที่ Freedom Network แล้วลองอีกครั้ง</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>การยืนยัน 2 ขั้นตอน</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>ป้อนรหัส 6 หลักจากแอปยืนยันตัวตนของคุณ</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>รหัสนั้นใช้ไม่ได้ ป้อนรหัสปัจจุบัน</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>ยืนยัน</value></data>
+  <data name="Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>รับอุโมงค์ Pro ไม่ได้</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>ลงชื่อเข้าใช้เพื่อใช้ VPN เต็มรูปแบบ</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>VPN เต็มรูปแบบใช้บัญชี Pro ของคุณ ลงชื่อเข้าใช้ในหน้าบัญชี</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>รับอุโมงค์ Pro ไม่ได้</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>เซิร์ฟเวอร์ไม่ได้ให้อุโมงค์สำหรับบัญชีนี้</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>VPN เต็มรูปแบบเปิดอยู่สำหรับแอปที่ใช้การตั้งค่าพร็อกซีของ Windows เช่น เบราว์เซอร์ของคุณ</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>แพ็กเกจสมาชิก</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>แพ็กเกจที่ใช้งานอยู่</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / เดือน · เร็วๆ นี้</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>สูงสุด 4 อุปกรณ์</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>ป้องกันการรั่วไหล</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>การเชื่อมต่อไม่สะดุด</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>ป้องกันภัยคุกคาม</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>กำลังบล็อกที่อยู่มัลแวร์ บอตเน็ต และฟิชชิงที่รู้จัก {0} รายการ อัปเดตทุกวัน</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>กำลังดึงรายการที่อยู่อันตรายประจำวัน...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>เปิดพร้อมกับตัวบล็อกโฆษณาและตัวติดตาม</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>เปิด</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>ลงชื่อเข้าใช้ด้วยโทรศัพท์</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>ลงชื่อเข้าใช้ด้วยโทรศัพท์</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>บนโทรศัพท์ของคุณ เปิด Freedom Network ไปที่ บัญชี › ความปลอดภัยและอุปกรณ์ › ลงชื่อเข้าใช้บนคอมพิวเตอร์ แล้วป้อนรหัสนี้</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>กำลังรอโทรศัพท์ของคุณ…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>ลงชื่อเข้าใช้แล้ว คอมพิวเตอร์เครื่องนี้อยู่ในบัญชีของคุณแล้ว</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>รหัสหมดอายุแล้ว ขอรหัสใหม่แล้วลองอีกครั้ง</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>ผู้ดูแลระบบ</value></data>
+</root>

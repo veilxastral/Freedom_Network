@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Қосылым</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Қалқан</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Қорғалмаған</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Қорғанысты қосу</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Қосылмаған</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Қосылу үшін басыңыз</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Режим</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Бұғаттаулардан өту</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Тегін · осы компьютерде</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Толық VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Барлық трафик шифрланған</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Уақыт</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Қосылымдар</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Пинг</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Қорғалмаған</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Қосылуда…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Қорғалған</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Трафик бұғатталды</value></data>
+  <data name="PillError" xml:space="preserve"><value>Байланыс қатесі</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Қосылмаған</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Қосылуда…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Қосылды</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Трафик бұғатталды</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Қосылу үшін басыңыз</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Қайталау үшін басыңыз</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Әдетте бірнеше секунд алады.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Бұғаттаулардан өту Windows прокси параметрін ұстанатын қолданбаларда, мысалы, браузерлеріңізде қосулы.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Серверге қосылу мүмкін емес, сондықтан қауіпсіздігіңіз үшін трафик ұсталып тұр.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Қорғанысты қосу</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Қорғанысты өшіру</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Қосылым қозғалтқышы жоқ</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll файлы FreedomNetwork.exe жанында болуы керек. Бүкіл қалтаны архивтен қайта шығарыңыз.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Толық VPN үшін Pro қажет</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Бұл аккаунт Freedom Free жоспарында. Телефондағы қолданбада қысқа жарнама көріп, Pro-ны тегін ала аласыз немесе Бұғаттаулардан өту режимін таңдаңыз.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Қосылу мүмкін болмады</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Қозғалтқыш іске қосылудан бас тартты.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Қозғалтқыштан жауап жоқ</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Қайталап көріңіз. Бұл қайталана берсе, қолданбаны қайта іске қосыңыз.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows прокси параметрін өзгерту мүмкін болмады</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Бұл компания саясатына байланысты болуы мүмкін. Осы компьютердегі қолданбалар Freedom Network арқылы өтпей тұр.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Қалқан</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Қазіргі қорғаныс</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Барлық қорғаныс қосулы.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Кейбір қорғаныс өшірулі.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Қорғаныс</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Жарнама мен трекер бұғаттағыш</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Барлық қолданбада жарнама мен трекер мекенжайларын бұғаттайды</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Шифрланған DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Провайдеріңіз қандай мекенжайларды іздейтініңізді көре алмайды</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC ағып кетуінен қорғау</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Қоңырау кезінде нақты IP-іңізді жасырады</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN-сіз трафикті бұғаттау</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Байланыс үзілсе, ол қалпына келгенше интернет тоқтайды</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Қорғаныс қосылғаннан кейін жұмыс істей бастайды.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Кірмегенсіз</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Pro-ны мұнда да пайдалану үшін Google арқылы кіріңіз.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Кірдіңіз</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Google арқылы кіру</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Браузерде кіруді аяқтаңыз…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Бұл нұсқада Google арқылы кіру әлі қосылмаған.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Шығу</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro белсенді</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro {0} дейін</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Төлем жақында қосылады. Әзірге Pro-ны телефондағы Freedom Network қолданбасында қысқа жарнама көріп алуға болады. Осында сол Google аккаунтымен кірсеңіз, ол осы компьютерде де жұмыс істейді.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Толық VPN осы компьютерде дайын.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Белсенді</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Сеанс аяқталды. Қайта кіріңіз.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Серверге қосылу мүмкін болмады. Интернет байланысын тексеріңіз.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Браузер ашылмады.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Кіру тоқтатылды немесе тым ұзаққа созылды.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google кіруді аяқтамады. Қайталап көріңіз.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Сіз кірдіңіз</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Бұл қойындыны жауып, Freedom Network қолданбасына орала аласыз.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Кіру аяқталмады</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network қолданбасына оралып, қайталап көріңіз.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Екі қадамды растау</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Аутентификатор қолданбасындағы 6 таңбалы кодты енгізіңіз.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Бұл код жарамады. Қазіргі кодты енгізіңіз.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Растау</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Бас тарту</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro туннелін алу мүмкін болмады</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Толық VPN үшін кіріңіз</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Толық VPN Pro аккаунтыңызды пайдаланады. Аккаунт бетінде кіріңіз.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro туннелін алу мүмкін болмады</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Сервер бұл аккаунтқа туннель бермеді.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Толық VPN Windows прокси параметрін ұстанатын қолданбаларда, мысалы, браузерлеріңізде қосулы.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Жазылым жоспарлары</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Белсенді жоспар</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / ай · жақында</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>4 құрылғыға дейін</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Ағып кетуден қорғау</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Үзіліссіз байланыс</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Қауіптерден қорғау</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Зиянды бағдарлама, ботнет және фишингке қатысты {0} белгілі мекенжай бұғатталуда. Күн сайын жаңартылады.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Қауіпті мекенжайлардың күнделікті тізімі жүктелуде...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Жарнама мен трекер бұғаттағышымен бірге қосылады.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Қосулы</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Телефон арқылы кіру</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Телефон арқылы кіру</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Телефоныңызда Freedom Network қолданбасын ашып, Аккаунт › Қауіпсіздік және құрылғылар › Компьютерде кіру бөліміне өтіңіз де, осы кодты енгізіңіз.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Телефоныңыз күтілуде…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Кірдіңіз. Бұл компьютер енді аккаунтыңызға қосылды.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Кодтың мерзімі өтті. Жаңа код алып, қайталап көріңіз.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Әкімші</value></data>
+</root>

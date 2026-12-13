@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Um fortzufahren, akzeptiere bitte die Nutzungsbedingungen und die Datenschutzerklärung.</string>
     <string name="auth_terms_link">Nutzungsbedingungen</string>
     <string name="auth_privacy_link">Datenschutzerklärung</string>
-    <string name="auth_terms_body">Mit der Nutzung von Freedom Network erklärst du dich bereit, geltende Gesetze einzuhalten, den Dienst nicht zu missbrauchen (Spam, DDoS, unbefugter Zugriff) und dein Konto sicher zu halten. Freedom Free ist kostenlos; Abos für Freedom Pro und Freedom Max werden über Google Play verwaltet. Konten können bei Missbrauch gesperrt werden.</string>
+    <string name="auth_terms_body">Mit der Nutzung von Freedom Network erklärst du dich bereit, geltende Gesetze einzuhalten, den Dienst nicht zu missbrauchen (Spam, DDoS, unbefugter Zugriff) und dein Konto sicher zu halten. Freedom Free ist kostenlos; Abos für Freedom Pro werden über Google Play verwaltet. Konten können bei Missbrauch gesperrt werden.</string>
     <string name="auth_privacy_body">Freedom Network führt keine Protokolle: Wir erfassen oder speichern weder deinen Browserverlauf noch DNS-Anfragen oder besuchte Adressen. Nur deine E-Mail-Adresse wird für die Anmeldung und die Abo-Synchronisierung gespeichert. Du kannst dein Konto jederzeit im Tab „Konto“ dauerhaft löschen.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Schnelles, privates, unterbrechungsfreies Internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Melde dich mit Google an, damit die Pro-Zeit aus dem Video in deinem Konto gespeichert wird.</string>
     <string name="ui_video_unavailable">Gerade ist kein Video verfügbar. Versuche es später noch einmal.</string>
     <string name="ui_reward_done">Fertig. Pro ist 3 Stunden lang aktiv.</string>
-    <string name="ui_reward_need_full">Sieh dir das ganze Video an, um die Belohnung zu erhalten.</string>
+    <string name="ui_reward_need_full">Sieh dir die Werbung bis zum Ende an, um die Belohnung zu erhalten.</string>
     <string name="ui_2fa_code_label">6-stelliger Code</string>
     <string name="ui_2fa_copy_key">Schlüssel kopieren</string>
     <string name="ui_2fa_disable_body">Gib einen Code aus deiner Authenticator-App ein, um die Bestätigung in zwei Schritten zu deaktivieren.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Update verfügbar</string>
     <string name="ui_update_available_body">Eine neue Version von Freedom Network ist bereit.</string>
     <string name="ui_update_now">Aktualisieren</string>
+    <string name="ui_ad_counter">Werbung %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Belohnung in %1$d s</string>
+    <string name="ui_ad_reward_ready">Belohnung bereit</string>
+    <string name="ui_ad_more_info">Mehr erfahren</string>
+    <string name="ui_ad_close">Werbung schließen</string>
+    <string name="ui_ad_leave_title">Werbung verlassen?</string>
+    <string name="ui_ad_leave_body">Die Werbung ist pausiert. Wenn du jetzt gehst, bekommst du die Pro-Belohnung nicht.</string>
+    <string name="ui_ad_keep_watching">Weiterschauen</string>
+    <string name="ui_ad_leave">Verlassen</string>
+    <string name="ui_price_soon">%1$s / Monat · bald verfügbar</string>
 </resources>

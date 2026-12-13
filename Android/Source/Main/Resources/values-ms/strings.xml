@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Untuk meneruskan, sila terima Terma Penggunaan dan Dasar Privasi.</string>
     <string name="auth_terms_link">Terma Penggunaan</string>
     <string name="auth_privacy_link">Dasar Privasi</string>
-    <string name="auth_terms_body">Dengan menggunakan Freedom Network, anda bersetuju mematuhi undang-undang yang terpakai, tidak menyalahgunakan perkhidmatan (spam, DDoS, akses tanpa kebenaran) dan memastikan akaun anda selamat. Freedom Free adalah percuma; langganan Freedom Pro dan Freedom Max diurus melalui Google Play. Akaun boleh digantung jika penyalahgunaan dikesan.</string>
+    <string name="auth_terms_body">Dengan menggunakan Freedom Network, anda bersetuju mematuhi undang-undang yang terpakai, tidak menyalahgunakan perkhidmatan (spam, DDoS, akses tanpa kebenaran) dan memastikan akaun anda selamat. Freedom Free adalah percuma; langganan Freedom Pro diurus melalui Google Play. Akaun boleh digantung jika penyalahgunaan dikesan.</string>
     <string name="auth_privacy_body">Freedom Network tidak menyimpan log: kami tidak mengumpul atau menyimpan sejarah pelayaran, pertanyaan DNS atau alamat yang dilawati anda. Hanya alamat e-mel anda disimpan untuk log masuk dan penyegerakan langganan. Anda boleh memadam akaun anda secara kekal pada bila-bila masa daripada tab Akaun.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Internet pantas, peribadi, tanpa gangguan</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Log masuk dengan Google supaya masa Pro daripada video disimpan dalam akaun anda.</string>
     <string name="ui_video_unavailable">Tiada video tersedia sekarang. Cuba lagi nanti.</string>
     <string name="ui_reward_done">Selesai. Pro aktif selama 3 jam.</string>
-    <string name="ui_reward_need_full">Tonton video sehingga habis untuk mendapatkan ganjaran.</string>
+    <string name="ui_reward_need_full">Tonton iklan sehingga habis untuk mendapatkan ganjaran.</string>
     <string name="ui_2fa_code_label">Kod 6 digit</string>
     <string name="ui_2fa_copy_key">Salin kunci</string>
     <string name="ui_2fa_disable_body">Masukkan kod daripada apl pengesah anda untuk mematikan pengesahan 2 langkah.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Kemas kini tersedia</string>
     <string name="ui_update_available_body">Versi baharu Freedom Network sudah sedia.</string>
     <string name="ui_update_now">Kemas kini</string>
+    <string name="ui_ad_counter">Iklan %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Ganjaran dalam %1$d s</string>
+    <string name="ui_ad_reward_ready">Ganjaran sedia</string>
+    <string name="ui_ad_more_info">Ketahui lebih lanjut</string>
+    <string name="ui_ad_close">Tutup iklan</string>
+    <string name="ui_ad_leave_title">Tinggalkan iklan?</string>
+    <string name="ui_ad_leave_body">Iklan dijeda. Jika anda keluar sekarang, anda tidak akan mendapat ganjaran Pro.</string>
+    <string name="ui_ad_keep_watching">Teruskan menonton</string>
+    <string name="ui_ad_leave">Keluar</string>
+    <string name="ui_price_soon">%1$s / bulan · akan datang</string>
 </resources>

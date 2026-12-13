@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>連線</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>護盾</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>帳戶</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>未受保護</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>開啟保護</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>未連線</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>按一下即可連線</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>模式</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>繞過封鎖</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>免費 · 這台電腦</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>完整 VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>所有流量皆加密</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>時間</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>連線數</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>延遲</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>未受保護</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>正在連線…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>已受保護</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>流量已鎖定</value></data>
+  <data name="PillError" xml:space="preserve"><value>連線錯誤</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>未連線</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>正在連線…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>已連線</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>流量已鎖定</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>按一下即可連線</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>按一下重試</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>通常只需要幾秒鐘。</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>已為遵循 Windows Proxy 設定的應用程式（例如你的瀏覽器）開啟繞過封鎖。</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>無法連上伺服器，為保護你的安全，流量已暫時攔下。</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>開啟保護</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>關閉保護</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>找不到連線引擎</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll 應與 FreedomNetwork.exe 放在同一個資料夾。請重新解壓縮整個資料夾。</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>完整 VPN 需要 Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>此帳戶使用的是 Freedom Free。你可以在手機應用程式中觀看一段簡短廣告免費獲得 Pro，或選擇繞過封鎖。</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>無法連線</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>引擎拒絕啟動。</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>引擎沒有回應</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>請再試一次。如果問題持續發生，請重新啟動應用程式。</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>無法變更 Windows Proxy 設定</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>可能是公司政策所致。這台電腦上的應用程式並未經過 Freedom Network。</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>護盾</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>目前保護</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>所有保護均已開啟。</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>部分保護已關閉。</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>保護</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>廣告與追蹤器封鎖</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>在所有應用程式中封鎖廣告與追蹤器位址</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>加密 DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>你的電信業者無法看到你查詢了哪些位址</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC 防洩漏</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>通話時隱藏你的真實 IP</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>封鎖未經 VPN 的流量</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>如果連線中斷，網路會暫停，直到連線恢復</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>連線後保護即會開始運作。</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>帳戶</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>未登入</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>使用 Google 登入，在這裡也能使用 Pro。</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>已登入</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>使用 Google 登入</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>請在瀏覽器中完成登入…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>此版本尚未開啟 Google 登入。</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>登出</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro 已啟用</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro 有效至 {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>付款功能即將推出。目前你可以在手機上的 Freedom Network 觀看一段簡短廣告來獲得 Pro。在這裡使用同一個 Google 帳戶登入，即可在這台電腦上使用。</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>這台電腦上的完整 VPN 已就緒。</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>使用中</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>你的工作階段已結束，請重新登入。</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>無法連上伺服器。請檢查你的網路連線。</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>瀏覽器沒有開啟。</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>登入已取消或逾時。</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google 未完成登入，請再試一次。</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>你已登入</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>你可以關閉此分頁，返回 Freedom Network。</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>登入未完成</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>請返回 Freedom Network 再試一次。</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>兩步驟驗證</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>請輸入驗證器應用程式中的 6 位數驗證碼。</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>此驗證碼無效，請輸入目前的驗證碼。</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>確認</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>無法取得 Pro 通道</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>登入以使用完整 VPN</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>完整 VPN 會使用你的 Pro 帳戶。請在「帳戶」頁面登入。</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>無法取得 Pro 通道</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>伺服器未為此帳戶提供通道。</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>已為遵循 Windows Proxy 設定的應用程式（例如你的瀏覽器）開啟完整 VPN。</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>訂閱方案</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>目前方案</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / 月 · 即將推出</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>最多 4 部裝置</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>防洩漏保護</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>不中斷連線</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>威脅防護</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>正在封鎖 {0} 個已知的惡意軟體、殭屍網路和網路釣魚位址。每日更新。</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>正在取得每日危險位址清單...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>隨廣告與追蹤器封鎖一起開啟。</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>已開啟</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>用手機登入</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>用手機登入</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>在手機上開啟 Freedom Network，前往「帳戶 › 安全性與裝置 › 在電腦上登入」，然後輸入此代碼。</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>正在等待你的手機…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>已登入。這台電腦現已連結到你的帳戶。</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>代碼已過期。請取得新代碼後再試一次。</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>管理</value></data>
+</root>

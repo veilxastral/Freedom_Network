@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Да бисте наставили, прихватите Услове коришћења и Политику приватности.</string>
     <string name="auth_terms_link">Услови коришћења</string>
     <string name="auth_privacy_link">Политика приватности</string>
-    <string name="auth_terms_body">Коришћењем Freedom Network пристајете да поштујете важеће законе, да не злоупотребљавате услугу (спам, DDoS, неовлашћени приступ) и да чувате свој налог безбедним. Freedom Free је бесплатан; претплатама Freedom Pro и Freedom Max управља се преко Google Play. Налози могу бити суспендовани ако се открије злоупотреба.</string>
+    <string name="auth_terms_body">Коришћењем Freedom Network пристајете да поштујете важеће законе, да не злоупотребљавате услугу (спам, DDoS, неовлашћени приступ) и да чувате свој налог безбедним. Freedom Free је бесплатан; претплатама Freedom Pro управља се преко Google Play. Налози могу бити суспендовани ако се открије злоупотреба.</string>
     <string name="auth_privacy_body">Freedom Network не води евиденцију: не прикупљамо нити чувамо историју прегледања, DNS упите или посећене адресе. Чува се само ваша адреса е-поште за пријаву и синхронизацију претплате. Налог можете трајно обрисати у било ком тренутку на картици Налог.</string>
     <string name="auth_ok">У реду</string>
     <string name="auth_tagline">Брз, приватан интернет без прекида</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Пријавите се преко Google-а да би се време Pro из видеа сачувало на вашем налогу.</string>
     <string name="ui_video_unavailable">Тренутно нема доступног видеа. Покушајте касније.</string>
     <string name="ui_reward_done">Готово. Pro је активан 3 сата.</string>
-    <string name="ui_reward_need_full">Погледајте цео видео да бисте добили награду.</string>
+    <string name="ui_reward_need_full">Погледајте огласе до краја да бисте добили награду.</string>
     <string name="ui_2fa_code_label">Шестоцифрени кôд</string>
     <string name="ui_2fa_copy_key">Копирај кључ</string>
     <string name="ui_2fa_disable_body">Унесите кôд из апликације за потврду идентитета да бисте искључили верификацију у два корака.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Доступно је ажурирање</string>
     <string name="ui_update_available_body">Нова верзија Freedom Network-а је спремна.</string>
     <string name="ui_update_now">Ажурирај</string>
+    <string name="ui_ad_counter">Оглас %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Награда за %1$d с</string>
+    <string name="ui_ad_reward_ready">Награда је спремна</string>
+    <string name="ui_ad_more_info">Сазнајте више</string>
+    <string name="ui_ad_close">Затвори оглас</string>
+    <string name="ui_ad_leave_title">Напустити оглас?</string>
+    <string name="ui_ad_leave_body">Оглас је паузиран. Ако сада изађете, нећете добити Pro награду.</string>
+    <string name="ui_ad_keep_watching">Настави гледање</string>
+    <string name="ui_ad_leave">Изађи</string>
+    <string name="ui_price_soon">%1$s / месечно · ускоро</string>
 </resources>

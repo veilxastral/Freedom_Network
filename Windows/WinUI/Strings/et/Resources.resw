@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Ühendus</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Kilp</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Konto</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Kaitseta</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Lülita kaitse sisse</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>Pole ühendatud</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Klõpsa ühendamiseks</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Režiim</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Blokeeringutest möödumine</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Tasuta · selles arvutis</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>Täielik VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Kogu liiklus krüpteeritud</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Aeg</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Ühendused</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Kaitseta</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Ühendamine…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Kaitstud</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Liiklus lukustatud</value></data>
+  <data name="PillError" xml:space="preserve"><value>Ühenduse viga</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>Pole ühendatud</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Ühendamine…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Ühendatud</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Liiklus lukustatud</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Klõpsa ühendamiseks</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Klõpsa, et uuesti proovida</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Tavaliselt võtab see paar sekundit.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Blokeeringutest möödumine on sees rakendustes, mis järgivad Windowsi puhverserveri seadet, näiteks sinu brauserites.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>Serveriga ei saa ühendust, seega peetakse liiklus sinu turvalisuse huvides kinni.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Lülita kaitse sisse</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Lülita kaitse välja</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Ühendusmootor puudub</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll peab asuma FreedomNetwork.exe kõrval. Paki kogu kaust uuesti lahti.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>Täielik VPN vajab Pro-d</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>See konto kasutab Freedom Free'd. Pro saad tasuta, kui vaatad telefonirakenduses lühikese reklaami, või vali Blokeeringutest möödumine.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>Ühendamine ebaõnnestus</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>Mootor keeldus käivitumast.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Mootor ei vasta</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Proovi uuesti. Kui see kordub, taaskäivita rakendus.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windowsi puhverserveri seadet ei saanud muuta</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Tõenäoliselt ettevõtte reegel. Selle arvuti rakendused ei kasuta Freedom Networki.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Kilp</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Kaitse praegu</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Kõik kaitsed on sees.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Mõned kaitsed on väljas.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Kaitse</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Reklaami- ja jälgijablokeerija</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Blokeerib reklaami- ja jälgijaadressid kõigis rakendustes</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>Krüpteeritud DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Sinu teenusepakkuja ei näe, milliseid aadresse sa otsid</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC lekkekaitse</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Peidab kõnede ajal sinu päris IP</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Blokeeri liiklus ilma VPN-ita</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Kui ühendus katkeb, peatub internet, kuni see taastub</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Kaitsed hakkavad tööle, kui oled ühendatud.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Konto</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>Pole sisse logitud</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Logi Google'iga sisse, et kasutada Pro-d ka siin.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Sisse logitud</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Logi sisse Google'iga</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Lõpeta sisselogimine oma brauseris…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Google'iga sisselogimine pole selles versioonis veel sisse lülitatud.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Logi välja</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro on aktiivne</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro kuni {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Maksed tulevad varsti. Praegu saad Pro, kui vaatad telefonis Freedom Networkis lühikese reklaami. Logi siin sisse sama Google'i kontoga ja see töötab ka selles arvutis.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>Täielik VPN on selles arvutis valmis.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Aktiivne</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Sinu seanss lõppes. Logi uuesti sisse.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Serveriga ei saanud ühendust. Kontrolli internetiühendust.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>Brauser ei avanenud.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>Sisselogimine tühistati või võttis liiga kaua aega.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google ei lõpetanud sisselogimist. Proovi uuesti.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Oled sisse logitud</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Võid selle vahelehe sulgeda ja Freedom Networki naasta.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>Sisselogimine jäi pooleli</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Mine tagasi Freedom Networki ja proovi uuesti.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Kaheastmeline kinnitamine</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Sisesta oma autentimisrakenduse 6-kohaline kood.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>See kood ei sobinud. Sisesta praegune kood.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Kinnita</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Tühista</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro tunnelit ei õnnestunud saada</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Täieliku VPN-i jaoks logi sisse</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>Täielik VPN kasutab sinu Pro kontot. Logi sisse lehel Konto.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro tunnelit ei õnnestunud saada</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>Server ei andnud sellele kontole tunnelit.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Täielik VPN on sees rakendustes, mis järgivad Windowsi puhverserveri seadet, näiteks sinu brauserites.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Tellimuspaketid</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Aktiivne pakett</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / kuu · varsti</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Kuni 4 seadet</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Lekkekaitse</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Katkematu ühendus</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Ohukaitse</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Blokeeritud on {0} teadaolevat pahavara-, botneti- ja õngitsusaadressi. Uuendatakse iga päev.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Ohtlike aadresside päevase loendi laadimine...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Lülitub sisse koos reklaami- ja jälgijablokeerijaga.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Sees</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Logi sisse telefoniga</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Logi sisse telefoniga</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Ava telefonis Freedom Network, mine Konto › Turvalisus ja seadmed › Logi sisse arvutis ja sisesta see kood.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Ootan sinu telefoni…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Sisse logitud. See arvuti on nüüd sinu kontol.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Kood aegus. Hangi uus ja proovi uuesti.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Haldus</value></data>
+</root>

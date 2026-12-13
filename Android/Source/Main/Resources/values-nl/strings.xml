@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Accepteer de gebruiksvoorwaarden en het privacybeleid om door te gaan.</string>
     <string name="auth_terms_link">Gebruiksvoorwaarden</string>
     <string name="auth_privacy_link">Privacybeleid</string>
-    <string name="auth_terms_body">Door Freedom Network te gebruiken, ga je ermee akkoord de toepasselijke wetten na te leven, de dienst niet te misbruiken (spam, DDoS, onbevoegde toegang) en je account veilig te houden. Freedom Free is gratis; abonnementen op Freedom Pro en Freedom Max worden beheerd via Google Play. Accounts kunnen worden opgeschort als misbruik wordt vastgesteld.</string>
+    <string name="auth_terms_body">Door Freedom Network te gebruiken, ga je ermee akkoord de toepasselijke wetten na te leven, de dienst niet te misbruiken (spam, DDoS, onbevoegde toegang) en je account veilig te houden. Freedom Free is gratis; abonnementen op Freedom Pro worden beheerd via Google Play. Accounts kunnen worden opgeschort als misbruik wordt vastgesteld.</string>
     <string name="auth_privacy_body">Freedom Network bewaart geen logboeken: we verzamelen of bewaren je browsegeschiedenis, DNS-query\'s of bezochte adressen niet. Alleen je e-mailadres wordt opgeslagen voor inloggen en synchronisatie van abonnementen. Je kunt je account op elk moment definitief verwijderen via het tabblad Account.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Snel, privé, ononderbroken internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Log in met Google zodat de Pro-tijd van de video op je account wordt bewaard.</string>
     <string name="ui_video_unavailable">Er is nu geen video beschikbaar. Probeer het later opnieuw.</string>
     <string name="ui_reward_done">Klaar. Pro is 3 uur actief.</string>
-    <string name="ui_reward_need_full">Bekijk de hele video om de beloning te krijgen.</string>
+    <string name="ui_reward_need_full">Bekijk de advertenties tot het einde om de beloning te krijgen.</string>
     <string name="ui_2fa_code_label">Code van 6 cijfers</string>
     <string name="ui_2fa_copy_key">Sleutel kopiëren</string>
     <string name="ui_2fa_disable_body">Voer een code uit je authenticator-app in om verificatie in twee stappen uit te zetten.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Update beschikbaar</string>
     <string name="ui_update_available_body">Er staat een nieuwe versie van Freedom Network klaar.</string>
     <string name="ui_update_now">Bijwerken</string>
+    <string name="ui_ad_counter">Advertentie %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Beloning over %1$d s</string>
+    <string name="ui_ad_reward_ready">Beloning klaar</string>
+    <string name="ui_ad_more_info">Meer info</string>
+    <string name="ui_ad_close">Advertentie sluiten</string>
+    <string name="ui_ad_leave_title">Advertentie verlaten?</string>
+    <string name="ui_ad_leave_body">De advertentie is gepauzeerd. Als je nu weggaat, krijg je de Pro-beloning niet.</string>
+    <string name="ui_ad_keep_watching">Blijven kijken</string>
+    <string name="ui_ad_leave">Verlaten</string>
+    <string name="ui_price_soon">%1$s / maand · binnenkort</string>
 </resources>

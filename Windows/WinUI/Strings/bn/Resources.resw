@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>সংযোগ</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>শিল্ড</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>অ্যাকাউন্ট</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>সুরক্ষিত নয়</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>সুরক্ষা চালু করুন</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>সংযুক্ত নয়</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>সংযোগ করতে ক্লিক করুন</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>মোড</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>ব্লক এড়ানো</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>ফ্রি · এই কম্পিউটারে</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>পূর্ণ VPN</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>সব ট্রাফিক এনক্রিপ্ট করা</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>সময়</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>সংযোগ</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>পিং</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>সুরক্ষিত নয়</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>সংযোগ হচ্ছে…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>সুরক্ষিত</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>ট্রাফিক আটকানো</value></data>
+  <data name="PillError" xml:space="preserve"><value>সংযোগে ত্রুটি</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>সংযুক্ত নয়</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>সংযোগ হচ্ছে…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>সংযুক্ত</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>ট্রাফিক আটকানো</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>সংযোগ করতে ক্লিক করুন</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>আবার চেষ্টা করতে ক্লিক করুন</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>সাধারণত কয়েক সেকেন্ড লাগে।</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>Windows-এর প্রক্সি সেটিং মেনে চলে এমন অ্যাপে, যেমন আপনার ব্রাউজারে, ব্লক এড়ানো চালু আছে।</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>সার্ভারে পৌঁছানো যাচ্ছে না, তাই আপনার নিরাপত্তার জন্য ট্রাফিক আটকে রাখা হয়েছে।</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>সুরক্ষা চালু করুন</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>সুরক্ষা বন্ধ করুন</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>সংযোগ ইঞ্জিন পাওয়া যায়নি</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll ফাইলটি FreedomNetwork.exe-এর পাশে থাকা দরকার। পুরো ফোল্ডারটি আবার আনজিপ করুন।</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>পূর্ণ VPN-এর জন্য Pro লাগবে</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>এই অ্যাকাউন্টে Freedom Free আছে। ফোনের অ্যাপে একটি ছোট বিজ্ঞাপন দেখে বিনামূল্যে Pro পেতে পারেন, অথবা ব্লক এড়ানো বেছে নিন।</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>সংযোগ করা যায়নি</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>ইঞ্জিন চালু হয়নি।</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>ইঞ্জিন থেকে কোনো সাড়া নেই</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>আবার চেষ্টা করুন। বারবার হলে অ্যাপটি আবার চালু করুন।</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>Windows-এর প্রক্সি সেটিং বদলানো যায়নি</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>সম্ভবত প্রতিষ্ঠানের কোনো নীতির কারণে। এই কম্পিউটারের অ্যাপগুলো Freedom Network দিয়ে যাচ্ছে না।</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>শিল্ড</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>এখনকার সুরক্ষা</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>সব সুরক্ষা চালু আছে।</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>কিছু সুরক্ষা বন্ধ আছে।</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>সুরক্ষা</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>বিজ্ঞাপন ও ট্র্যাকার ব্লকার</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>সব অ্যাপে বিজ্ঞাপন ও ট্র্যাকারের ঠিকানা ব্লক করে</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>এনক্রিপ্ট করা DNS</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>আপনি কোন ঠিকানা খুঁজছেন, তা আপনার প্রোভাইডার দেখতে পায় না</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>WebRTC লিক সুরক্ষা</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>কলের সময় আপনার আসল IP লুকায়</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>VPN ছাড়া ট্রাফিক ব্লক করুন</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>সংযোগ বিচ্ছিন্ন হলে তা ফিরে না আসা পর্যন্ত ইন্টারনেট বন্ধ থাকে</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>সংযুক্ত হলেই সুরক্ষাগুলো কাজ শুরু করে।</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>অ্যাকাউন্ট</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>সাইন ইন করা নেই</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>এখানেও Pro ব্যবহার করতে Google দিয়ে সাইন ইন করুন।</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>সাইন ইন করা আছে</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Google দিয়ে সাইন ইন করুন</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>ব্রাউজারে সাইন ইন শেষ করুন…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>এই বিল্ডে Google সাইন ইন এখনো চালু হয়নি।</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>সাইন আউট</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro চালু আছে</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>{0} পর্যন্ত Freedom Pro</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>পেমেন্ট শীঘ্রই আসছে। আপাতত আপনার ফোনে Freedom Network-এ একটি ছোট বিজ্ঞাপন দেখে Pro পেতে পারেন। এখানে একই Google অ্যাকাউন্ট দিয়ে সাইন ইন করলে এই কম্পিউটারেও কাজ করবে।</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>এই কম্পিউটারে পূর্ণ VPN প্রস্তুত।</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>সক্রিয়</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>আপনার সেশন শেষ হয়েছে। আবার সাইন ইন করুন।</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>সার্ভারে পৌঁছানো যায়নি। আপনার ইন্টারনেট সংযোগ দেখুন।</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>ব্রাউজার খোলেনি।</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>সাইন ইন বাতিল হয়েছে বা খুব বেশি সময় লেগেছে।</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google সাইন ইন শেষ করেনি। আবার চেষ্টা করুন।</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>আপনি সাইন ইন করেছেন</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>এই ট্যাবটি বন্ধ করে Freedom Network-এ ফিরে যেতে পারেন।</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>সাইন ইন শেষ হয়নি</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Freedom Network-এ ফিরে গিয়ে আবার চেষ্টা করুন।</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>দুই ধাপের যাচাই</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>আপনার অথেন্টিকেটর অ্যাপ থেকে ৬ সংখ্যার কোড দিন।</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>এই কোডটি কাজ করেনি। বর্তমান কোডটি দিন।</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>নিশ্চিত করুন</value></data>
+  <data name="Cancel" xml:space="preserve"><value>বাতিল</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>Pro টানেল পাওয়া যায়নি</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>পূর্ণ VPN-এর জন্য সাইন ইন করুন</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>পূর্ণ VPN আপনার Pro অ্যাকাউন্ট ব্যবহার করে। অ্যাকাউন্ট পেজে সাইন ইন করুন।</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>Pro টানেল পাওয়া যায়নি</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>সার্ভার এই অ্যাকাউন্টের জন্য কোনো টানেল দেয়নি।</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>Windows-এর প্রক্সি সেটিং মেনে চলে এমন অ্যাপে, যেমন আপনার ব্রাউজারে, পূর্ণ VPN চালু আছে।</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>সাবস্ক্রিপশন প্ল্যান</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>সক্রিয় প্ল্যান</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / মাস · শীঘ্রই আসছে</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>সর্বোচ্চ ৪টি ডিভাইস</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>লিক সুরক্ষা</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>নিরবচ্ছিন্ন সংযোগ</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>হুমকি থেকে সুরক্ষা</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>{0}টি পরিচিত ম্যালওয়্যার, বটনেট ও ফিশিং ঠিকানা ব্লক করা হচ্ছে। প্রতিদিন আপডেট হয়।</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>বিপজ্জনক ঠিকানার দৈনিক তালিকা আনা হচ্ছে...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>বিজ্ঞাপন ও ট্র্যাকার ব্লকারের সাথে চালু হয়।</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>চালু</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>আপনার ফোন দিয়ে সাইন ইন করুন</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>আপনার ফোন দিয়ে সাইন ইন করুন</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>আপনার ফোনে Freedom Network খুলুন, অ্যাকাউন্ট › নিরাপত্তা ও ডিভাইস › কম্পিউটারে সাইন ইন করুন-এ যান এবং এই কোডটি লিখুন।</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>আপনার ফোনের অপেক্ষায়…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>সাইন ইন হয়েছে। এই কম্পিউটার এখন আপনার অ্যাকাউন্টে যুক্ত।</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>কোডের মেয়াদ শেষ। নতুন কোড নিয়ে আবার চেষ্টা করুন।</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>অ্যাডমিন</value></data>
+</root>

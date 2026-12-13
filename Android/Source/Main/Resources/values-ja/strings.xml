@@ -121,7 +121,7 @@
     <string name="auth_terms_required">続行するには、利用規約とプライバシーポリシーに同意してください。</string>
     <string name="auth_terms_link">利用規約</string>
     <string name="auth_privacy_link">プライバシーポリシー</string>
-    <string name="auth_terms_body">Freedom Network を利用することで、関連法令を遵守し、サービスを悪用せず（スパム、DDoS、不正アクセス）、アカウントを安全に管理することに同意したものとみなされます。Freedom Free は無料です。Freedom Pro および Freedom Max のサブスクリプションは Google Play で管理されます。不正利用が検出された場合、アカウントが停止されることがあります。</string>
+    <string name="auth_terms_body">Freedom Network を利用することで、関連法令を遵守し、サービスを悪用せず（スパム、DDoS、不正アクセス）、アカウントを安全に管理することに同意したものとみなされます。Freedom Free は無料です。Freedom Pro のサブスクリプションは Google Play で管理されます。不正利用が検出された場合、アカウントが停止されることがあります。</string>
     <string name="auth_privacy_body">Freedom Network はログを保持しません。閲覧履歴、DNS クエリ、アクセスしたアドレスの収集・保存は行いません。ログインとサブスクリプションの同期のため、メールアドレスのみを保存します。アカウントは「アカウント」タブからいつでも完全に削除できます。</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">高速で安全、途切れないインターネット</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">動画で得たPro時間をアカウントに保存するため、Googleでログインしてください。</string>
     <string name="ui_video_unavailable">現在視聴できる動画がありません。後でもう一度お試しください。</string>
     <string name="ui_reward_done">完了しました。Proが3時間有効です。</string>
-    <string name="ui_reward_need_full">特典を受け取るには動画を最後までご覧ください。</string>
+    <string name="ui_reward_need_full">特典を受け取るには広告を最後までご覧ください。</string>
     <string name="ui_2fa_code_label">6桁のコード</string>
     <string name="ui_2fa_copy_key">キーをコピー</string>
     <string name="ui_2fa_disable_body">2段階認証をオフにするには、認証アプリのコードを入力してください。</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">アップデートがあります</string>
     <string name="ui_update_available_body">Freedom Network の新しいバージョンが利用できます。</string>
     <string name="ui_update_now">アップデート</string>
+    <string name="ui_ad_counter">広告 %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">特典まで%1$d秒</string>
+    <string name="ui_ad_reward_ready">特典を受け取れます</string>
+    <string name="ui_ad_more_info">詳細</string>
+    <string name="ui_ad_close">広告を閉じる</string>
+    <string name="ui_ad_leave_title">広告を終了しますか？</string>
+    <string name="ui_ad_leave_body">広告は一時停止中です。今終了すると、Proの特典を受け取れません。</string>
+    <string name="ui_ad_keep_watching">視聴を続ける</string>
+    <string name="ui_ad_leave">終了する</string>
+    <string name="ui_price_soon">%1$s/月・近日提供</string>
 </resources>

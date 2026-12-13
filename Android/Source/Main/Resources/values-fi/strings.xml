@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Jatka hyväksymällä käyttöehdot ja tietosuojakäytäntö.</string>
     <string name="auth_terms_link">Käyttöehdot</string>
     <string name="auth_privacy_link">Tietosuojakäytäntö</string>
-    <string name="auth_terms_body">Käyttämällä Freedom Networkia sitoudut noudattamaan voimassa olevia lakeja, olemaan käyttämättä palvelua väärin (roskaposti, DDoS, luvaton pääsy) ja pitämään tilisi turvassa. Freedom Free on ilmainen; Freedom Pro- ja Freedom Max -tilauksia hallitaan Google Playn kautta. Tilit voidaan jäädyttää, jos väärinkäyttöä havaitaan.</string>
+    <string name="auth_terms_body">Käyttämällä Freedom Networkia sitoudut noudattamaan voimassa olevia lakeja, olemaan käyttämättä palvelua väärin (roskaposti, DDoS, luvaton pääsy) ja pitämään tilisi turvassa. Freedom Free on ilmainen; Freedom Pro -tilauksia hallitaan Google Playn kautta. Tilit voidaan jäädyttää, jos väärinkäyttöä havaitaan.</string>
     <string name="auth_privacy_body">Freedom Network ei säilytä lokeja: emme kerää tai tallenna selaushistoriaasi, DNS-kyselyitäsi tai vierailtuja osoitteita. Vain sähköpostiosoitteesi tallennetaan kirjautumista ja tilauksen synkronointia varten. Voit poistaa tilisi pysyvästi milloin tahansa Tili-välilehdeltä.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Nopea, yksityinen ja katkeamaton internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Kirjaudu Googlella, jotta videosta saatu Pro-aika tallentuu tilillesi.</string>
     <string name="ui_video_unavailable">Videota ei ole nyt saatavilla. Yritä myöhemmin uudelleen.</string>
     <string name="ui_reward_done">Valmis. Pro on käytössä 3 tuntia.</string>
-    <string name="ui_reward_need_full">Katso koko video saadaksesi palkinnon.</string>
+    <string name="ui_reward_need_full">Katso mainokset loppuun saadaksesi palkinnon.</string>
     <string name="ui_2fa_code_label">6-numeroinen koodi</string>
     <string name="ui_2fa_copy_key">Kopioi avain</string>
     <string name="ui_2fa_disable_body">Poista kaksivaiheinen vahvistus käytöstä antamalla todennussovelluksesi koodi.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Päivitys saatavilla</string>
     <string name="ui_update_available_body">Freedom Networkin uusi versio on valmis.</string>
     <string name="ui_update_now">Päivitä</string>
+    <string name="ui_ad_counter">Mainos %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Palkinto %1$d s kuluttua</string>
+    <string name="ui_ad_reward_ready">Palkinto valmis</string>
+    <string name="ui_ad_more_info">Lisätietoja</string>
+    <string name="ui_ad_close">Sulje mainos</string>
+    <string name="ui_ad_leave_title">Poistutko mainoksesta?</string>
+    <string name="ui_ad_leave_body">Mainos on keskeytetty. Jos poistut nyt, et saa Pro-palkintoa.</string>
+    <string name="ui_ad_keep_watching">Jatka katsomista</string>
+    <string name="ui_ad_leave">Poistu</string>
+    <string name="ui_price_soon">%1$s / kk · tulossa pian</string>
 </resources>

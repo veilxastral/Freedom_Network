@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Para magpatuloy, tanggapin ang Mga Tuntunin sa Paggamit at Patakaran sa Privacy.</string>
     <string name="auth_terms_link">Mga Tuntunin sa Paggamit</string>
     <string name="auth_privacy_link">Patakaran sa Privacy</string>
-    <string name="auth_terms_body">Sa paggamit ng Freedom Network, sumasang-ayon kang sundin ang mga naaangkop na batas, huwag abusuhin ang serbisyo (spam, DDoS, hindi awtorisadong pag-access) at panatilihing ligtas ang iyong account. Libre ang Freedom Free; ang mga subscription ng Freedom Pro at Freedom Max ay pinamamahalaan sa pamamagitan ng Google Play. Maaaring masuspinde ang mga account kapag may nakitang pang-aabuso.</string>
+    <string name="auth_terms_body">Sa paggamit ng Freedom Network, sumasang-ayon kang sundin ang mga naaangkop na batas, huwag abusuhin ang serbisyo (spam, DDoS, hindi awtorisadong pag-access) at panatilihing ligtas ang iyong account. Libre ang Freedom Free; ang mga subscription ng Freedom Pro ay pinamamahalaan sa pamamagitan ng Google Play. Maaaring masuspinde ang mga account kapag may nakitang pang-aabuso.</string>
     <string name="auth_privacy_body">Walang itinatabi na log ang Freedom Network: hindi namin kinokolekta o iniimbak ang iyong kasaysayan sa pagba-browse, mga DNS query o mga binisitang address. Ang email address mo lang ang iniimbak para sa pag-sign in at pag-sync ng subscription. Maaari mong permanenteng burahin ang iyong account anumang oras mula sa tab na Account.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Mabilis, pribado, tuloy-tuloy na internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Mag-sign in gamit ang Google para ma-save sa account mo ang Pro time mula sa video.</string>
     <string name="ui_video_unavailable">Walang available na video ngayon. Subukan ulit mamaya.</string>
     <string name="ui_reward_done">Tapos na. Aktibo ang Pro nang 3 oras.</string>
-    <string name="ui_reward_need_full">Panoorin ang buong video para makuha ang reward.</string>
+    <string name="ui_reward_need_full">Panoorin ang mga ad hanggang dulo para makuha ang reward.</string>
     <string name="ui_2fa_code_label">6-digit na code</string>
     <string name="ui_2fa_copy_key">Kopyahin ang key</string>
     <string name="ui_2fa_disable_body">Ilagay ang code mula sa iyong authenticator app para i-off ang 2-step na pag-verify.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">May update</string>
     <string name="ui_update_available_body">Handa na ang bagong bersyon ng Freedom Network.</string>
     <string name="ui_update_now">I-update</string>
+    <string name="ui_ad_counter">Ad %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Reward sa loob ng %1$d s</string>
+    <string name="ui_ad_reward_ready">Handa na ang reward</string>
+    <string name="ui_ad_more_info">Alamin pa</string>
+    <string name="ui_ad_close">Isara ang ad</string>
+    <string name="ui_ad_leave_title">Aalis sa ad?</string>
+    <string name="ui_ad_leave_body">Naka-pause ang ad. Kapag umalis ka ngayon, hindi mo makukuha ang Pro reward.</string>
+    <string name="ui_ad_keep_watching">Ituloy ang panonood</string>
+    <string name="ui_ad_leave">Umalis</string>
+    <string name="ui_price_soon">%1$s / buwan · malapit na</string>
 </resources>

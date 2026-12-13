@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Ak chcete pokračovať, prijmite Podmienky používania a Zásady ochrany osobných údajov.</string>
     <string name="auth_terms_link">Podmienky používania</string>
     <string name="auth_privacy_link">Zásady ochrany osobných údajov</string>
-    <string name="auth_terms_body">Používaním Freedom Network súhlasíte s dodržiavaním platných zákonov, nezneužívaním služby (spam, DDoS, neoprávnený prístup) a ochranou svojho účtu. Freedom Free je zadarmo; predplatné Freedom Pro a Freedom Max sa spravuje cez Google Play. Pri zistení zneužitia môže byť účet pozastavený.</string>
+    <string name="auth_terms_body">Používaním Freedom Network súhlasíte s dodržiavaním platných zákonov, nezneužívaním služby (spam, DDoS, neoprávnený prístup) a ochranou svojho účtu. Freedom Free je zadarmo; predplatné Freedom Pro sa spravuje cez Google Play. Pri zistení zneužitia môže byť účet pozastavený.</string>
     <string name="auth_privacy_body">Freedom Network nevedie záznamy: nezbierame ani neukladáme históriu prehliadania, DNS dopyty ani navštívené adresy. Ukladá sa iba vaša e-mailová adresa na prihlásenie a synchronizáciu predplatného. Účet môžete kedykoľvek natrvalo odstrániť na karte Účet.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Rýchly, súkromný internet bez prerušenia</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Prihláste sa cez Google, aby sa čas Pro z videa uložil do vášho účtu.</string>
     <string name="ui_video_unavailable">Teraz nie je dostupné žiadne video. Skúste to neskôr.</string>
     <string name="ui_reward_done">Hotovo. Pro je aktívne na 3 hodiny.</string>
-    <string name="ui_reward_need_full">Pozrite si celé video, aby ste získali odmenu.</string>
+    <string name="ui_reward_need_full">Pozrite si reklamy až do konca, aby ste získali odmenu.</string>
     <string name="ui_2fa_code_label">6-miestny kód</string>
     <string name="ui_2fa_copy_key">Kopírovať kľúč</string>
     <string name="ui_2fa_disable_body">Dvojstupňové overenie vypnete zadaním kódu z overovacej aplikácie.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Je dostupná aktualizácia</string>
     <string name="ui_update_available_body">Nová verzia Freedom Network je pripravená.</string>
     <string name="ui_update_now">Aktualizovať</string>
+    <string name="ui_ad_counter">Reklama %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Odmena o %1$d s</string>
+    <string name="ui_ad_reward_ready">Odmena je pripravená</string>
+    <string name="ui_ad_more_info">Viac informácií</string>
+    <string name="ui_ad_close">Zavrieť reklamu</string>
+    <string name="ui_ad_leave_title">Opustiť reklamu?</string>
+    <string name="ui_ad_leave_body">Reklama je pozastavená. Ak teraz odídete, odmenu Pro nedostanete.</string>
+    <string name="ui_ad_keep_watching">Pokračovať v sledovaní</string>
+    <string name="ui_ad_leave">Odísť</string>
+    <string name="ui_price_soon">%1$s / mesiac · čoskoro</string>
 </resources>

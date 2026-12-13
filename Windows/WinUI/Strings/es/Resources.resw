@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Conexión</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Escudo</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="StatusUnprotected.Text" xml:space="preserve"><value>Sin protección</value></data>
+  <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Activar protección</value></data>
+  <data name="NotConnected.Text" xml:space="preserve"><value>No conectado</value></data>
+  <data name="ClickToConnect.Text" xml:space="preserve"><value>Haz clic para conectar</value></data>
+  <data name="SectionMode.Text" xml:space="preserve"><value>Modo</value></data>
+  <data name="ModeBypass.Text" xml:space="preserve"><value>Desbloqueo</value></data>
+  <data name="ModeBypassSub.Text" xml:space="preserve"><value>Gratis · en este ordenador</value></data>
+  <data name="ModeVpn.Text" xml:space="preserve"><value>VPN completa</value></data>
+  <data name="ModeVpnSub.Text" xml:space="preserve"><value>Todo el tráfico cifrado</value></data>
+  <data name="StatTime.Text" xml:space="preserve"><value>Tiempo</value></data>
+  <data name="StatConnections.Text" xml:space="preserve"><value>Conexiones</value></data>
+  <data name="StatPing.Text" xml:space="preserve"><value>Ping</value></data>
+  <data name="PillUnprotected" xml:space="preserve"><value>Sin protección</value></data>
+  <data name="PillConnecting" xml:space="preserve"><value>Conectando…</value></data>
+  <data name="PillProtected" xml:space="preserve"><value>Protegido</value></data>
+  <data name="PillLocked" xml:space="preserve"><value>Tráfico bloqueado</value></data>
+  <data name="PillError" xml:space="preserve"><value>Error de conexión</value></data>
+  <data name="HeadNotConnected" xml:space="preserve"><value>No conectado</value></data>
+  <data name="HeadConnecting" xml:space="preserve"><value>Conectando…</value></data>
+  <data name="HeadConnected" xml:space="preserve"><value>Conectado</value></data>
+  <data name="HeadLocked" xml:space="preserve"><value>Tráfico bloqueado</value></data>
+  <data name="SubConnect" xml:space="preserve"><value>Haz clic para conectar</value></data>
+  <data name="SubRetry" xml:space="preserve"><value>Haz clic para volver a intentarlo</value></data>
+  <data name="SubConnecting" xml:space="preserve"><value>Suele tardar unos segundos.</value></data>
+  <data name="SubConnected" xml:space="preserve"><value>El desbloqueo está activo en las apps que siguen la configuración de proxy de Windows, como tus navegadores.</value></data>
+  <data name="SubLocked" xml:space="preserve"><value>No se puede contactar con el servidor, así que el tráfico se retiene para protegerte.</value></data>
+  <data name="PowerConnect" xml:space="preserve"><value>Activar protección</value></data>
+  <data name="PowerDisconnect" xml:space="preserve"><value>Desactivar protección</value></data>
+  <data name="EngineMissingTitle" xml:space="preserve"><value>Falta el motor de conexión</value></data>
+  <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll debe estar junto a FreedomNetwork.exe. Vuelve a descomprimir la carpeta completa.</value></data>
+  <data name="NeedsProTitle" xml:space="preserve"><value>La VPN completa requiere Pro</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Esta cuenta tiene Freedom Free. Puedes obtener Pro gratis viendo un anuncio corto en la app del móvil, o elegir Desbloqueo.</value></data>
+  <data name="ConnectFailedTitle" xml:space="preserve"><value>No se pudo conectar</value></data>
+  <data name="ConnectFailedMessage" xml:space="preserve"><value>El motor se negó a iniciarse.</value></data>
+  <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>El motor no responde</value></data>
+  <data name="ConnectNoAnswerMessage" xml:space="preserve"><value>Inténtalo de nuevo. Si sigue pasando, reinicia la app.</value></data>
+  <data name="ProxyLockedTitle" xml:space="preserve"><value>No se pudo cambiar la configuración de proxy de Windows</value></data>
+  <data name="ProxyLockedMessage" xml:space="preserve"><value>Probablemente por una política de la empresa. Las apps de este ordenador no pasan por Freedom Network.</value></data>
+  <data name="NavShieldTitle.Text" xml:space="preserve"><value>Escudo</value></data>
+  <data name="ShieldCardTitle.Text" xml:space="preserve"><value>Protección actual</value></data>
+  <data name="ShieldAllOn" xml:space="preserve"><value>Todas las protecciones están activas.</value></data>
+  <data name="ShieldSomeOff" xml:space="preserve"><value>Algunas protecciones están desactivadas.</value></data>
+  <data name="SectionProtection.Text" xml:space="preserve"><value>Protección</value></data>
+  <data name="Blocker.Text" xml:space="preserve"><value>Bloqueador de anuncios y rastreadores</value></data>
+  <data name="BlockerSub.Text" xml:space="preserve"><value>Bloquea direcciones de anuncios y rastreadores en todas las apps</value></data>
+  <data name="SecureDns.Text" xml:space="preserve"><value>DNS cifrado</value></data>
+  <data name="SecureDnsSub.Text" xml:space="preserve"><value>Tu proveedor no puede ver qué direcciones consultas</value></data>
+  <data name="WebRtc.Text" xml:space="preserve"><value>Protección contra fugas de WebRTC</value></data>
+  <data name="WebRtcSub.Text" xml:space="preserve"><value>Oculta tu IP real en las llamadas</value></data>
+  <data name="KillSwitch.Text" xml:space="preserve"><value>Bloquear tráfico sin la VPN</value></data>
+  <data name="KillSwitchSub.Text" xml:space="preserve"><value>Si se cae la conexión, internet se detiene hasta que vuelva</value></data>
+  <data name="ShieldNote.Text" xml:space="preserve"><value>Las protecciones empiezan a funcionar cuando te conectas.</value></data>
+  <data name="NavAccountTitle.Text" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="SignedOutTitle" xml:space="preserve"><value>No has iniciado sesión</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Inicia sesión con Google para usar Pro también aquí.</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Sesión iniciada</value></data>
+  <data name="GoogleSignIn" xml:space="preserve"><value>Iniciar sesión con Google</value></data>
+  <data name="SignInWaiting" xml:space="preserve"><value>Termina de iniciar sesión en tu navegador…</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>El inicio de sesión con Google aún no está activado en esta versión.</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
+  <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro está activo</value></data>
+  <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro hasta {0}</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Los pagos llegarán pronto. Por ahora puedes obtener Pro viendo un anuncio corto en Freedom Network en tu móvil. Inicia sesión aquí con la misma cuenta de Google y también funcionará en este ordenador.</value></data>
+  <data name="ProNoteActive" xml:space="preserve"><value>La VPN completa está lista en este ordenador.</value></data>
+  <data name="PlanActive2.Text" xml:space="preserve"><value>Activo</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Tu sesión ha caducado. Vuelve a iniciar sesión.</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>No se pudo conectar con el servidor. Comprueba tu conexión a internet.</value></data>
+  <data name="BrowserFailed" xml:space="preserve"><value>El navegador no se abrió.</value></data>
+  <data name="SignInCancelled" xml:space="preserve"><value>El inicio de sesión se canceló o tardó demasiado.</value></data>
+  <data name="GoogleFailed" xml:space="preserve"><value>Google no completó el inicio de sesión. Inténtalo de nuevo.</value></data>
+  <data name="BrowserDoneTitle" xml:space="preserve"><value>Has iniciado sesión</value></data>
+  <data name="BrowserDoneText" xml:space="preserve"><value>Puedes cerrar esta pestaña y volver a Freedom Network.</value></data>
+  <data name="BrowserFailTitle" xml:space="preserve"><value>No se completó el inicio de sesión</value></data>
+  <data name="BrowserFailText" xml:space="preserve"><value>Vuelve a Freedom Network e inténtalo de nuevo.</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Verificación en dos pasos</value></data>
+  <data name="TotpBody" xml:space="preserve"><value>Introduce el código de 6 dígitos de tu app de autenticación.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>Ese código no ha funcionado. Introduce el código actual.</value></data>
+  <data name="TotpConfirm" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="NoTicket" xml:space="preserve"><value>No se pudo obtener el túnel Pro</value></data>
+  <data name="NeedsSignInTitle" xml:space="preserve"><value>Inicia sesión para usar la VPN completa</value></data>
+  <data name="NeedsSignInMessage" xml:space="preserve"><value>La VPN completa usa tu cuenta Pro. Inicia sesión en la página Cuenta.</value></data>
+  <data name="NoTicketTitle" xml:space="preserve"><value>No se pudo obtener el túnel Pro</value></data>
+  <data name="NoTicketMessage" xml:space="preserve"><value>El servidor no asignó ningún túnel a esta cuenta.</value></data>
+  <data name="SubConnectedPro" xml:space="preserve"><value>La VPN completa está activa en las apps que siguen la configuración de proxy de Windows, como tus navegadores.</value></data>
+  <data name="PlansTitle.Text" xml:space="preserve"><value>Planes de suscripción</value></data>
+  <data name="PlanActive.Text" xml:space="preserve"><value>Plan activo</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / mes · próximamente</value></data>
+  <data name="FeatDevices.Text" xml:space="preserve"><value>Hasta 4 dispositivos</value></data>
+  <data name="FeatLeak.Text" xml:space="preserve"><value>Protección contra fugas</value></data>
+  <data name="FeatStable.Text" xml:space="preserve"><value>Conexión sin interrupciones</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Protección contra amenazas</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Bloqueando {0} direcciones conocidas de malware, botnets y phishing. Se actualiza a diario.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Obteniendo la lista diaria de direcciones peligrosas...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Se activa con el bloqueador de anuncios y rastreadores.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Activado</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Iniciar sesión con tu móvil</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Iniciar sesión con tu móvil</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>En tu móvil, abre Freedom Network, ve a Cuenta › Seguridad y dispositivos › Iniciar sesión en un ordenador e introduce este código.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Esperando a tu móvil…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Sesión iniciada. Este ordenador ya está vinculado a tu cuenta.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>El código ha caducado. Obtén uno nuevo e inténtalo de nuevo.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Administración</value></data>
+</root>

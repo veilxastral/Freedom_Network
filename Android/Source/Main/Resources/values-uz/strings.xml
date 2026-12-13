@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Davom etish uchun Foydalanish shartlari va Maxfiylik siyosatini qabul qiling.</string>
     <string name="auth_terms_link">Foydalanish shartlari</string>
     <string name="auth_privacy_link">Maxfiylik siyosati</string>
-    <string name="auth_terms_body">Freedom Network’dan foydalanib, amaldagi qonunlarga rioya qilishga, xizmatdan suiiste’mol qilmaslikka (spam, DDoS, ruxsatsiz kirish) va hisobingizni xavfsiz saqlashga rozilik bildirasiz. Freedom Free bepul; Freedom Pro va Freedom Max obunalari Google Play orqali boshqariladi. Suiiste’mol aniqlansa, hisoblar bloklanishi mumkin.</string>
+    <string name="auth_terms_body">Freedom Network’dan foydalanib, amaldagi qonunlarga rioya qilishga, xizmatdan suiiste’mol qilmaslikka (spam, DDoS, ruxsatsiz kirish) va hisobingizni xavfsiz saqlashga rozilik bildirasiz. Freedom Free bepul; Freedom Pro obunalari Google Play orqali boshqariladi. Suiiste’mol aniqlansa, hisoblar bloklanishi mumkin.</string>
     <string name="auth_privacy_body">Freedom Network jurnallar yuritmaydi: biz brauzer tarixingiz, DNS so‘rovlaringiz yoki tashrif buyurilgan manzillarni yig‘maymiz va saqlamaymiz. Faqat kirish va obunani sinxronlash uchun email manzilingiz saqlanadi. Hisobingizni istalgan vaqtda Hisob bo‘limidan butunlay o‘chirishingiz mumkin.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Tez, maxfiy, uzluksiz internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Videodan olingan Pro vaqti hisobingizda saqlanishi uchun Google orqali kiring.</string>
     <string name="ui_video_unavailable">Hozir video mavjud emas. Keyinroq urinib koʻring.</string>
     <string name="ui_reward_done">Tayyor. Pro 3 soat davomida faol.</string>
-    <string name="ui_reward_need_full">Mukofot olish uchun videoni oxirigacha koʻring.</string>
+    <string name="ui_reward_need_full">Mukofot olish uchun reklamalarni oxirigacha koʻring.</string>
     <string name="ui_2fa_code_label">6 xonali kod</string>
     <string name="ui_2fa_copy_key">Kalitni nusxalash</string>
     <string name="ui_2fa_disable_body">Ikki bosqichli tasdiqlashni oʻchirish uchun autentifikator ilovasidagi kodni kiriting.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Yangilanish bor</string>
     <string name="ui_update_available_body">Freedom Network’ning yangi versiyasi tayyor.</string>
     <string name="ui_update_now">Yangilash</string>
+    <string name="ui_ad_counter">Reklama %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">%1$d soniyadan soʻng mukofot</string>
+    <string name="ui_ad_reward_ready">Mukofot tayyor</string>
+    <string name="ui_ad_more_info">Batafsil</string>
+    <string name="ui_ad_close">Reklamani yopish</string>
+    <string name="ui_ad_leave_title">Reklamadan chiqasizmi?</string>
+    <string name="ui_ad_leave_body">Reklama pauzada. Hozir chiqsangiz, Pro mukofotini olmaysiz.</string>
+    <string name="ui_ad_keep_watching">Koʻrishda davom etish</string>
+    <string name="ui_ad_leave">Chiqish</string>
+    <string name="ui_price_soon">%1$s / oy · tez orada</string>
 </resources>

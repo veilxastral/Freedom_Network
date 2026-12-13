@@ -121,7 +121,7 @@
     <string name="auth_terms_required">A folytatáshoz fogadja el a Felhasználási feltételeket és az Adatvédelmi irányelveket.</string>
     <string name="auth_terms_link">Felhasználási feltételek</string>
     <string name="auth_privacy_link">Adatvédelmi irányelvek</string>
-    <string name="auth_terms_body">A Freedom Network használatával vállalja, hogy betartja a vonatkozó jogszabályokat, nem él vissza a szolgáltatással (spam, DDoS, jogosulatlan hozzáférés), és biztonságban tartja fiókját. A Freedom Free ingyenes; a Freedom Pro és Freedom Max előfizetéseket a Google Play kezeli. Visszaélés észlelése esetén a fiók felfüggeszthető.</string>
+    <string name="auth_terms_body">A Freedom Network használatával vállalja, hogy betartja a vonatkozó jogszabályokat, nem él vissza a szolgáltatással (spam, DDoS, jogosulatlan hozzáférés), és biztonságban tartja fiókját. A Freedom Free ingyenes; a Freedom Pro-előfizetéseket a Google Play kezeli. Visszaélés észlelése esetén a fiókok felfüggeszthetők.</string>
     <string name="auth_privacy_body">A Freedom Network nem vezet naplókat: nem gyűjtjük és nem tároljuk böngészési előzményeit, DNS-lekérdezéseit és meglátogatott címeit. Csak az e-mail-címét tároljuk a bejelentkezéshez és az előfizetés szinkronizálásához. Fiókját bármikor véglegesen törölheti a Fiók lapon.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Gyors, privát, megszakítás nélküli internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Jelentkezz be Google-lel, hogy a videóért kapott Pro idő a fiókodba kerüljön.</string>
     <string name="ui_video_unavailable">Most nincs elérhető videó. Próbáld újra később.</string>
     <string name="ui_reward_done">Kész. A Pro 3 órára aktív.</string>
-    <string name="ui_reward_need_full">Nézd végig a videót, hogy megkapd a jutalmat.</string>
+    <string name="ui_reward_need_full">Nézd végig a hirdetéseket, hogy megkapd a jutalmat.</string>
     <string name="ui_2fa_code_label">6 jegyű kód</string>
     <string name="ui_2fa_copy_key">Kulcs másolása</string>
     <string name="ui_2fa_disable_body">A kétlépcsős azonosítás kikapcsolásához add meg a hitelesítő alkalmazásod kódját.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Frissítés érhető el</string>
     <string name="ui_update_available_body">A Freedom Network új verziója elkészült.</string>
     <string name="ui_update_now">Frissítés</string>
+    <string name="ui_ad_counter">Hirdetés %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Jutalom %1$d mp múlva</string>
+    <string name="ui_ad_reward_ready">Jutalom kész</string>
+    <string name="ui_ad_more_info">További információ</string>
+    <string name="ui_ad_close">Hirdetés bezárása</string>
+    <string name="ui_ad_leave_title">Kilépsz a hirdetésből?</string>
+    <string name="ui_ad_leave_body">A hirdetés szünetel. Ha most kilépsz, nem kapod meg a Pro jutalmat.</string>
+    <string name="ui_ad_keep_watching">Tovább nézem</string>
+    <string name="ui_ad_leave">Kilépés</string>
+    <string name="ui_price_soon">%1$s / hó · hamarosan</string>
 </resources>
