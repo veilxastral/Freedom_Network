@@ -79,7 +79,7 @@
                                 <TextBlock Text="Freedom Free" Style="{StaticResource FnRowTitle}" />
                                 <TextBlock x:Uid="ModeBypassSub" Style="{StaticResource FnRowSub}" />
                             </StackPanel>
-                            <Border x:Name="FreeBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnGlassStrong}" CornerRadius="999" Padding="10,4">
+                            <Border x:Name="FreeBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnGlassStrong}" CornerRadius="12" Padding="10,4">
                                 <TextBlock x:Uid="PlanActive" FontSize="12" FontWeight="Medium" Foreground="{ThemeResource FnText2}" />
                             </Border>
                         </Grid>
@@ -112,7 +112,7 @@
                                     <TextBlock Text="Freedom Pro" Style="{StaticResource FnRowTitle}" FontSize="18" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <TextBlock x:Name="ProPrice" Grid.Column="1" x:Uid="ProPrice" FontSize="18" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{ThemeResource FnAccent}" />
-                                <Border x:Name="ProBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnAccentSoft}" CornerRadius="999" Padding="10,4" Visibility="Collapsed">
+                                <Border x:Name="ProBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnAccentSoft}" CornerRadius="12" Padding="10,4" Visibility="Collapsed">
                                     <TextBlock x:Uid="PlanActive2" FontSize="12" FontWeight="Medium" Foreground="{ThemeResource FnAccent}" />
                                 </Border>
                             </Grid>

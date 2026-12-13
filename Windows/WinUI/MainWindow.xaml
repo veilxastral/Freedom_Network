@@ -81,16 +81,16 @@
         </Grid>
 
         <!-- Floating glass tab bar. The gradient pill slides to the picked tab. -->
-        <Border x:Name="TabBar" Grid.Row="1" HorizontalAlignment="Center" Margin="0,4,0,12" Padding="5"
+        <Border x:Name="TabBar" Grid.Row="1" HorizontalAlignment="Center" Margin="0,4,0,8" Padding="5"
                 Background="{ThemeResource FnGlass}" BorderBrush="{ThemeResource FnGlassLine}" BorderThickness="1"
-                CornerRadius="999">
+                CornerRadius="26">
             <Grid x:Name="TabGrid" Width="408">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="999" Background="{StaticResource FnAccentGradient}">
+                <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="20" Background="{StaticResource FnAccentGradient}">
                     <Border.RenderTransform><TranslateTransform x:Name="TabIndicatorMove" /></Border.RenderTransform>
                 </Border>
                 <Button x:Name="TabConnectionButton" Grid.Column="0" Style="{StaticResource FnTabButton}" Tag="connection" Click="OnTabClick">

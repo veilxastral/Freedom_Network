@@ -103,7 +103,7 @@
                         <TextBlock x:Uid="ThreatTitle" Style="{StaticResource FnRowTitle}" />
                         <TextBlock x:Name="ThreatText" Style="{StaticResource FnRowSub}" />
                     </StackPanel>
-                    <Border x:Name="ThreatBadge" Grid.Column="2" VerticalAlignment="Center" CornerRadius="999" Padding="10,4"
+                    <Border x:Name="ThreatBadge" Grid.Column="2" VerticalAlignment="Center" CornerRadius="12" Padding="10,4"
                             Background="{ThemeResource FnAccentSoft}">
                         <TextBlock x:Name="ThreatBadgeText" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource FnAccent}" />
                     </Border>

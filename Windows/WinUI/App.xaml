@@ -148,8 +148,8 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Grid x:Name="Root" Background="Transparent" CornerRadius="999">
-                                <Border x:Name="Hover" Background="{ThemeResource FnGlassHover}" CornerRadius="999" Opacity="0" />
+                            <Grid x:Name="Root" Background="Transparent" CornerRadius="20">
+                                <Border x:Name="Hover" Background="{ThemeResource FnGlassHover}" CornerRadius="20" Opacity="0" />
                                 <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}"
                                                   Foreground="{TemplateBinding Foreground}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />

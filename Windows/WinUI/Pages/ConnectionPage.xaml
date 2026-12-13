@@ -45,7 +45,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
         <Grid HorizontalAlignment="Stretch">
-        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="22">
+        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="18">
             <StackPanel.ChildrenTransitions>
                 <TransitionCollection>
                     <EntranceThemeTransition IsStaggeringEnabled="True" FromHorizontalOffset="0" FromVerticalOffset="18" />
@@ -54,7 +54,7 @@
 
             <!-- Status pill -->
             <Border HorizontalAlignment="Center" Background="{ThemeResource FnGlass}" BorderBrush="{ThemeResource FnGlassLine}"
-                    BorderThickness="1" CornerRadius="999" Padding="14,7">
+                    BorderThickness="1" CornerRadius="16" Padding="14,7">
                 <StackPanel Orientation="Horizontal" Spacing="9">
                     <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{ThemeResource FnText3}" VerticalAlignment="Center" />
                     <TextBlock x:Name="StatusText" x:Uid="StatusUnprotected" FontSize="13" FontWeight="SemiBold"
@@ -63,7 +63,7 @@
             </Border>
 
             <!-- Power orb: glow, ripples, a turning gradient arc and the orb itself -->
-            <Grid Width="300" Height="300" HorizontalAlignment="Center">
+            <Grid Width="264" Height="264" HorizontalAlignment="Center">
                 <Ellipse x:Name="Halo" Opacity="0">
                     <Ellipse.Fill>
                         <RadialGradientBrush>
@@ -72,16 +72,16 @@
                         </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
-                <Ellipse x:Name="RippleOne" Width="176" Height="176" Stroke="{ThemeResource FnAccent}" StrokeThickness="2"
+                <Ellipse x:Name="RippleOne" Width="160" Height="160" Stroke="{ThemeResource FnAccent}" StrokeThickness="2"
                          Opacity="0" RenderTransformOrigin="0.5,0.5">
                     <Ellipse.RenderTransform><ScaleTransform x:Name="RippleOneScale" /></Ellipse.RenderTransform>
                 </Ellipse>
-                <Ellipse x:Name="RippleTwo" Width="176" Height="176" Stroke="{ThemeResource FnAccent}" StrokeThickness="2"
+                <Ellipse x:Name="RippleTwo" Width="160" Height="160" Stroke="{ThemeResource FnAccent}" StrokeThickness="2"
                          Opacity="0" RenderTransformOrigin="0.5,0.5">
                     <Ellipse.RenderTransform><ScaleTransform x:Name="RippleTwoScale" /></Ellipse.RenderTransform>
                 </Ellipse>
-                <Ellipse Width="212" Height="212" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1.5" />
-                <Ellipse x:Name="Arc" Width="212" Height="212" StrokeThickness="3" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Ellipse Width="196" Height="196" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1.5" />
+                <Ellipse x:Name="Arc" Width="196" Height="196" StrokeThickness="3" Opacity="0" RenderTransformOrigin="0.5,0.5">
                     <Ellipse.RenderTransform><RotateTransform x:Name="ArcTurn" /></Ellipse.RenderTransform>
                     <Ellipse.Stroke>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -92,11 +92,11 @@
                     </Ellipse.Stroke>
                 </Ellipse>
                 <Button x:Name="PowerButton" Style="{StaticResource FnBareButton}"
-                        Width="168" Height="168"
+                        Width="152" Height="152"
                         HorizontalAlignment="Center" VerticalAlignment="Center"
                         Click="OnPowerClick"
                         x:Uid="PowerButton">
-                    <Grid Width="168" Height="168">
+                    <Grid Width="152" Height="152">
                         <Ellipse x:Name="OrbFace" Fill="{ThemeResource FnGlassStrong}" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1" />
                         <Ellipse Margin="14" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1" Opacity="0.6" />
                         <FontIcon x:Name="PowerIcon" Glyph="&#xE7E8;" FontSize="48" Foreground="{ThemeResource FnText}" />
@@ -104,7 +104,7 @@
                 </Button>
             </Grid>
 
-            <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,-6,0,0">
+            <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,-14,0,0">
                 <TextBlock x:Name="HeadlineText" x:Uid="NotConnected" HorizontalAlignment="Center"
                            FontSize="26" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
                 <TextBlock x:Name="SubText" x:Uid="ClickToConnect" HorizontalAlignment="Center" TextAlignment="Center"
