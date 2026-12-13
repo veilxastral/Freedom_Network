@@ -38,7 +38,7 @@
   <data name="EngineMissingTitle" xml:space="preserve"><value>Bağlantı motoru bulunamadı</value></data>
   <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll, FreedomNetwork.exe ile aynı klasörde olmalı. Zip'in tamamını yeniden çıkar.</value></data>
   <data name="NeedsProTitle" xml:space="preserve"><value>Tam VPN için Pro gerekiyor</value></data>
-  <data name="NeedsProMessage" xml:space="preserve"><value>Bu hesap Freedom Free'de. Pro'yu telefondaki uygulamadan alabilir ya da Engel aşma'yı seçebilirsin.</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>Bu hesap Freedom Free'de. Telefondaki uygulamada kısa bir reklam izleyerek Pro'yu ücretsiz kazanabilir ya da Engel aşma'yı seçebilirsin.</value></data>
   <data name="ConnectFailedTitle" xml:space="preserve"><value>Bağlanılamadı</value></data>
   <data name="ConnectFailedMessage" xml:space="preserve"><value>Motor başlamayı reddetti.</value></data>
   <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>Motordan yanıt gelmedi</value></data>
@@ -70,7 +70,7 @@
   <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
   <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro etkin</value></data>
   <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro, {0} tarihine kadar</value></data>
-  <data name="ProNoteBuy" xml:space="preserve"><value>Pro'yu telefondaki Freedom Network uygulamasından alabilirsin. Burada aynı hesapla giriş yapınca bu bilgisayarda da açılır.</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Ödeme sistemi yakında açılıyor. Şimdilik telefondaki Freedom Network uygulamasında kısa bir reklam izleyerek Pro kazanabilirsin. Burada aynı Google hesabıyla giriş yapınca bu bilgisayarda da açılır.</value></data>
   <data name="ProNoteActive" xml:space="preserve"><value>Tam VPN bu bilgisayarda kullanıma hazır.</value></data>
   <data name="PlanActive2.Text" xml:space="preserve"><value>Etkin</value></data>
   <data name="SessionEnded" xml:space="preserve"><value>Oturumun sona erdi. Yeniden giriş yap.</value></data>
@@ -95,7 +95,7 @@
   <data name="SubConnectedPro" xml:space="preserve"><value>Tam VPN, tarayıcılar gibi Windows proxy ayarını izleyen uygulamalarda açık.</value></data>
   <data name="PlansTitle.Text" xml:space="preserve"><value>Abonelik planları</value></data>
   <data name="PlanActive.Text" xml:space="preserve"><value>Aktif plan</value></data>
-  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / ay</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / ay · yakında</value></data>
   <data name="FeatDevices.Text" xml:space="preserve"><value>4 cihaza kadar</value></data>
   <data name="FeatLeak.Text" xml:space="preserve"><value>Sızıntı koruması</value></data>
   <data name="FeatStable.Text" xml:space="preserve"><value>Kesintisiz bağlantı</value></data>

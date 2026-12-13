@@ -38,7 +38,7 @@
   <data name="EngineMissingTitle" xml:space="preserve"><value>Connection engine missing</value></data>
   <data name="EngineMissingMessage" xml:space="preserve"><value>freedom_win.dll should sit next to FreedomNetwork.exe. Unzip the whole folder again.</value></data>
   <data name="NeedsProTitle" xml:space="preserve"><value>Full VPN needs Pro</value></data>
-  <data name="NeedsProMessage" xml:space="preserve"><value>This account is on Freedom Free. You can get Pro in the phone app, or choose Block bypass.</value></data>
+  <data name="NeedsProMessage" xml:space="preserve"><value>This account is on Freedom Free. You can get Pro for free by watching a short ad in the phone app, or choose Block bypass.</value></data>
   <data name="ConnectFailedTitle" xml:space="preserve"><value>Couldn't connect</value></data>
   <data name="ConnectFailedMessage" xml:space="preserve"><value>The engine refused to start.</value></data>
   <data name="ConnectNoAnswerTitle" xml:space="preserve"><value>No answer from the engine</value></data>
@@ -70,7 +70,7 @@
   <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
   <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro is active</value></data>
   <data name="PlanProUntil" xml:space="preserve"><value>Freedom Pro until {0}</value></data>
-  <data name="ProNoteBuy" xml:space="preserve"><value>You can get Pro in Freedom Network on your phone. Sign in here with the same account and it works on this computer too.</value></data>
+  <data name="ProNoteBuy" xml:space="preserve"><value>Payments are coming soon. For now you can get Pro by watching a short ad in Freedom Network on your phone. Sign in here with the same Google account and it works on this computer too.</value></data>
   <data name="ProNoteActive" xml:space="preserve"><value>Full VPN is ready on this computer.</value></data>
   <data name="PlanActive2.Text" xml:space="preserve"><value>Active</value></data>
   <data name="SessionEnded" xml:space="preserve"><value>Your session ended. Sign in again.</value></data>
@@ -95,7 +95,7 @@
   <data name="SubConnectedPro" xml:space="preserve"><value>Full VPN is on for apps that follow Windows' proxy setting, like your browsers.</value></data>
   <data name="PlansTitle.Text" xml:space="preserve"><value>Subscription plans</value></data>
   <data name="PlanActive.Text" xml:space="preserve"><value>Active plan</value></data>
-  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / month</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2.99 / month · coming soon</value></data>
   <data name="FeatDevices.Text" xml:space="preserve"><value>Up to 4 devices</value></data>
   <data name="FeatLeak.Text" xml:space="preserve"><value>Leak protection</value></data>
   <data name="FeatStable.Text" xml:space="preserve"><value>Uninterrupted connection</value></data>

@@ -5888,7 +5888,7 @@ class FreedomVpnService : VpnService() {
         val notifText = when (settings.tunnelMode) {
             TunnelMode.CUSTOM_RELAY -> parsedRelay?.let { getString(R.string.notif_body_relay, it.label()) }
                 ?: getString(R.string.status_fail_closed)
-            TunnelMode.FREEDOM_CLOUD -> parsedRelay?.let { "Freedom Cloud · ${it.label()}" }
+            TunnelMode.FREEDOM_CLOUD -> parsedRelay?.let { "Freedom Pro · ${it.label()}" }
                 ?: getString(R.string.status_fail_closed)
             TunnelMode.DIRECT_DPI -> getString(R.string.notif_body_direct)
         }

@@ -115,7 +115,7 @@ internal object LegalTexts {
             ),
             LegalSection(
                 "Hesap açarsan tuttuklarımız",
-                "Hesap yalnızca Pro ve Freedom Cloud için gerekir. Hesabında şunları saklarız:",
+                "Hesap yalnızca Freedom Pro için gerekir. Hesabında şunları saklarız:",
                 listOf(
                     "E-posta adresin",
                     "E-postayla kaydolduysan parolanın Argon2id ile özetlenmiş hâli (parolanın kendisi saklanmaz)",
@@ -132,7 +132,7 @@ internal object LegalTexts {
             LegalSection(
                 "VPN izni",
                 "Uygulama, Android'in VpnService özelliğini yalnızca bağlantını şifrelemek, DPI engellerini aşmak ve " +
-                    "seçtiğin modda trafiğini Freedom Cloud sunucularına taşımak için kullanır. Diğer uygulamaların " +
+                    "seçtiğin modda trafiğini Freedom Network sunucularına taşımak için kullanır. Diğer uygulamaların " +
                     "içeriğini okumaz veya satmaz.",
             ),
             LegalSection(
@@ -199,7 +199,7 @@ internal object LegalTexts {
             ),
             LegalSection(
                 "Account data",
-                "An account is only needed for Pro and Freedom Cloud. We store:",
+                "An account is only needed for Freedom Pro. We store:",
                 listOf(
                     "Your email address",
                     "A password hash (Argon2id) if you signed up with email; never the password itself",
@@ -216,7 +216,7 @@ internal object LegalTexts {
             LegalSection(
                 "VPN permission",
                 "The app uses Android's VpnService only to encrypt your connection, get around DPI blocking and, in the " +
-                    "mode you choose, carry your traffic to Freedom Cloud servers.",
+                    "mode you choose, carry your traffic to Freedom Network servers.",
             ),
             LegalSection(
                 "Ads",
@@ -256,7 +256,7 @@ internal object LegalTexts {
             LegalSection(
                 "Hizmet",
                 "Freedom Network, internet engellerini aşmak ve bağlantını korumak için bir uygulama ve buna bağlı " +
-                    "sunucu hizmetleridir. Free sürüm cihazında çalışır. Pro sürüm Freedom Cloud sunucuları üzerinden " +
+                    "sunucu hizmetleridir. Free sürüm cihazında çalışır. Pro sürüm Freedom Network sunucuları üzerinden " +
                     "şifreli tünel sağlar.",
             ),
             LegalSection(
@@ -315,7 +315,7 @@ internal object LegalTexts {
             LegalSection(
                 "Service",
                 "An app and related server services to get around internet blocking and protect your connection. Free " +
-                    "runs on your device; Pro provides an encrypted tunnel through Freedom Cloud servers.",
+                    "runs on your device; Pro provides an encrypted tunnel through Freedom Network servers.",
             ),
             LegalSection(
                 "Rewarded ads",

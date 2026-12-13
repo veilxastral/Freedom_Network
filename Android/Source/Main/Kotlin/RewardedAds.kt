@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +51,30 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import android.graphics.drawable.ColorDrawable
+import android.view.WindowManager
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 data class AdSlotConfig(
     val enabled: Boolean = false,
@@ -62,7 +85,35 @@ data class AdSlotConfig(
     val rewardMinutes: Int = 180,
     val dailyCap: Int = 3,
     val minWatchSecs: Int = 28,
-)
+    /** Every promo video the server rotates through; [promoVideoUrl] is where this watch starts. */
+    val promoVideos: List<String> = emptyList(),
+    /** How many ads play back to back for one reward ("Ad 1/2", "Ad 2/2"). */
+    val videosPerWatch: Int = DEFAULT_VIDEOS_PER_WATCH,
+) {
+    /**
+     * The videos of one watch: [promoVideoUrl] first, then the next ones of [promoVideos] in
+     * turn, without repeats. Only https addresses are played.
+     */
+    fun playlist(fallbackFirst: String = ""): List<String> {
+        val all = promoVideos.filter { it.startsWith("https://") }.distinct()
+        val first = promoVideoUrl.ifBlank { fallbackFirst }.takeIf { it.startsWith("https://") }
+            ?: all.firstOrNull()
+            ?: return emptyList()
+        val want = videosPerWatch.coerceIn(1, 5)
+        val out = mutableListOf(first)
+        val start = all.indexOf(first)
+        if (all.isNotEmpty()) {
+            for (k in 1..all.size) {
+                if (out.size >= want) break
+                val next = all[((if (start < 0) -1 else start) + k).mod(all.size)]
+                if (next !in out) out += next
+            }
+        }
+        return out
+    }
+}
+
+const val DEFAULT_VIDEOS_PER_WATCH = 2
 
 data class AdWatchSession(
     val session: String,
@@ -95,6 +146,10 @@ object RewardedAdsApi {
             rewardMinutes = o.optInt("reward_minutes", 180),
             dailyCap = o.optInt("daily_cap", 3),
             minWatchSecs = o.optInt("min_watch_secs", 28),
+            promoVideos = o.optJSONArray("promo_videos")?.let { arr ->
+                (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() }
+            }.orEmpty(),
+            videosPerWatch = o.optInt("videos_per_watch", DEFAULT_VIDEOS_PER_WATCH),
         )
     }
 
@@ -224,7 +279,7 @@ fun RewardedAdCard(
     val w = watching
     if (w != null) {
         PromoVideoDialog(
-            videoUrl = w.config.promoVideoUrl.ifBlank { c.promoVideoUrl },
+            videoUrls = w.config.playlist(c.promoVideoUrl).ifEmpty { c.playlist() },
             clickUrl = w.config.promoClickUrl.ifBlank { c.promoClickUrl },
             minWatchSecs = w.minWatchSecs,
             onFinished = { completed ->
@@ -248,77 +303,192 @@ fun RewardedAdCard(
 }
 
 /**
- * Full-screen promo player. Close is hidden until [minWatchSecs] of real playback; the
- * server separately checks that at least that much time passed between start and claim.
+ * Full-screen ad player for one reward. Plays [videoUrls] back to back ("Ad 1/2", "Ad 2/2"),
+ * cropped to fill the whole screen with the system bars hidden. Back or the close icon pauses
+ * the ad and asks before leaving; leaving early gives no reward. The server separately checks
+ * that at least [minWatchSecs] passed between start and claim.
  */
 @Composable
 fun PromoVideoDialog(
-    videoUrl: String,
+    videoUrls: List<String>,
     clickUrl: String,
     minWatchSecs: Int,
     onFinished: (completed: Boolean) -> Unit,
 ) {
     val context = LocalContext.current
+    val urls = remember(videoUrls) { videoUrls.filter { it.startsWith("https://") }.distinct() }
+    val total = urls.size.coerceAtLeast(1)
+
+    var index by remember { mutableIntStateOf(0) }
+    var endedCount by remember { mutableIntStateOf(0) }
+    var failedCount by remember { mutableIntStateOf(0) }
     var watched by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
-    var ended by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    val canClose = ended || failed || watched >= minWatchSecs
+    var paused by remember { mutableStateOf(false) }
+    var askLeave by remember { mutableStateOf(false) }
+    var posMs by remember { mutableIntStateOf(0) }
+    var durMs by remember { mutableIntStateOf(0) }
+    var aspect by remember { mutableFloatStateOf(9f / 16f) }
+    var player by remember { mutableStateOf<VideoView?>(null) }
+    var reported by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        while (!ended && !failed) {
-            delay(1000)
-            if (playing) watched += 1
+    val done = urls.isEmpty() || endedCount + failedCount >= urls.size
+    val allFailed = done && endedCount == 0
+    val completed = done && endedCount > 0 && watched >= minWatchSecs
+
+    fun finish(result: Boolean) {
+        if (reported) return
+        reported = true
+        onFinished(result)
+    }
+
+    fun advance(vv: VideoView) {
+        posMs = 0
+        durMs = 0
+        if (index + 1 < urls.size) {
+            index += 1
+            vv.setVideoURI(Uri.parse(urls[index]))
         }
     }
-    LaunchedEffect(ended) {
-        if (ended) onFinished(watched >= minWatchSecs)
+
+    fun pause() {
+        player?.pause()
+        playing = false
+        paused = true
+    }
+
+    fun resume() {
+        paused = false
+        askLeave = false
+        if (!done) {
+            player?.start()
+            playing = true
+        }
+    }
+
+    fun requestLeave() {
+        if (done) {
+            finish(completed)
+        } else if (askLeave) {
+            resume()
+        } else {
+            pause()
+            askLeave = true
+        }
+    }
+
+    // Seconds of real playback, and where the current ad is, for the progress segments.
+    LaunchedEffect(Unit) {
+        var tick = 0
+        while (true) {
+            delay(250)
+            val vv = player
+            if (vv != null && playing) {
+                posMs = vv.currentPosition
+                durMs = vv.duration.coerceAtLeast(0)
+                tick += 1
+                if (tick % 4 == 0) watched += 1
+            }
+        }
+    }
+    LaunchedEffect(done) {
+        if (done && !allFailed) finish(completed)
+    }
+
+    // Leaving the app pauses the ad; coming back carries on unless the leave question is open.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> if (!done) {
+                    player?.pause()
+                    playing = false
+                }
+                Lifecycle.Event.ON_RESUME -> if (!done && !paused && !askLeave) {
+                    player?.start()
+                    playing = player != null
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Dialog(
-        onDismissRequest = { if (canClose) onFinished(watched >= minWatchSecs) },
+        onDismissRequest = { requestLeave() },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            dismissOnBackPress = canClose,
+            dismissOnBackPress = true,
             dismissOnClickOutside = false,
+            decorFitsSystemWindows = false,
         ),
     ) {
-        Box(
+        val view = LocalView.current
+        DisposableEffect(view) {
+            val window = ((view as? DialogWindowProvider) ?: (view.parent as? DialogWindowProvider))?.window
+            if (window != null) {
+                window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+                window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
+                window.attributes = window.attributes.apply {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                }
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                WindowCompat.setDecorFitsSystemWindows(window, false)
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    hide(WindowInsetsCompat.Type.systemBars())
+                }
+            }
+            onDispose { }
+        }
+
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black),
+                .background(Color.Black)
+                .clipToBounds(),
         ) {
-            var player by remember { mutableStateOf<VideoView?>(null) }
+            // Crop to fill: the video keeps its shape and covers the whole screen.
+            val boxRatio = maxWidth / maxHeight
+            val videoW = if (boxRatio > aspect) maxWidth else maxHeight * aspect
+            val videoH = if (boxRatio > aspect) maxWidth / aspect else maxHeight
             AndroidView(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .requiredSize(videoW, videoH),
                 factory = { ctx ->
                     VideoView(ctx).apply {
                         setOnPreparedListener { mp: MediaPlayer ->
                             mp.isLooping = false
-                            playing = true
-                            start()
+                            if (mp.videoWidth > 0 && mp.videoHeight > 0) {
+                                aspect = mp.videoWidth.toFloat() / mp.videoHeight
+                            }
+                            durMs = mp.duration.coerceAtLeast(0)
+                            if (!paused && !askLeave) {
+                                start()
+                                playing = true
+                            }
                         }
                         setOnInfoListener { _, what, _ ->
                             when (what) {
                                 MediaPlayer.MEDIA_INFO_BUFFERING_START -> playing = false
-                                MediaPlayer.MEDIA_INFO_BUFFERING_END -> playing = true
+                                MediaPlayer.MEDIA_INFO_BUFFERING_END -> playing = !paused && !askLeave
                             }
                             false
                         }
                         setOnCompletionListener {
                             playing = false
-                            ended = true
+                            endedCount += 1
+                            advance(this)
                         }
                         setOnErrorListener { _, _, _ ->
                             playing = false
-                            failed = true
+                            failedCount += 1
+                            advance(this)
                             true
                         }
-                        if (videoUrl.startsWith("https://")) {
-                            setVideoURI(Uri.parse(videoUrl))
-                        } else {
-                            failed = true
-                        }
+                        urls.firstOrNull()?.let { setVideoURI(Uri.parse(it)) }
                         player = this
                     }
                 },
@@ -327,43 +497,90 @@ fun PromoVideoDialog(
                 onDispose { player?.stopPlayback() }
             }
 
+            // Top: one segment per ad, the ad count, the time left and the close icon.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.TopCenter)
-                    .padding(16.dp),
+                    .windowInsetsPadding(WindowInsets.displayCutout)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                LinearProgressIndicator(
-                    progress = { (watched.toFloat() / minWatchSecs.coerceAtLeast(1)).coerceIn(0f, 1f) },
-                    color = FreedomColors.Emerald,
-                    trackColor = Color.White.copy(alpha = 0.2f),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    for (i in 0 until total) {
+                        val fill = when {
+                            i < index -> 1f
+                            i > index -> 0f
+                            done -> 1f
+                            durMs > 0 -> (posMs.toFloat() / durMs).coerceIn(0f, 1f)
+                            else -> 0f
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(Color.White.copy(alpha = 0.28f)),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(fill)
+                                    .height(3.dp)
+                                    .background(FreedomColors.Emerald),
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val left = (minWatchSecs - watched).coerceAtLeast(0)
-                    Text(
-                        text = when {
-                            failed -> "Video açılamadı"
-                            left > 0 -> "Ödüle $left sn"
-                            else -> "Ödül hazır"
-                        },
-                        color = Color.White,
-                        fontSize = 13.sp,
-                    )
-                    if (canClose) {
-                        TextButton(onClick = { onFinished(!failed && watched >= minWatchSecs) }) {
-                            Text("Kapat", color = Color.White, fontWeight = FontWeight.SemiBold)
-                        }
+                    val counter = stringResource(R.string.ui_ad_counter, (index + 1).coerceAtMost(total), total)
+                    val leftSecs = if (durMs > 0) {
+                        ((durMs - posMs).coerceAtLeast(0) + (total - index - 1) * durMs) / 1000
+                    } else {
+                        -1
+                    }
+                    val reward = when {
+                        allFailed -> stringResource(R.string.ui_video_unavailable)
+                        done -> stringResource(R.string.ui_ad_reward_ready)
+                        leftSecs > 0 -> stringResource(R.string.ui_ad_reward_in, leftSecs)
+                        else -> ""
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black.copy(alpha = 0.45f))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text = if (reward.isBlank()) counter else "$counter  ·  $reward",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    val closeLabel = stringResource(R.string.ui_ad_close)
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.45f))
+                            .clickable(onClickLabel = closeLabel) { requestLeave() }
+                            .semantics { contentDescription = closeLabel },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FIcon("x", Color.White, size = 18.dp, stroke = 2.2f)
                     }
                 }
             }
 
-            if (clickUrl.startsWith("https://")) {
+            if (clickUrl.startsWith("https://") && !askLeave) {
                 Button(
                     onClick = {
                         runCatching {
@@ -379,9 +596,66 @@ fun PromoVideoDialog(
                     ),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(24.dp),
+                        .windowInsetsPadding(WindowInsets.displayCutout)
+                        .padding(bottom = 32.dp),
                 ) {
-                    Text("Daha fazla bilgi", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_ad_more_info), fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            // Leaving early: the ad stays paused until the user picks.
+            if (askLeave) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.62f))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 28.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(Color(0xFF15181D))
+                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(22.dp))
+                            .padding(22.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ui_ad_leave_title),
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.ui_ad_leave_body),
+                            color = Color.White.copy(alpha = 0.72f),
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        Button(
+                            onClick = { resume() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = FreedomColors.Emerald,
+                                contentColor = Color.Black,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.ui_ad_keep_watching), fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        TextButton(
+                            onClick = { finish(false) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.ui_ad_leave), color = Color.White.copy(alpha = 0.8f))
+                        }
+                    }
                 }
             }
         }

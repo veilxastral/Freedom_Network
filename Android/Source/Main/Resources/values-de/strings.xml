@@ -5,14 +5,14 @@
     <string name="tab_diagnostics">Diagnose</string>
     <string name="tab_account">Konto</string>
     <string name="mode_direct_dpi">Freedom Free</string>
-    <string name="mode_custom_relay">Freedom Cloud</string>
-    <string name="mode_freedom_cloud">Freedom Cloud</string>
+    <string name="mode_custom_relay">Freedom Pro</string>
+    <string name="mode_freedom_cloud">Freedom Pro</string>
     <string name="status_ready">Bereit</string>
     <string name="status_connecting">Verbinden…</string>
     <string name="status_connected">Verbunden</string>
     <string name="status_error">Verbindungsfehler</string>
     <string name="status_locked">Verbindung gesperrt</string>
-    <string name="status_fail_closed">Freedom Cloud nicht erreichbar — Datenverkehr gesperrt</string>
+    <string name="status_fail_closed">Freedom Pro nicht erreichbar — Datenverkehr gesperrt</string>
     <string name="metric_route">Route</string>
     <string name="metric_dns">DNS</string>
     <string name="metric_dns_encrypted">Verschlüsselt</string>
@@ -35,7 +35,7 @@
     <string name="audit_ipv6_open">Offen</string>
     <string name="audit_stun_label">STUN / VoIP-Richtlinie</string>
     <string name="audit_stun_direct">Offen (VoIP/WhatsApp-kompatibel)</string>
-    <string name="audit_stun_relay_on">Blockiert (Freedom Cloud Guard)</string>
+    <string name="audit_stun_relay_on">Blockiert (Freedom Pro Guard)</string>
     <string name="audit_stun_relay_off">Optional (Aus)</string>
     <string name="audit_dns_label">Verschlüsseltes DNS (%1$s)</string>
     <string name="audit_dns_ok">%1$d ms · Sauber</string>
@@ -90,7 +90,7 @@
     <string name="notif_title_locked">Freedom Network — Sicherheitssperre</string>
     <string name="notif_action_stop">Stoppen</string>
     <string name="notif_body_direct">Direktschutz · Verschlüsseltes DNS aktiv</string>
-    <string name="notif_body_relay">Freedom Cloud (%1$s) · Verschlüsseltes DNS</string>
+    <string name="notif_body_relay">Freedom Pro (%1$s) · Verschlüsseltes DNS</string>
     <string name="toast_vpn_denied">VPN-Berechtigung verweigert</string>
     <string name="toast_test_settings_saved">Testeinstellungen aktualisiert</string>
     <string name="toast_report_copied">Diagnosebericht kopiert</string>

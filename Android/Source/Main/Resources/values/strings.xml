@@ -6,14 +6,14 @@
     <string name="tab_diagnostics">Diagnostics</string>
     <string name="tab_account">Account</string>
     <string name="mode_direct_dpi">Freedom Free</string>
-    <string name="mode_custom_relay">Freedom Cloud</string>
-    <string name="mode_freedom_cloud">Freedom Cloud</string>
+    <string name="mode_custom_relay">Freedom Pro</string>
+    <string name="mode_freedom_cloud">Freedom Pro</string>
     <string name="status_ready">Ready</string>
     <string name="status_connecting">Connecting…</string>
     <string name="status_connected">Connected</string>
     <string name="status_error">Connection Error</string>
     <string name="status_locked">Connection Locked</string>
-    <string name="status_fail_closed">Freedom Cloud unreachable — traffic locked</string>
+    <string name="status_fail_closed">Freedom Pro unreachable — traffic locked</string>
     <string name="metric_route">Route</string>
     <string name="metric_dns">DNS</string>
     <string name="metric_dns_encrypted">Encrypted</string>
@@ -25,7 +25,7 @@
     <string name="switch_http3_title">Fast Connection (HTTP/3)</string>
     <string name="switch_http3_subtitle">Keep off if uploads fail</string>
     <string name="switch_webrtc_title">Call IP Protection</string>
-    <string name="switch_webrtc_subtitle">Active in Freedom Cloud mode</string>
+    <string name="switch_webrtc_subtitle">Active in Freedom Pro mode</string>
     <string name="row_security_check">Run Security Check</string>
     <string name="row_security_check_running">Running Security Check…</string>
     <string name="security_badge_stun_blocked">STUN Blocked</string>
@@ -36,7 +36,7 @@
     <string name="audit_ipv6_open">Open</string>
     <string name="audit_stun_label">STUN / VoIP Policy</string>
     <string name="audit_stun_direct">Open (VoIP/WhatsApp compatible)</string>
-    <string name="audit_stun_relay_on">Blocked (Freedom Cloud Guard)</string>
+    <string name="audit_stun_relay_on">Blocked (Freedom Pro Guard)</string>
     <string name="audit_stun_relay_off">Optional (Off)</string>
     <string name="audit_dns_label">Encrypted DNS (%1$s)</string>
     <string name="audit_dns_ok">%1$d ms · Clean</string>
@@ -56,7 +56,7 @@
     <string name="hint_search_language">Search language…</string>
     <string name="row_privacy_policy">Privacy Policy</string>
     <string name="dialog_privacy_title">Privacy Policy</string>
-    <string name="dialog_privacy_body">Freedom Network processes all DNS and connection protection locally on your device. We do not collect, log, store, or sell personal data, browsing history, DNS queries, or IP addresses. Optional Freedom Cloud accounts store only your email, hashed credentials, and subscription tier with zero traffic logs, and can be permanently deleted anytime in-app or at https://freedom.eaquel.blahaj.tr/account/delete.</string>
+    <string name="dialog_privacy_body">Freedom Network processes all DNS and connection protection locally on your device. We do not collect, log, store, or sell personal data, browsing history, DNS queries, or IP addresses. Optional Freedom Pro accounts store only your email, hashed credentials, and subscription tier with zero traffic logs, and can be permanently deleted anytime in-app or at https://freedom.eaquel.blahaj.tr/account/delete.</string>
     <string name="dialog_vpn_disclosure_title">VPN Service Disclosure</string>
     <string name="dialog_vpn_disclosure_body">Freedom Network uses Android\'s VpnService API to create a local encrypted tunnel on your device for secure DNS resolution and connection protection (or your optional personal relay). No personal data is collected, logged, or shared with third parties.</string>
     <string name="btn_decline">Decline</string>
@@ -91,14 +91,14 @@
     <string name="notif_title_locked">Freedom Network — Safe Lock</string>
     <string name="notif_action_stop">Stop</string>
     <string name="notif_body_direct">Direct Protection · Encrypted DNS Active</string>
-    <string name="notif_body_relay">Freedom Cloud (%1$s) · Encrypted DNS</string>
+    <string name="notif_body_relay">Freedom Pro (%1$s) · Encrypted DNS</string>
     <string name="toast_vpn_denied">VPN permission denied</string>
     <string name="toast_test_settings_saved">Test settings updated</string>
     <string name="toast_report_copied">Diagnostic report copied to clipboard</string>
     <string name="cd_brand_logo">Freedom Network shield emblem</string>
     <string name="cd_power_connect">Connect protection</string>
     <string name="cd_power_disconnect">Disconnect protection</string>
-    <string name="cd_copy_relay">Copy Freedom Cloud address</string>
+    <string name="cd_copy_relay">Copy Freedom Pro address</string>
     <string name="cd_expand_toggle">Toggle details</string>
     <string name="switch_low_latency_title">Low Latency Priority (Gaming &amp; VoIP)</string>
     <string name="switch_low_latency_subtitle">Prioritizes DNS and real-time voice/gaming packets over bulk traffic</string>
@@ -122,7 +122,7 @@
     <string name="auth_terms_required">To continue, please accept the Terms of Use and Privacy Policy.</string>
     <string name="auth_terms_link">Terms of Use</string>
     <string name="auth_privacy_link">Privacy Policy</string>
-    <string name="auth_terms_body">By using Freedom Network you agree to follow applicable laws, not to abuse the service (spam, DDoS, unauthorized access) and to keep your account secure. Freedom Free is free; Freedom Pro and Freedom Max subscriptions are managed through Google Play. Accounts may be suspended if abuse is detected.</string>
+    <string name="auth_terms_body">By using Freedom Network you agree to follow applicable laws, not to abuse the service (spam, DDoS, unauthorized access) and to keep your account secure. Freedom Free is free; Freedom Pro subscriptions are managed through Google Play. Accounts may be suspended if abuse is detected.</string>
     <string name="auth_privacy_body">Freedom Network keeps no logs: we do not collect or store your browsing history, DNS queries or visited addresses. Only your email address is stored for sign-in and subscription sync. You can permanently delete your account at any time from the Account tab.</string>
     <string name="auth_ok">OK</string>
     <string name="auth_tagline">Fast, private, uninterrupted internet</string>
@@ -267,7 +267,7 @@
     <string name="ui_sign_in_for_video">Sign in with Google so the Pro time from the video is saved to your account.</string>
     <string name="ui_video_unavailable">No video is available right now. Try again later.</string>
     <string name="ui_reward_done">Done. Pro is active for 3 hours.</string>
-    <string name="ui_reward_need_full">Watch the whole video to get the reward.</string>
+    <string name="ui_reward_need_full">Watch the ads to the end to get the reward.</string>
     <string name="ui_2fa_code_label">6-digit code</string>
     <string name="ui_2fa_copy_key">Copy key</string>
     <string name="ui_2fa_disable_body">Enter a code from your authenticator app to turn off two-step verification.</string>
@@ -330,4 +330,14 @@
     <string name="ui_update_available">Update available</string>
     <string name="ui_update_available_body">A new version of Freedom Network is ready.</string>
     <string name="ui_update_now">Update</string>
+    <string name="ui_ad_counter">Ad %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Reward in %1$d s</string>
+    <string name="ui_ad_reward_ready">Reward ready</string>
+    <string name="ui_ad_more_info">Learn more</string>
+    <string name="ui_ad_close">Close ad</string>
+    <string name="ui_ad_leave_title">Leave the ad?</string>
+    <string name="ui_ad_leave_body">The ad is paused. If you leave now, you won\'t get the Pro reward.</string>
+    <string name="ui_ad_keep_watching">Keep watching</string>
+    <string name="ui_ad_leave">Leave</string>
+    <string name="ui_price_soon">%1$s / month · coming soon</string>
 </resources>

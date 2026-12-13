@@ -5,14 +5,14 @@
     <string name="tab_diagnostics">Teşhis</string>
     <string name="tab_account">Hesap</string>
     <string name="mode_direct_dpi">Freedom Free</string>
-    <string name="mode_custom_relay">Freedom Cloud</string>
-    <string name="mode_freedom_cloud">Freedom Cloud</string>
+    <string name="mode_custom_relay">Freedom Pro</string>
+    <string name="mode_freedom_cloud">Freedom Pro</string>
     <string name="status_ready">Hazır</string>
     <string name="status_connecting">Bağlanıyor…</string>
     <string name="status_connected">Bağlı</string>
     <string name="status_error">Bağlantı Hatası</string>
     <string name="status_locked">Bağlantı Kilitli</string>
-    <string name="status_fail_closed">Freedom Cloud\'a ulaşılamıyor — trafik kilitlendi</string>
+    <string name="status_fail_closed">Freedom Pro\'a ulaşılamıyor — trafik kilitlendi</string>
     <string name="metric_route">Rota</string>
     <string name="metric_dns">DNS</string>
     <string name="metric_dns_encrypted">Şifreli</string>
@@ -24,7 +24,7 @@
     <string name="switch_http3_title">Hızlı Bağlantı (HTTP/3)</string>
     <string name="switch_http3_subtitle">Yükleme sorunu yaşarsanız kapalı tutun</string>
     <string name="switch_webrtc_title">Arama IP Koruması</string>
-    <string name="switch_webrtc_subtitle">Freedom Cloud modunda etkin</string>
+    <string name="switch_webrtc_subtitle">Freedom Pro modunda etkin</string>
     <string name="row_security_check">Güvenlik Kontrolü Yap</string>
     <string name="row_security_check_running">Güvenlik Kontrolü Yapılıyor…</string>
     <string name="security_badge_stun_blocked">STUN Engel</string>
@@ -35,7 +35,7 @@
     <string name="audit_ipv6_open">Açık</string>
     <string name="audit_stun_label">STUN / VoIP Politikası</string>
     <string name="audit_stun_direct">Açık (VoIP/WhatsApp uyumlu)</string>
-    <string name="audit_stun_relay_on">Engellendi (Freedom Cloud Guard)</string>
+    <string name="audit_stun_relay_on">Engellendi (Freedom Pro Guard)</string>
     <string name="audit_stun_relay_off">İsteğe bağlı kapalı</string>
     <string name="audit_dns_label">Şifreli DNS (%1$s)</string>
     <string name="audit_dns_ok">%1$d ms · Temiz</string>
@@ -55,7 +55,7 @@
     <string name="hint_search_language">Dil ara…</string>
     <string name="row_privacy_policy">Gizlilik Politikası</string>
     <string name="dialog_privacy_title">Gizlilik Politikası</string>
-    <string name="dialog_privacy_body">Freedom Network tüm DNS ve bağlantı korumasını cihazınızda yerel olarak işler. Kişisel veri, tarama geçmişi, DNS sorgusu veya IP adresi toplamaz, kaydetmez ve üçüncü taraflarla paylaşmaz. İsteğe bağlı Freedom Cloud hesapları yalnızca e-posta, özetlenmiş kimlik ve abonelik planını tutar; hiçbir trafik veya bağlantı kaydı tutulmaz. Hesabınızı uygulama içinden veya https://freedom.eaquel.blahaj.tr/account/delete adresinden kalıcı olarak silebilirsiniz.</string>
+    <string name="dialog_privacy_body">Freedom Network tüm DNS ve bağlantı korumasını cihazınızda yerel olarak işler. Kişisel veri, tarama geçmişi, DNS sorgusu veya IP adresi toplamaz, kaydetmez ve üçüncü taraflarla paylaşmaz. İsteğe bağlı Freedom Pro hesapları yalnızca e-posta, özetlenmiş kimlik ve abonelik planını tutar; hiçbir trafik veya bağlantı kaydı tutulmaz. Hesabınızı uygulama içinden veya https://freedom.eaquel.blahaj.tr/account/delete adresinden kalıcı olarak silebilirsiniz.</string>
     <string name="dialog_vpn_disclosure_title">VPN Servisi Bilgilendirmesi</string>
     <string name="dialog_vpn_disclosure_body">Freedom Network, güvenli DNS çözümlemesi ve bağlantı koruması (veya isteğe bağlı kişisel röleniz) için cihazınızda yerel şifreli tünel oluşturmak amacıyla Android VpnService API\'sini kullanır. Hiçbir kişisel veri toplanmaz, kaydedilmez ve üçüncü taraflarla paylaşılmaz.</string>
     <string name="btn_decline">Reddet</string>
@@ -90,14 +90,14 @@
     <string name="notif_title_locked">Freedom Network — Güvenli Kilit</string>
     <string name="notif_action_stop">Durdur</string>
     <string name="notif_body_direct">Doğrudan Koruma · Güvenli DNS Aktif</string>
-    <string name="notif_body_relay">Freedom Cloud (%1$s) · Şifreli DNS</string>
+    <string name="notif_body_relay">Freedom Pro (%1$s) · Şifreli DNS</string>
     <string name="toast_vpn_denied">VPN izni reddedildi</string>
     <string name="toast_test_settings_saved">Test ayarları güncellendi</string>
     <string name="toast_report_copied">Teşhis raporu panoya kopyalandı</string>
     <string name="cd_brand_logo">Freedom Network kalkan simgesi</string>
     <string name="cd_power_connect">Korumayı başlat</string>
     <string name="cd_power_disconnect">Korumayı durdur</string>
-    <string name="cd_copy_relay">Freedom Cloud adresini kopyala</string>
+    <string name="cd_copy_relay">Freedom Pro adresini kopyala</string>
     <string name="cd_expand_toggle">Detayları aç veya kapat</string>
     <string name="switch_low_latency_title">Düşük Gecikme Önceliği (Oyun &amp; VoIP)</string>
     <string name="switch_low_latency_subtitle">DNS ile gerçek zamanlı oyun ve ses paketlerini önceliklendirir</string>
@@ -121,7 +121,7 @@
     <string name="auth_terms_required">Devam etmek için lütfen Kullanım Koşulları\'nı ve Gizlilik Politikası\'nı kabul edin.</string>
     <string name="auth_terms_link">Kullanım Koşulları</string>
     <string name="auth_privacy_link">Gizlilik Politikası</string>
-    <string name="auth_terms_body">Freedom Network\'ü kullanarak yürürlükteki yasalara uymayı, hizmeti kötüye kullanmamayı (spam, DDoS, yetkisiz erişim) ve hesabınızı güvende tutmayı kabul edersiniz. Freedom Free ücretsizdir; Freedom Pro ve Freedom Max abonelikleri Google Play üzerinden yönetilir. Kötüye kullanım tespit edilirse hesaplar askıya alınabilir.</string>
+    <string name="auth_terms_body">Freedom Network\'ü kullanarak yürürlükteki yasalara uymayı, hizmeti kötüye kullanmamayı (spam, DDoS, yetkisiz erişim) ve hesabınızı güvende tutmayı kabul edersiniz. Freedom Free ücretsizdir; Freedom Pro aboneliği Google Play üzerinden yönetilir. Kötüye kullanım tespit edilirse hesaplar askıya alınabilir.</string>
     <string name="auth_privacy_body">Freedom Network kayıt tutmaz: gezinme geçmişinizi, DNS sorgularınızı veya ziyaret ettiğiniz adresleri toplamaz ya da saklamaz. Yalnızca oturum açma ve abonelik eşitleme için e-posta adresiniz saklanır. Hesabınızı istediğiniz zaman Hesap sekmesinden kalıcı olarak silebilirsiniz.</string>
     <string name="auth_ok">Tamam</string>
     <string name="auth_tagline">Hızlı, gizli, kesintisiz internet</string>
@@ -266,7 +266,7 @@
     <string name="ui_sign_in_for_video">Videodan kazanılan Pro süresinin hesabına kaydedilmesi için Google ile giriş yap.</string>
     <string name="ui_video_unavailable">Şu anda video yok. Daha sonra tekrar dene.</string>
     <string name="ui_reward_done">Tamam. Pro 3 saat boyunca açık.</string>
-    <string name="ui_reward_need_full">Ödülü almak için videonun tamamını izle.</string>
+    <string name="ui_reward_need_full">Ödülü almak için reklamları sonuna kadar izle.</string>
     <string name="ui_2fa_code_label">6 haneli kod</string>
     <string name="ui_2fa_copy_key">Anahtarı kopyala</string>
     <string name="ui_2fa_disable_body">İki adımlı doğrulamayı kapatmak için doğrulama uygulamandaki kodu gir.</string>
@@ -328,4 +328,14 @@
     <string name="ui_update_available">Güncelleme var</string>
     <string name="ui_update_available_body">Freedom Network\'ün yeni sürümü hazır.</string>
     <string name="ui_update_now">Güncelle</string>
+    <string name="ui_ad_counter">Reklam %1$d/%2$d</string>
+    <string name="ui_ad_reward_in">Ödüle %1$d sn</string>
+    <string name="ui_ad_reward_ready">Ödül hazır</string>
+    <string name="ui_ad_more_info">Daha fazla bilgi</string>
+    <string name="ui_ad_close">Reklamı kapat</string>
+    <string name="ui_ad_leave_title">Reklamdan çıkılsın mı?</string>
+    <string name="ui_ad_leave_body">Reklam duraklatıldı. Şimdi çıkarsan Pro ödülünü alamazsın.</string>
+    <string name="ui_ad_keep_watching">İzlemeye devam et</string>
+    <string name="ui_ad_leave">Çık</string>
+    <string name="ui_price_soon">%1$s / ay · yakında</string>
 </resources>

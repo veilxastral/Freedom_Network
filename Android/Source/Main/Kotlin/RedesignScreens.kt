@@ -315,7 +315,8 @@ internal fun FreedomV2(
         val session = reward.session
         if (session != null) {
             PromoVideoDialog(
-                videoUrl = session.config.promoVideoUrl.ifBlank { reward.config?.promoVideoUrl.orEmpty() },
+                videoUrls = session.config.playlist(reward.config?.promoVideoUrl.orEmpty())
+                    .ifEmpty { reward.config?.playlist().orEmpty() },
                 clickUrl = session.config.promoClickUrl.ifBlank { reward.config?.promoClickUrl.orEmpty() },
                 minWatchSecs = session.minWatchSecs,
                 onFinished = { completed -> reward.finish(completed) },
@@ -2294,7 +2295,10 @@ private fun AccountTab(
                         FChip(label = BRAND_PRO, color = p.gold, outlined = true)
                     } else {
                         Text(
-                            text = stringResource(R.string.ui_per_month, rememberProPrice()),
+                            text = stringResource(
+                                if (PAYMENTS_ENABLED) R.string.ui_per_month else R.string.ui_price_soon,
+                                rememberProPrice(),
+                            ),
                             color = p.text2,
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Medium,
@@ -2318,13 +2322,15 @@ private fun AccountTab(
                 if (!proActive || until != null) {
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (!proActive) {
+                        // Until payments open, the video is the only way to Pro, so it is the main button.
+                        val canBuy = !proActive && PAYMENTS_ENABLED
+                        if (canBuy) {
                             FButton(label = stringResource(R.string.ui_go_pro), onClick = onGoPro, height = 44.dp, modifier = Modifier.weight(1f))
                         }
                         FButton(
-                            label = stringResource(R.string.ui_watch_video),
+                            label = stringResource(if (canBuy) R.string.ui_watch_video else R.string.ui_watch_for_pro),
                             onClick = onWatchVideo,
-                            primary = false,
+                            primary = !canBuy,
                             enabled = !rewardWorking,
                             height = 44.dp,
                             leadingIcon = "play",
@@ -2988,11 +2994,12 @@ private fun PaywallPage(
 
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.ui_per_month, rememberProPrice()), color = p.text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
+            Text(stringResource(if (PAYMENTS_ENABLED) R.string.ui_per_month else R.string.ui_price_soon, rememberProPrice()), color = p.text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
         }
         Spacer(Modifier.weight(1f))
         Spacer(Modifier.height(20.dp))
-        if (!proActive) {
+        // Payments are not open yet: no buy button that would only start a video.
+        if (!proActive && PAYMENTS_ENABLED) {
             FButton(label = stringResource(R.string.ui_go_pro), onClick = onGoPro)
             Spacer(Modifier.height(10.dp))
         }
@@ -3000,7 +3007,7 @@ private fun PaywallPage(
             FButton(
                 label = stringResource(R.string.ui_watch_for_pro),
                 onClick = onWatchVideo,
-                primary = false,
+                primary = !PAYMENTS_ENABLED,
                 enabled = !working,
                 leadingIcon = "play",
             )
