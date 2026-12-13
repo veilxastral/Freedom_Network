@@ -72,6 +72,9 @@ jobs:
           FN_GOOGLE_DESKTOP_CLIENT_ID: ${{ secrets.FN_GOOGLE_DESKTOP_CLIENT_ID }}
           FN_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.FN_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
+          if (-not $env:FN_GOOGLE_DESKTOP_CLIENT_ID -or -not $env:FN_GOOGLE_DESKTOP_CLIENT_SECRET) {
+            "::warning title=Google sign-in off::FN_GOOGLE_DESKTOP_CLIENT_ID / FN_GOOGLE_DESKTOP_CLIENT_SECRET are not set, so this build has no Google sign-in."
+          } else { "Google sign-in: on" }
           dotnet publish Windows/WinUI/FreedomNetwork.WinUI.csproj `
             -c Release -r win-x64 -p:Platform=x64 `
             -o "$env:RUNNER_TEMP/FreedomNetwork"

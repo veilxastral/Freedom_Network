@@ -60,11 +60,8 @@ public sealed partial class AccountPage : Page
             SignInRing.IsActive = busy;
             SignInRing.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
             SignOutButton.Visibility = Visibility.Collapsed;
-            PhoneButton.Visibility = Visibility.Visible;
-            PhoneButton.IsEnabled = !busy;
-            // Without Google on this build, the phone is the way in: make it the main button.
-            PhoneButton.Style = (Style)Application.Current.Resources[GoogleSignIn.Configured ? "FnGlassButton" : "FnPrimaryButton"];
-            GoogleButton.Visibility = GoogleSignIn.Configured ? Visibility.Visible : Visibility.Collapsed;
+            // Sign-in is Google only; the phone-code way in is kept out of the app.
+            PhoneButton.Visibility = Visibility.Collapsed;
         }
         else
         {

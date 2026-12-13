@@ -61,11 +61,11 @@
   <data name="ShieldNote.Text" xml:space="preserve"><value>Protections start working once you're connected.</value></data>
   <data name="NavAccountTitle.Text" xml:space="preserve"><value>Account</value></data>
   <data name="SignedOutTitle" xml:space="preserve"><value>Not signed in</value></data>
-  <data name="SignedOutSub" xml:space="preserve"><value>Sign in with your phone to use Pro here too.</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Sign in with Google to use Pro here too.</value></data>
   <data name="SignedIn" xml:space="preserve"><value>Signed in</value></data>
   <data name="GoogleSignIn" xml:space="preserve"><value>Sign in with Google</value></data>
   <data name="SignInWaiting" xml:space="preserve"><value>Finish signing in in your browser…</value></data>
-  <data name="GoogleNotSetUp" xml:space="preserve"><value>Sign in with the Freedom Network app on your phone.</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Google sign-in isn't turned on in this build yet.</value></data>
   <data name="SignOut.Content" xml:space="preserve"><value>Sign out</value></data>
   <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
   <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro is active</value></data>
