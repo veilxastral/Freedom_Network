@@ -40,6 +40,10 @@ public sealed partial class MainWindow : Window
         // The aurora drifts only when Windows' animation effects are on.
         if (Motion.Enabled) AuroraDrift.Begin();
 
+        // The background takes the colour of the connection state.
+        ApplyMood(false);
+        ConnectionService.Changed += OnConnectionChanged;
+
         if (App.LayoutLog)
         {
             var timer = DispatcherQueue.CreateTimer();
@@ -50,7 +54,54 @@ public sealed partial class MainWindow : Window
         }
 
         // Put Windows' proxy setting back before the app goes away.
-        Closed += (_, _) => ConnectionService.StopNow();
+        Closed += (_, _) =>
+        {
+            ConnectionService.Changed -= OnConnectionChanged;
+            ConnectionService.StopNow();
+        };
+    }
+
+    private void OnConnectionChanged() => DispatcherQueue.TryEnqueue(() => ApplyMood(true));
+
+    private string _mood = "";
+
+    // Teal at rest, amber while connecting, green when protected, coral after a failure.
+    private void ApplyMood(bool animate)
+    {
+        var snap = ConnectionService.Current;
+        var mood = snap.State switch
+        {
+            "connected" => "on",
+            "connecting" => "work",
+            _ when !string.IsNullOrEmpty(snap.LastError) => "alert",
+            _ => "idle",
+        };
+        if (mood == _mood) return;
+        _mood = mood;
+        var target = mood switch
+        {
+            "on" => Windows.UI.Color.FromArgb(0x5C, 0x46, 0xE0, 0x8F),
+            "work" => Windows.UI.Color.FromArgb(0x47, 0xF2, 0xB8, 0x4B),
+            "alert" => Windows.UI.Color.FromArgb(0x40, 0xFF, 0x6B, 0x6B),
+            _ => Windows.UI.Color.FromArgb(0x2E, 0x2E, 0xC5, 0xD3),
+        };
+        if (!animate || !Motion.Enabled)
+        {
+            MoodStop.Color = target;
+            return;
+        }
+        var anim = new ColorAnimation
+        {
+            To = target,
+            Duration = TimeSpan.FromMilliseconds(1200),
+            EnableDependentAnimation = true,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        Storyboard.SetTarget(anim, MoodStop);
+        Storyboard.SetTargetProperty(anim, "Color");
+        var sb = new Storyboard();
+        sb.Children.Add(anim);
+        sb.Begin();
     }
 
     private void SizeToScreen()

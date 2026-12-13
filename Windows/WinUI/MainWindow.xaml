@@ -31,6 +31,12 @@
                 <DoubleAnimation Storyboard.TargetName="GlowCMove" Storyboard.TargetProperty="ScaleX" From="0.9" To="1.15" Duration="0:0:15">
                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
                 </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="MoodMove" Storyboard.TargetProperty="ScaleX" From="0.94" To="1.08" Duration="0:0:9">
+                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="MoodMove" Storyboard.TargetProperty="ScaleY" From="0.94" To="1.08" Duration="0:0:9">
+                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
                 <DoubleAnimation Storyboard.TargetName="GlowCMove" Storyboard.TargetProperty="ScaleY" From="0.9" To="1.15" Duration="0:0:15">
                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
                 </DoubleAnimation>
@@ -39,6 +45,18 @@
 
         <!-- Aurora background, under all rows. -->
         <Grid x:Name="Aurora" Grid.RowSpan="3" IsHitTestVisible="False">
+            <!-- Mood glow: takes the colour of the connection state (teal idle, amber while
+                 connecting, green when protected, coral after an error). -->
+            <Ellipse x:Name="MoodGlow" Width="760" Height="760" HorizontalAlignment="Center" VerticalAlignment="Top"
+                     Margin="0,-180,0,0" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform><CompositeTransform x:Name="MoodMove" /></Ellipse.RenderTransform>
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop x:Name="MoodStop" Color="#2E2EC5D3" Offset="0" />
+                        <GradientStop Color="#002EC5D3" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
             <Ellipse Width="620" Height="620" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-200,-240,0,0"
                      RenderTransformOrigin="0.5,0.5">
                 <Ellipse.RenderTransform><CompositeTransform x:Name="GlowAMove" /></Ellipse.RenderTransform>
