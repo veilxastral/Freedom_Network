@@ -254,6 +254,7 @@
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Height" Value="44" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
@@ -262,7 +263,7 @@
                                 <Border x:Name="Hover" CornerRadius="14" Background="{ThemeResource FnGlassHover}" Opacity="0" />
                                 <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}"
                                                   Foreground="{TemplateBinding Foreground}"
-                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup x:Name="CommonStates">
                                         <VisualState x:Name="Normal" />
