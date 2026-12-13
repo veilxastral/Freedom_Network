@@ -113,6 +113,9 @@ jobs:
           Shot "3-hesap-koyu"     @("--lang", "tr-TR", "--theme", "dark",  "--page", "account", "--layout-log")
           Shot "4-baglanti-acik"  @("--lang", "tr-TR", "--theme", "light", "--page", "connection")
           Shot "5-hesap-acik"     @("--lang", "tr-TR", "--theme", "light", "--page", "account")
+          Shot "6-yonetim-koyu"   @("--lang", "tr-TR", "--theme", "dark",  "--page", "admin", "--admin-preview")
+          Shot "7-kullanicilar"   @("--lang", "tr-TR", "--theme", "dark",  "--page", "admin", "--admin-preview", "--admin-section", "users")
+          Shot "8-yonetim-acik"   @("--lang", "tr-TR", "--theme", "light", "--page", "admin", "--admin-preview", "--admin-section", "app")
 
           $logFile = Join-Path $env:LOCALAPPDATA "FreedomNetwork\winui.log"
           if (Test-Path $logFile) { Get-Content $logFile | Select-String "layout" }

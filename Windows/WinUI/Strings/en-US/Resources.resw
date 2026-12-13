@@ -61,11 +61,11 @@
   <data name="ShieldNote.Text" xml:space="preserve"><value>Protections start working once you're connected.</value></data>
   <data name="NavAccountTitle.Text" xml:space="preserve"><value>Account</value></data>
   <data name="SignedOutTitle" xml:space="preserve"><value>Not signed in</value></data>
-  <data name="SignedOutSub" xml:space="preserve"><value>Sign in with the same Google account as on your phone to use Pro here too.</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Sign in with your phone to use Pro here too.</value></data>
   <data name="SignedIn" xml:space="preserve"><value>Signed in</value></data>
   <data name="GoogleSignIn" xml:space="preserve"><value>Sign in with Google</value></data>
   <data name="SignInWaiting" xml:space="preserve"><value>Finish signing in in your browser…</value></data>
-  <data name="GoogleNotSetUp" xml:space="preserve"><value>Google sign-in isn't switched on in this test build yet.</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Sign in with the Freedom Network app on your phone.</value></data>
   <data name="SignOut.Content" xml:space="preserve"><value>Sign out</value></data>
   <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
   <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro is active</value></data>
@@ -104,4 +104,11 @@
   <data name="ThreatWaiting" xml:space="preserve"><value>Getting the daily list of dangerous addresses...</value></data>
   <data name="ThreatOff" xml:space="preserve"><value>Turns on with the ad and tracker blocker.</value></data>
   <data name="ThreatOn" xml:space="preserve"><value>On</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Sign in with your phone</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Sign in with your phone</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>On your phone, open Freedom Network, go to Account › Security and devices › Sign in on a computer, and enter this code.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Waiting for your phone…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Signed in. This computer is now on your account.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>The code ran out. Get a new one and try again.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Admin</value></data>
 </root>

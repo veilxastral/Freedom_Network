@@ -22,8 +22,18 @@
     <LangVersion>latest</LangVersion>
     <Version>1.0.0</Version>
     <Product>Freedom Network</Product>
-    <PublishTrimmed>false</PublishTrimmed>
-    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- Size: the .NET and Windows App SDK runtimes ship inside the app (nothing to install first),
+         so keep only what is used. Partial trimming cuts unused framework code but leaves this app's
+         own code whole; ReadyToRun is off because it roughly doubles the size of the compiled code;
+         only the two languages the app has are kept. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <SatelliteResourceLanguages>en;en-US;tr;tr-TR</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

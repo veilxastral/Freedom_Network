@@ -107,6 +107,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="TabAdminColumn" Width="0" />
                 </Grid.ColumnDefinitions>
                 <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="20" Background="{StaticResource FnAccentGradient}">
                     <Border.RenderTransform><TranslateTransform x:Name="TabIndicatorMove" /></Border.RenderTransform>
@@ -127,6 +128,12 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE77B;" FontSize="15" />
                         <TextBlock x:Uid="TabAccount" FontSize="14" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="TabAdminButton" Grid.Column="3" Style="{StaticResource FnTabButton}" Tag="admin" Click="OnTabClick" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7EF;" FontSize="15" />
+                        <TextBlock x:Uid="TabAdmin" FontSize="14" FontWeight="SemiBold" />
                     </StackPanel>
                 </Button>
             </Grid>

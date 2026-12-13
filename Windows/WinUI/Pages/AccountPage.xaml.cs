@@ -22,6 +22,7 @@ public sealed partial class AccountPage : Page
 
         Fx.Springy(GoogleButton, 1.02f, 0.97f);
         Fx.Springy(SignOutButton, 1.02f, 0.97f);
+        Fx.Springy(PhoneButton, 1.02f, 0.97f);
         Fx.Springy(ProCard, 1.01f, 0.99f);
 
         Loaded += async (_, _) =>
@@ -59,6 +60,11 @@ public sealed partial class AccountPage : Page
             SignInRing.IsActive = busy;
             SignInRing.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
             SignOutButton.Visibility = Visibility.Collapsed;
+            PhoneButton.Visibility = Visibility.Visible;
+            PhoneButton.IsEnabled = !busy;
+            // Without Google on this build, the phone is the way in: make it the main button.
+            PhoneButton.Style = (Style)Application.Current.Resources[GoogleSignIn.Configured ? "FnGlassButton" : "FnPrimaryButton"];
+            GoogleButton.Visibility = GoogleSignIn.Configured ? Visibility.Visible : Visibility.Collapsed;
         }
         else
         {
@@ -69,6 +75,7 @@ public sealed partial class AccountPage : Page
             GoogleButton.Visibility = Visibility.Collapsed;
             SignInRing.IsActive = false;
             SignOutButton.Visibility = Visibility.Visible;
+            PhoneButton.Visibility = Visibility.Collapsed;
         }
 
         var pro = s?.HasPro == true;
@@ -110,6 +117,107 @@ public sealed partial class AccountPage : Page
         }
         finally
         {
+            _signIn?.Dispose();
+            _signIn = null;
+            Render();
+        }
+    }
+
+    /// <summary>
+    /// Shows a code; the user types it on the phone (Account › Security and devices › Sign in on a
+    /// computer) and approves. The computer asks the server every few seconds until then.
+    /// </summary>
+    private async void OnPhoneClick(object sender, RoutedEventArgs e)
+    {
+        if (_signIn is not null) return;
+        AccountNotice.IsOpen = false;
+        _signIn = new CancellationTokenSource();
+        var cancel = _signIn.Token;
+        Render();
+        LinkTicket? ticket = null;
+        ContentDialog? dialog = null;
+        try
+        {
+            ticket = await Account.LinkStartAsync();
+            if (ticket is null)
+            {
+                ShowNotice(Account.LastError, InfoBarSeverity.Error);
+                return;
+            }
+
+            var codeText = new TextBlock
+            {
+                Text = ticket.Code,
+                FontSize = 40,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                FontFamily = new FontFamily("Cascadia Mono, Consolas"),
+                CharacterSpacing = 120,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                IsTextSelectionEnabled = true,
+            };
+            var codeCard = new Border
+            {
+                Background = Brush("FnAccentSoft"),
+                CornerRadius = new CornerRadius(18),
+                Padding = new Thickness(18, 14, 18, 14),
+                Child = codeText,
+            };
+            var status = new TextBlock { Text = Loc.Get("PhoneSignInWaiting"), Foreground = Brush("FnText2") };
+            var ring = new ProgressRing { IsActive = true, Width = 16, Height = 16 };
+            var waitRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
+            waitRow.Children.Add(ring);
+            waitRow.Children.Add(status);
+            var panel = new StackPanel { Spacing = 16, MaxWidth = 420 };
+            panel.Children.Add(new TextBlock { Text = Loc.Get("PhoneSignInSteps"), TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(codeCard);
+            panel.Children.Add(waitRow);
+            dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = Loc.Get("PhoneSignInTitle"),
+                Content = panel,
+                CloseButtonText = Loc.Get("Cancel"),
+            };
+
+            var deadline = DateTimeOffset.UtcNow.AddSeconds(ticket.ExpiresIn);
+            var pollLoop = Task.Run(async () =>
+            {
+                while (!cancel.IsCancellationRequested && DateTimeOffset.UtcNow < deadline)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(ticket.Interval), cancel).ConfigureAwait(false);
+                    var state = await Account.LinkPollAsync(ticket.Poll).ConfigureAwait(false);
+                    if (state != LinkState.Waiting) return state;
+                }
+                return LinkState.Expired;
+            }, cancel);
+
+            var shown = dialog.ShowAsync().AsTask();
+            var first = await Task.WhenAny(shown, pollLoop);
+            if (first == pollLoop && !pollLoop.IsCanceled)
+            {
+                var state = pollLoop.Result;
+                dialog.Hide();
+                if (state == LinkState.SignedIn)
+                    ShowNotice(Loc.Get("PhoneSignInDone"), InfoBarSeverity.Success);
+                else
+                    ShowNotice(Account.LastError.Length > 0 ? Account.LastError : Loc.Get("PhoneSignInExpired"), InfoBarSeverity.Warning);
+                ticket = null; // already used or gone, nothing to cancel
+            }
+            else
+            {
+                _signIn.Cancel();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Log.Write("phone sign-in: " + ex.Message);
+        }
+        finally
+        {
+            if (ticket is not null) _ = Account.LinkCancelAsync(ticket.Poll);
             _signIn?.Dispose();
             _signIn = null;
             Render();

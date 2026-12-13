@@ -59,6 +59,12 @@
                             <TextBlock x:Name="GoogleButtonText" />
                         </StackPanel>
                     </Button>
+                    <Button x:Name="PhoneButton" Style="{StaticResource FnGlassButton}" Click="OnPhoneClick">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE8EA;" FontSize="15" />
+                            <TextBlock x:Uid="PhoneSignIn" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="SignOutButton" x:Uid="SignOut" Style="{StaticResource FnGlassButton}"
                             Visibility="Collapsed" Click="OnSignOutClick" />
                     <InfoBar x:Name="AccountNotice" IsOpen="False" IsClosable="True" CornerRadius="14" />

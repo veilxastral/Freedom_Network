@@ -17,10 +17,16 @@ public partial class App : Application
     /// <summary>Writes page sizes to winui.log a few seconds after start (<c>--layout-log</c>), for layout checks.</summary>
     public static bool LayoutLog { get; private set; }
 
+    /// <summary>Shows the admin tab with made-up numbers and sends nothing (<c>--admin-preview</c>), for screenshots.</summary>
+    public static bool AdminPreview { get; private set; }
+
+    /// <summary>Admin section to open first (<c>--admin-section users|app|ads|notice</c>), for screenshots.</summary>
+    public static string AdminSection { get; private set; } = "";
+
     public App()
     {
         // Optional start-up switches, used for screenshots and support:
-        // --lang tr-TR|en-US, --theme dark|light, --page connection|shield|account
+        // --lang tr-TR|en-US, --theme dark|light, --page connection|shield|account|admin, --admin-preview
         var argv = Environment.GetCommandLineArgs();
         string? Arg(string name)
         {
@@ -38,7 +44,9 @@ public partial class App : Application
             else if (theme.Equals("light", StringComparison.OrdinalIgnoreCase)) RequestedTheme = ApplicationTheme.Light;
         }
         LayoutLog = argv.Any(a => a.Equals("--layout-log", StringComparison.OrdinalIgnoreCase));
-        if (Arg("--page") is { } page && page is "connection" or "shield" or "account") StartPage = page;
+        if (Arg("--admin-section") is { } section) AdminSection = section;
+        AdminPreview = argv.Any(a => a.Equals("--admin-preview", StringComparison.OrdinalIgnoreCase));
+        if (Arg("--page") is { } page && page is "connection" or "shield" or "account" or "admin") StartPage = page;
 
         InitializeComponent();
         UnhandledException += (_, e) => Services.Log.Write("unhandled: " + e.Exception);

@@ -14,8 +14,22 @@ public sealed class Session
     public string Tier { get; set; } = "free";
     public long ExpiresAt { get; set; }
 
+    /// <summary>The owner's account; shows the admin tab. The server checks every admin call itself.</summary>
+    public bool IsAdmin { get; set; }
+
     /// <summary>The internal "max" tier (owner accounts) counts as Pro; Max is no longer sold.</summary>
     public bool HasPro => Tier is "pro" or "max";
+}
+
+/// <summary>A code this computer shows until a phone approves it (see "Sign in on a computer" on Android).</summary>
+public sealed record LinkTicket(string Code, string Poll, int ExpiresIn, int Interval);
+
+public enum LinkState
+{
+    Waiting,
+    SignedIn,
+    Expired,
+    Failed,
 }
 
 public enum SignInOutcome
@@ -39,6 +53,9 @@ internal static class Account
     public static Session? Current { get; private set; } = Load();
 
     public static event Action? Changed;
+
+    /// <summary>The panel owner's address (server: SUPERADMIN_EMAIL).</summary>
+    public const string OwnerEmail = "eaquelxonline@gmail.com";
 
     public static string LastError { get; private set; } = "";
 
@@ -88,6 +105,52 @@ internal static class Account
         Save(FromAuthResponse(r.Body, null));
         return SignInOutcome.SignedIn;
     }
+
+    /// <summary>Asks the server for a short code to type on the phone.</summary>
+    public static async Task<LinkTicket?> LinkStartAsync()
+    {
+        LastError = "";
+        var r = await CloudApi.PostAsync("/v1/auth/link/start", new Dictionary<string, object?>
+        {
+            ["device_name"] = $"{Environment.MachineName} · Windows",
+            ["device_key"] = DeviceKey.PublicKeyBase64,
+        });
+        var code = r.Body?["code"]?.GetValue<string>() ?? "";
+        var poll = r.Body?["poll"]?.GetValue<string>() ?? "";
+        if (!r.Ok || code.Length == 0 || poll.Length == 0)
+        {
+            LastError = r.Error.Length > 0 ? r.Error : Loc.Get("NetworkError");
+            return null;
+        }
+        var expires = r.Body?["expires_in"] is JsonValue e && e.TryGetValue<int>(out var ex) ? ex : 300;
+        var interval = r.Body?["interval"] is JsonValue i && i.TryGetValue<int>(out var iv) ? iv : 3;
+        return new LinkTicket(code, poll, expires, Math.Clamp(interval, 2, 10));
+    }
+
+    /// <summary>Asks once whether the phone approved. On approval the session is saved here.</summary>
+    public static async Task<LinkState> LinkPollAsync(string poll)
+    {
+        var r = await CloudApi.PostAsync("/v1/auth/link/poll", new Dictionary<string, object?> { ["poll"] = poll });
+        if (r.Status == HttpStatusCode.Accepted) return LinkState.Waiting;
+        if (r.Ok && r.Body?["access_token"] is not null)
+        {
+            Save(FromAuthResponse(r.Body, null));
+            return LinkState.SignedIn;
+        }
+        if (r.Status == 0) return LinkState.Waiting; // a network blip; try again on the next tick
+        LastError = r.Error;
+        return r.Status == HttpStatusCode.Gone ? LinkState.Expired : LinkState.Failed;
+    }
+
+    public static Task LinkCancelAsync(string poll) =>
+        CloudApi.PostAsync("/v1/auth/link/cancel", new Dictionary<string, object?> { ["poll"] = poll });
+
+    /// <summary>A GET with this session (admin screen). Null when signed out.</summary>
+    public static Task<ApiResult?> GetAsync(string path) => AuthedAsync(token => CloudApi.GetAsync(path, token));
+
+    /// <summary>A POST with this session (admin screen). Null when signed out.</summary>
+    public static Task<ApiResult?> PostAsync(string path, object body) =>
+        AuthedAsync(token => CloudApi.PostAsync(path, body, token));
 
     public static async Task SignOutAsync()
     {
@@ -193,6 +256,7 @@ internal static class Account
             Email = previous?.Email ?? "",
             Tier = previous?.Tier ?? "free",
             ExpiresAt = previous?.ExpiresAt ?? 0,
+            IsAdmin = previous?.IsAdmin ?? false,
         };
         ApplyProfile(s, body?["user"]);
         return s;
@@ -204,6 +268,10 @@ internal static class Account
         if (user["email"]?.GetValue<string>() is string email) s.Email = email;
         if (user["tier"]?.GetValue<string>() is string tier) s.Tier = tier;
         if (user["expires_at"] is JsonValue v && v.TryGetValue<long>(out var exp)) s.ExpiresAt = exp;
+        // Same rule as the server's panel check: only the owner's account sees the admin tab.
+        // ("is_admin" is the server's panel-owner check.)
+        s.IsAdmin = user["is_admin"]?.GetValueKind() == JsonValueKind.True
+            && string.Equals(s.Email, OwnerEmail, StringComparison.OrdinalIgnoreCase);
     }
 
     private static Session? Load()

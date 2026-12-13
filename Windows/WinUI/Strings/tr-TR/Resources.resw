@@ -61,11 +61,11 @@
   <data name="ShieldNote.Text" xml:space="preserve"><value>Korumalar bağlandığında çalışmaya başlar.</value></data>
   <data name="NavAccountTitle.Text" xml:space="preserve"><value>Hesap</value></data>
   <data name="SignedOutTitle" xml:space="preserve"><value>Giriş yapılmadı</value></data>
-  <data name="SignedOutSub" xml:space="preserve"><value>Pro'yu burada da kullanmak için telefondaki Google hesabınla giriş yap.</value></data>
+  <data name="SignedOutSub" xml:space="preserve"><value>Pro'yu burada da kullanmak için telefonunla giriş yap.</value></data>
   <data name="SignedIn" xml:space="preserve"><value>Giriş yapıldı</value></data>
   <data name="GoogleSignIn" xml:space="preserve"><value>Google ile giriş yap</value></data>
   <data name="SignInWaiting" xml:space="preserve"><value>Girişi tarayıcıda tamamla…</value></data>
-  <data name="GoogleNotSetUp" xml:space="preserve"><value>Google ile giriş bu test sürümünde henüz açılmadı.</value></data>
+  <data name="GoogleNotSetUp" xml:space="preserve"><value>Telefonundaki Freedom Network uygulamasıyla giriş yap.</value></data>
   <data name="SignOut.Content" xml:space="preserve"><value>Çıkış yap</value></data>
   <data name="PlanFreeLine" xml:space="preserve"><value>Freedom Free</value></data>
   <data name="PlanProLine" xml:space="preserve"><value>Freedom Pro etkin</value></data>
@@ -104,4 +104,11 @@
   <data name="ThreatWaiting" xml:space="preserve"><value>Tehlikeli adreslerin günlük listesi alınıyor...</value></data>
   <data name="ThreatOff" xml:space="preserve"><value>Reklam ve izleyici engelleyici ile birlikte açılır.</value></data>
   <data name="ThreatOn" xml:space="preserve"><value>Açık</value></data>
+  <data name="PhoneSignIn.Text" xml:space="preserve"><value>Telefonla giriş yap</value></data>
+  <data name="PhoneSignInTitle" xml:space="preserve"><value>Telefonla giriş yap</value></data>
+  <data name="PhoneSignInSteps" xml:space="preserve"><value>Telefonunda Freedom Network'ü aç, Hesap › Güvenlik ve cihazlar › Bilgisayarda oturum aç bölümüne gir ve bu kodu yaz.</value></data>
+  <data name="PhoneSignInWaiting" xml:space="preserve"><value>Telefonun bekleniyor…</value></data>
+  <data name="PhoneSignInDone" xml:space="preserve"><value>Giriş yapıldı. Bu bilgisayar artık hesabında.</value></data>
+  <data name="PhoneSignInExpired" xml:space="preserve"><value>Kodun süresi doldu. Yeni kod alıp tekrar dene.</value></data>
+  <data name="TabAdmin.Text" xml:space="preserve"><value>Yönetim</value></data>
 </root>

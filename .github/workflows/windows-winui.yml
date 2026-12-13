@@ -76,6 +76,18 @@ jobs:
             -c Release -r win-x64 -p:Platform=x64 `
             -o "$env:RUNNER_TEMP/FreedomNetwork"
 
+      - name: Drop languages the app does not have
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP/FreedomNetwork"
+          $before = (Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB
+          Get-ChildItem $dir -Directory | Where-Object {
+            $_.Name -cmatch '^[a-z]{2,3}(-[A-Za-z0-9]+)*$' -and $_.Name -notin @('en', 'en-us', 'en-US', 'tr', 'tr-tr', 'tr-TR')
+          } | Remove-Item -Recurse -Force
+          Get-ChildItem $dir -Recurse -Include *.pdb | Remove-Item -Force
+          $after = (Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB
+          "Languages and symbols: {0:N1} MB -> {1:N1} MB" -f $before, $after
+
       - name: Check the output
         shell: pwsh
         run: |

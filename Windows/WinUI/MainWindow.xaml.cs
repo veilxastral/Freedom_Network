@@ -14,7 +14,8 @@ namespace FreedomNetwork;
 public sealed partial class MainWindow : Window
 {
     // Tab order, used to slide the new page in from the side it sits on (same idea as the Android app).
-    private static readonly string[] TabOrder = { "connection", "shield", "account" };
+    private static readonly string[] TabOrder = { "connection", "shield", "account", "admin" };
+    private bool _adminShown;
     private int _currentIndex = -1;
 
     public MainWindow()
@@ -33,8 +34,10 @@ public sealed partial class MainWindow : Window
 
         SizeToScreen();
 
+        UpdateAdminTab();
         Navigate("connection");
         if (App.StartPage != "connection") Navigate(App.StartPage);
+        Account.Changed += OnAccountChanged;
         TabGrid.SizeChanged += (_, _) => PlaceIndicator(false);
 
         // The aurora drifts only when Windows' animation effects are on.
@@ -57,8 +60,24 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             ConnectionService.Changed -= OnConnectionChanged;
+            Account.Changed -= OnAccountChanged;
             ConnectionService.StopNow();
         };
+    }
+
+    private void OnAccountChanged() => DispatcherQueue.TryEnqueue(UpdateAdminTab);
+
+    // The admin tab shows only for the owner's account; the server checks every call again.
+    private void UpdateAdminTab()
+    {
+        var show = App.AdminPreview || Account.Current?.IsAdmin == true;
+        if (show == _adminShown) return;
+        _adminShown = show;
+        TabAdminColumn.Width = show ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        TabAdminButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        TabGrid.Width = show ? 544 : 408;
+        if (!show && _currentIndex == Array.IndexOf(TabOrder, "admin")) Navigate("account");
+        else PlaceIndicator(false);
     }
 
     private void OnConnectionChanged() => DispatcherQueue.TryEnqueue(() => ApplyMood(true));
@@ -123,7 +142,7 @@ public sealed partial class MainWindow : Window
     private void PlaceIndicator(bool animate)
     {
         if (_currentIndex < 0) return;
-        var width = TabGrid.ActualWidth / TabOrder.Length;
+        var width = TabGrid.ActualWidth / (_adminShown ? 4 : 3);
         if (width <= 0) return;
         var target = width * _currentIndex;
 
@@ -146,7 +165,7 @@ public sealed partial class MainWindow : Window
             TabIndicatorMove.X = target;
         }
 
-        Button[] tabs = { TabConnectionButton, TabShieldButton, TabAccountButton };
+        Button[] tabs = { TabConnectionButton, TabShieldButton, TabAccountButton, TabAdminButton };
         var muted = Application.Current.Resources.TryGetValue("FnText2", out var m) && m is Brush b ? b : null;
         for (var i = 0; i < tabs.Length; i++)
         {
@@ -159,11 +178,13 @@ public sealed partial class MainWindow : Window
     {
         var index = Array.IndexOf(TabOrder, tag);
         if (index < 0 || index == _currentIndex) return;
+        if (tag == "admin" && !_adminShown) return;
 
         Type page = tag switch
         {
             "shield" => typeof(ShieldPage),
             "account" => typeof(AccountPage),
+            "admin" => typeof(AdminPage),
             _ => typeof(ConnectionPage),
         };
 
