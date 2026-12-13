@@ -30,11 +30,15 @@ public sealed partial class AdminPage : Page
     {
         InitializeComponent();
         Fx.Springy(RefreshButton, 1.03f, 0.96f);
-        if (App.AdminSection.Length > 0 && Sections.Items.FirstOrDefault(i => i.Tag as string == App.AdminSection) is { } start)
-            Sections.SelectedItem = start;
         Loaded += async (_, _) =>
         {
+            if (App.AdminSection.Length > 0 && Sections.Items.FirstOrDefault(i => i.Tag as string == App.AdminSection) is { } start)
+            {
+                Sections.SelectedItem = start;
+                _section = App.AdminSection;
+            }
             await LoadOverviewAsync();
+            if (_section != "overview") Render();
             _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
             _tick.Tick += async (_, _) =>
             {
