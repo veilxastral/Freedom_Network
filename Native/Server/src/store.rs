@@ -54,6 +54,32 @@ pub struct SystemState {
     pub ads_daily_cap: u32,
     #[serde(default)]
     pub ads_min_watch_secs: u64,
+    /// Promo videos played in turn (https). Empty: the five bundled ads under /promo/.
+    #[serde(default)]
+    pub ads_promo_videos: Vec<String>,
+    /// App control from the admin panel. Versions are dotted numbers ("1.0.0"); empty means no rule.
+    #[serde(default)]
+    pub app_android_min_version: String,
+    #[serde(default)]
+    pub app_android_latest_version: String,
+    #[serde(default)]
+    pub app_windows_min_version: String,
+    #[serde(default)]
+    pub app_windows_latest_version: String,
+    #[serde(default)]
+    pub app_update_message: String,
+    #[serde(default)]
+    pub app_android_update_url: String,
+    #[serde(default)]
+    pub app_windows_update_url: String,
+    /// New accounts (e-mail or first Google sign-in) are refused while this is on.
+    #[serde(default)]
+    pub signups_disabled: bool,
+    /// Rewarded-ad claims, per UTC day: (day number, claims). Kept for the admin stats.
+    #[serde(default)]
+    pub ads_claims_day: u64,
+    #[serde(default)]
+    pub ads_claims_today: u32,
 }
 
 pub const DEFAULT_AD_REWARD_MINUTES: u64 = 180;
@@ -66,6 +92,8 @@ pub struct AdSettings {
     pub enabled: bool,
     pub provider: String,
     pub promo_video_url: String,
+    /// Every promo video in turn; `promo_video_url` is the first one (older apps play only that).
+    pub promo_videos: Vec<String>,
     pub promo_click_url: String,
     pub admob_unit_id: String,
     pub reward_minutes: u64,
@@ -73,8 +101,88 @@ pub struct AdSettings {
     pub min_watch_secs: u64,
 }
 
+/// The five ads shipped with the server (put under /promo/ by freedom-update.sh).
+pub const BUNDLED_PROMO_COUNT: usize = 5;
+
+pub fn bundled_promo_videos(domain: &str) -> Vec<String> {
+    (1..=BUNDLED_PROMO_COUNT)
+        .map(|i| format!("https://{domain}/promo/reklam-{i}.mp4"))
+        .collect()
+}
+
+/// App rules the apps read from /v1/system/status.
+#[derive(Debug, Clone, Serialize)]
+pub struct AppControl {
+    pub android_min_version: String,
+    pub android_latest_version: String,
+    pub windows_min_version: String,
+    pub windows_latest_version: String,
+    pub update_message: String,
+    pub android_update_url: String,
+    pub windows_update_url: String,
+    pub signups_disabled: bool,
+}
+
+/// Admin update for the app rules. Missing fields stay as they are.
+#[derive(Debug, Default, Deserialize)]
+pub struct AppControlUpdate {
+    pub android_min_version: Option<String>,
+    pub android_latest_version: Option<String>,
+    pub windows_min_version: Option<String>,
+    pub windows_latest_version: Option<String>,
+    pub update_message: Option<String>,
+    pub android_update_url: Option<String>,
+    pub windows_update_url: Option<String>,
+    pub signups_disabled: Option<bool>,
+}
+
+fn clean_version(raw: &str) -> Result<String, String> {
+    let v = raw.trim().trim_start_matches(['v', 'V']);
+    if v.is_empty() {
+        return Ok(String::new());
+    }
+    let parts: Vec<&str> = v.split('.').collect();
+    if parts.len() > 4 || v.len() > 24 || parts.iter().any(|p| p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit())) {
+        return Err("Sürüm 1.2.3 biçiminde olmalı".to_owned());
+    }
+    Ok(v.to_owned())
+}
+
 impl SystemState {
+    pub fn app_control(&self) -> AppControl {
+        AppControl {
+            android_min_version: self.app_android_min_version.clone(),
+            android_latest_version: self.app_android_latest_version.clone(),
+            windows_min_version: self.app_windows_min_version.clone(),
+            windows_latest_version: self.app_windows_latest_version.clone(),
+            update_message: self.app_update_message.clone(),
+            android_update_url: self.app_android_update_url.clone(),
+            windows_update_url: self.app_windows_update_url.clone(),
+            signups_disabled: self.signups_disabled,
+        }
+    }
+
     pub fn ad_settings(&self, domain: &str) -> AdSettings {
+        // The Mod's video went with The Mod; an old saved address of it means "the bundled ads".
+        let single = if self.ads_promo_video_url.contains("/promo/the-mod.mp4") {
+            String::new()
+        } else {
+            self.ads_promo_video_url.clone()
+        };
+        let videos = if !self.ads_promo_videos.is_empty() {
+            self.ads_promo_videos.clone()
+        } else if !single.is_empty() {
+            vec![single]
+        } else {
+            bundled_promo_videos(domain)
+        };
+        let mut out = self.ad_settings_base();
+        out.promo_video_url = videos.first().cloned().unwrap_or_default();
+        out.promo_videos = videos;
+        out
+    }
+
+    fn ad_settings_base(&self) -> AdSettings {
         AdSettings {
             enabled: !self.ads_disabled,
             provider: if self.ads_provider == "admob" {
@@ -83,11 +191,8 @@ impl SystemState {
                 "promo"
             }
             .to_owned(),
-            promo_video_url: if self.ads_promo_video_url.is_empty() {
-                format!("https://{domain}/promo/the-mod.mp4")
-            } else {
-                self.ads_promo_video_url.clone()
-            },
+            promo_video_url: String::new(),
+            promo_videos: Vec::new(),
             promo_click_url: self.ads_promo_click_url.clone(),
             admob_unit_id: self.ads_admob_unit_id.clone(),
             reward_minutes: if self.ads_reward_minutes == 0 {
@@ -115,6 +220,7 @@ pub struct AdSettingsUpdate {
     pub enabled: Option<bool>,
     pub provider: Option<String>,
     pub promo_video_url: Option<String>,
+    pub promo_videos: Option<Vec<String>>,
     pub promo_click_url: Option<String>,
     pub admob_unit_id: Option<String>,
     pub reward_minutes: Option<u64>,
@@ -257,6 +363,29 @@ pub struct RefreshTokenRecord {
     /// signed with the matching private key, which never leaves that phone's Keystore.
     #[serde(default)]
     pub device_key: String,
+}
+
+/// Dashboard numbers (see `AccountStore::admin_overview`).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct AdminOverview {
+    pub total_users: usize,
+    pub free_users: usize,
+    pub pro_users: usize,
+    pub max_users: usize,
+    pub banned_users: usize,
+    pub google_users: usize,
+    pub email_users: usize,
+    pub totp_users: usize,
+    pub passkey_users: usize,
+    pub new_24h: usize,
+    pub new_7d: usize,
+    pub signed_in_devices: usize,
+    pub android_devices: usize,
+    pub windows_devices: usize,
+    pub active_24h_devices: usize,
+    pub ads_claims_today: u32,
+    /// New accounts per day, oldest first, the last entry is today (UTC).
+    pub signups_14d: Vec<u32>,
 }
 
 /// One device allowed on the Xray transports (see `xray.rs`).
@@ -1094,6 +1223,16 @@ impl AccountStore {
         if let Some(v) = upd.promo_video_url {
             sys.ads_promo_video_url = clean_https_url(&v)?;
         }
+        if let Some(list) = upd.promo_videos {
+            let mut clean = Vec::new();
+            for v in list.iter().take(20) {
+                let v = clean_https_url(v)?;
+                if !v.is_empty() && !clean.contains(&v) {
+                    clean.push(v);
+                }
+            }
+            sys.ads_promo_videos = clean;
+        }
         if let Some(v) = upd.promo_click_url {
             sys.ads_promo_click_url = clean_https_url(&v)?;
         }
@@ -1205,6 +1344,11 @@ impl AccountStore {
         u.ad_count += 1;
         u.updated_at = now;
         let updated = u.clone();
+        if st.system.ads_claims_day != day {
+            st.system.ads_claims_day = day;
+            st.system.ads_claims_today = 0;
+        }
+        st.system.ads_claims_today = st.system.ads_claims_today.saturating_add(1);
         self.persist_locked(&st).map_err(|e| e.to_string())?;
         drop(st);
         self.sync_user_sid(&updated);
@@ -1265,13 +1409,176 @@ impl AccountStore {
         Ok(updated)
     }
 
+
+    pub fn set_app_control(&self, upd: AppControlUpdate) -> Result<SystemState, String> {
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        let sys = &mut st.system;
+        if let Some(v) = upd.android_min_version {
+            sys.app_android_min_version = clean_version(&v)?;
+        }
+        if let Some(v) = upd.android_latest_version {
+            sys.app_android_latest_version = clean_version(&v)?;
+        }
+        if let Some(v) = upd.windows_min_version {
+            sys.app_windows_min_version = clean_version(&v)?;
+        }
+        if let Some(v) = upd.windows_latest_version {
+            sys.app_windows_latest_version = clean_version(&v)?;
+        }
+        if let Some(v) = upd.update_message {
+            sys.app_update_message = v.trim().chars().filter(|c| !c.is_control()).take(280).collect();
+        }
+        if let Some(v) = upd.android_update_url {
+            sys.app_android_update_url = clean_https_url(&v)?;
+        }
+        if let Some(v) = upd.windows_update_url {
+            sys.app_windows_update_url = clean_https_url(&v)?;
+        }
+        if let Some(v) = upd.signups_disabled {
+            sys.signups_disabled = v;
+        }
+        let cloned = st.system.clone();
+        self.persist_locked(&st).map_err(|e| e.to_string())?;
+        Ok(cloned)
+    }
+
+    /// Ends every session of a user (all devices). Returns how many devices were signed out.
+    pub fn revoke_all_sessions(&self, user_id: i64) -> Result<usize, String> {
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        let mut ended = std::collections::HashSet::new();
+        st.refresh_tokens.retain(|rt| {
+            if rt.user_id == user_id {
+                if !rt.revoked {
+                    ended.insert(rt.family_id.clone());
+                }
+                false
+            } else {
+                true
+            }
+        });
+        self.persist_locked(&st).map_err(|e| e.to_string())?;
+        Ok(ended.len())
+    }
+
+    /// Turns two-step verification off for a user who lost their authenticator.
+    pub fn admin_reset_totp(&self, user_id: i64) -> Result<UserRecord, String> {
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        let Some(u) = st.users.iter_mut().find(|u| u.id == user_id) else {
+            return Err("Kullanıcı bulunamadı".to_owned());
+        };
+        u.totp_enabled = false;
+        u.totp_secret.clear();
+        u.totp_pending.clear();
+        u.totp_last_step = 0;
+        u.updated_at = now_unix();
+        let out = u.clone();
+        self.persist_locked(&st).map_err(|e| e.to_string())?;
+        drop(st);
+        self.totp_fails.lock().unwrap_or_else(|e| e.into_inner()).remove(&user_id);
+        Ok(out)
+    }
+
+    /// Sets the plan of a user directly (admin). `expires_at` 0 with Pro means no end date.
+    pub fn admin_set_plan(&self, user_id: i64, tier: SubscriptionTier, expires_at: u64) -> Result<UserRecord, String> {
+        if self.find_by_id(user_id).is_some_and(|u| u.is_superadmin) {
+            return Err("Ana yöneticinin paketi değiştirilemez".to_owned());
+        }
+        self.set_subscription(user_id, tier, expires_at, None)
+    }
+
+    pub fn admin_delete_user(&self, user_id: i64) -> Result<(), String> {
+        if self.find_by_id(user_id).is_some_and(|u| u.is_superadmin) {
+            return Err("Ana yönetici silinemez".to_owned());
+        }
+        self.delete_user(user_id)
+    }
+
+    /// Bans or unbans by id (see `set_banned_by_email`).
+    pub fn set_banned_by_id(&self, user_id: i64, banned: bool, reason: String) -> Result<UserRecord, String> {
+        let Some(u) = self.find_by_id(user_id) else {
+            return Err("Kullanıcı bulunamadı".to_owned());
+        };
+        self.set_banned_by_email(&u.email, banned, reason)
+    }
+
+    /// Numbers for the admin dashboard.
+    pub fn admin_overview(&self) -> AdminOverview {
+        let now = now_unix();
+        let today = now / 86_400;
+        let st = self.data.read().unwrap_or_else(|e| e.into_inner());
+        let mut o = AdminOverview { total_users: st.users.len(), ..Default::default() };
+        let mut days = [0u32; 14];
+        for u in &st.users {
+            if u.banned {
+                o.banned_users += 1;
+            } else {
+                match u.effective_tier(now) {
+                    SubscriptionTier::Pro => o.pro_users += 1,
+                    SubscriptionTier::Max => o.max_users += 1,
+                    SubscriptionTier::Free => o.free_users += 1,
+                }
+            }
+            if u.google_sub.is_some() {
+                o.google_users += 1;
+            }
+            if !u.password_hash.is_empty() {
+                o.email_users += 1;
+            }
+            if u.totp_enabled {
+                o.totp_users += 1;
+            }
+            if !u.passkeys.is_empty() {
+                o.passkey_users += 1;
+            }
+            let age = now.saturating_sub(u.created_at);
+            if age < 86_400 {
+                o.new_24h += 1;
+            }
+            if age < 7 * 86_400 {
+                o.new_7d += 1;
+            }
+            let d = today.saturating_sub(u.created_at / 86_400);
+            if d < 14 {
+                days[13 - d as usize] += 1;
+            }
+        }
+        let mut fams = std::collections::HashMap::<&str, (&str, u64)>::new();
+        for r in &st.refresh_tokens {
+            if r.revoked || r.expires_at <= now {
+                continue;
+            }
+            let seen = r.last_seen.max(r.created_at);
+            let e = fams.entry(r.family_id.as_str()).or_insert((r.device_name.as_str(), seen));
+            e.1 = e.1.max(seen);
+        }
+        for (name, seen) in fams.values() {
+            o.signed_in_devices += 1;
+            if name.to_ascii_lowercase().contains("windows") {
+                o.windows_devices += 1;
+            } else if !name.starts_with("Yönetim paneli") {
+                o.android_devices += 1;
+            }
+            if now.saturating_sub(*seen) < 86_400 {
+                o.active_24h_devices += 1;
+            }
+        }
+        o.ads_claims_today = if st.system.ads_claims_day == today { st.system.ads_claims_today } else { 0 };
+        o.signups_14d = days.to_vec();
+        o
+    }
+
     pub fn list_users(&self, query: &str, limit: usize) -> Vec<UserRecord> {
         let q = query.trim().to_ascii_lowercase();
         let st = self.data.read().unwrap_or_else(|e| e.into_inner());
         let mut out: Vec<UserRecord> = st
             .users
             .iter()
-            .filter(|u| q.is_empty() || u.email.contains(&q))
+            .filter(|u| {
+                q.is_empty()
+                    || u.email.contains(&q)
+                    || u.username.as_deref().is_some_and(|n| n.contains(q.trim_start_matches('@')))
+                    || u.id.to_string() == q
+            })
             .cloned()
             .collect();
         out.sort_by(|a, b| {

@@ -12,6 +12,7 @@ mod passkey;
 mod totp;
 mod xray;
 mod threats;
+mod link;
 
 use api::{ApiConfig, ControlPlaneServer};
 use freedom::freedom_proto::{
