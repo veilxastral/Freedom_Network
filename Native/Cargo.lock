@@ -874,6 +874,7 @@ version = "1.0.0"
 dependencies = [
  "argon2",
  "base64",
+ "flate2",
  "freedom",
  "getrandom 0.3.4",
  "hmac",
