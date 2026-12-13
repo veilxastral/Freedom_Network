@@ -466,6 +466,14 @@ impl TunnelController {
         self.active.is_some()
     }
 
+    /// Keeps this controller on the local proxy even when it runs as Administrator and a
+    /// wintun.dll is present (another VPN may have put one in System32). The WinUI app uses
+    /// the proxy only; the full L3 tunnel is not part of it.
+    #[allow(dead_code)]
+    pub fn disable_wintun(&mut self) {
+        self.is_admin = false;
+    }
+
     pub fn start(
         &mut self,
         settings: &DesktopSettings,

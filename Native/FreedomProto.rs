@@ -2856,7 +2856,8 @@ impl FreedomLocalBridge {
                         Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                             thread::sleep(Duration::from_millis(6));
                         }
-                        Err(_) => break,
+                        // Keep serving after a failed accept: Windows' proxy setting points here.
+                        Err(_) => thread::sleep(Duration::from_millis(20)),
                     }
                 }
             })?;

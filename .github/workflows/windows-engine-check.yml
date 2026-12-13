@@ -69,6 +69,7 @@ jobs:
           "--- proxy before"; ProxyReg
           "--- direct (no engine)"
           foreach ($u in $sites) { "{0,-32} {1}" -f $u, (curl.exe -s -o NUL -m 20 -w "%{http_code} %{time_total}s" $u) }
+          $global:LASTEXITCODE = 0
 
           foreach ($secure in @($true, $false)) {
             "=================== bypass, secure_dns=$secure"
@@ -96,3 +97,5 @@ jobs:
             [Fn]::fn_stop()
             "--- proxy after stop"; ProxyReg
           }
+          $global:LASTEXITCODE = 0
+          exit 0

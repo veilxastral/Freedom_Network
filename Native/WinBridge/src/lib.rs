@@ -100,6 +100,7 @@ fn engine() -> &'static Engine {
 
 fn engine_loop(rx: Receiver<Command>) {
     let mut controller = TunnelController::new();
+    controller.disable_wintun();
     while let Ok(cmd) = rx.recv() {
         let outcome = catch_unwind(AssertUnwindSafe(|| match cmd {
             Command::Start(cfg, reply) => {
@@ -119,6 +120,7 @@ fn engine_loop(rx: Receiver<Command>) {
             // A panic inside the engine: drop whatever was running (restores the system proxy)
             // and keep serving with a fresh controller.
             controller = TunnelController::new();
+            controller.disable_wintun();
         }
     }
     controller.stop();

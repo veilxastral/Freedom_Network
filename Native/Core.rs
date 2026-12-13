@@ -3800,7 +3800,11 @@ pub mod desync {
                             Err(ref e) if e.kind() == io::ErrorKind::WouldBlock => {
                                 wait_listener_readable(&listener, 50);
                             }
-                            Err(_) => break,
+                            // A failed accept (a browser that gave up on a connection before it
+                            // was taken, or a moment without free sockets) must never end the
+                            // proxy: Windows' proxy setting still points here, so the whole
+                            // computer would lose the internet until Disconnect.
+                            Err(_) => thread::sleep(Duration::from_millis(20)),
                         }
                     }
                 })?;
