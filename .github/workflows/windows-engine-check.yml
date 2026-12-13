@@ -1,0 +1,98 @@
+# Starts the Windows connection engine (freedom_win.dll) the way the app does, then opens real
+# sites through it: through the local proxy directly, and through Windows' own proxy setting.
+# Shows whether "Bypass" mode passes traffic at all and puts the proxy setting back afterwards.
+name: Windows engine check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Rust (version pinned in Native/rust-toolchain.toml)
+        shell: bash
+        working-directory: Native
+        run: |
+          ../.github/ci/run.sh rustup toolchain install
+          cargo --version
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Native/target
+          key: cargo-winbridge-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
+
+      - name: Build freedom_win.dll
+        shell: bash
+        working-directory: Native
+        env:
+          CI_TAIL: "80"
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          ../.github/ci/run.sh cargo build -p freedom-winbridge --release \
+            --target x86_64-pc-windows-msvc --message-format short
+
+      - name: Run the engine and open sites through it
+        shell: pwsh
+        run: |
+          $dll = (Resolve-Path "Native/target/x86_64-pc-windows-msvc/release/freedom_win.dll").Path
+          Copy-Item $dll "$env:RUNNER_TEMP\freedom_win.dll"
+          Add-Type -TypeDefinition @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Fn {
+            [DllImport(@"$env:RUNNER_TEMP\freedom_win.dll", CallingConvention = CallingConvention.Cdecl)] public static extern uint fn_bridge_version();
+            [DllImport(@"$env:RUNNER_TEMP\freedom_win.dll", CallingConvention = CallingConvention.Cdecl)] public static extern int fn_start(byte[] c, UIntPtr len);
+            [DllImport(@"$env:RUNNER_TEMP\freedom_win.dll", CallingConvention = CallingConvention.Cdecl)] public static extern void fn_stop();
+            [DllImport(@"$env:RUNNER_TEMP\freedom_win.dll", CallingConvention = CallingConvention.Cdecl)] public static extern UIntPtr fn_snapshot(byte[] b, UIntPtr cap);
+            public static string Snap() { var b = new byte[8192]; var n = (int)fn_snapshot(b, (UIntPtr)b.Length); return System.Text.Encoding.UTF8.GetString(b, 0, Math.Min(n, b.Length)); }
+            public static int Start(string json) { var b = System.Text.Encoding.UTF8.GetBytes(json); return fn_start(b, (UIntPtr)b.Length); }
+          }
+          "@
+
+          function ProxyReg { Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer, ProxyOverride | Format-List | Out-String }
+          $sites = @("https://www.google.com/", "https://www.youtube.com/", "https://www.wikipedia.org/", "https://github.com/",
+                     "https://discord.com/", "https://x.com/", "https://www.instagram.com/", "http://example.com/", "http://neverssl.com/")
+
+          "bridge version: $([Fn]::fn_bridge_version())"
+          "--- proxy before"; ProxyReg
+          "--- direct (no engine)"
+          foreach ($u in $sites) { "{0,-32} {1}" -f $u, (curl.exe -s -o NUL -m 20 -w "%{http_code} %{time_total}s" $u) }
+
+          foreach ($secure in @($true, $false)) {
+            "=================== bypass, secure_dns=$secure"
+            $cfg = @{ mode = "bypass"; system_proxy = $true; secure_dns = $secure; webrtc_guard = $true; tier = "free" } | ConvertTo-Json -Compress
+            $rc = [Fn]::Start($cfg)
+            "start rc=$rc"
+            $snap = [Fn]::Snap(); "snapshot: $snap"
+            $port = ($snap | ConvertFrom-Json).proxy_port
+            "--- proxy while running"; ProxyReg
+            "--- through 127.0.0.1:$port"
+            foreach ($u in $sites) { "{0,-32} {1}" -f $u, (curl.exe -s -o NUL -m 25 -w "%{http_code} %{time_total}s" -x "http://127.0.0.1:$port" $u) }
+            "--- through Windows' proxy setting (WinINET / .NET default proxy)"
+            foreach ($u in $sites[0..3]) {
+              try { $r = Invoke-WebRequest $u -UseBasicParsing -TimeoutSec 25; "{0,-32} {1}" -f $u, $r.StatusCode } catch { "{0,-32} FAIL {1}" -f $u, $_.Exception.Message }
+            }
+            "--- 60 requests at once"
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $jobs = 1..60 | ForEach-Object { $u = $sites[$_ % 6]; Start-Process curl.exe -ArgumentList "-s","-o","NUL","-m","30","-x","http://127.0.0.1:$port",$u -PassThru -NoNewWindow }
+            $jobs | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue
+            $bad = ($jobs | Where-Object { -not $_.HasExited -or $_.ExitCode -ne 0 }).Count
+            "parallel: $bad of 60 failed, {0:N1}s" -f $sw.Elapsed.TotalSeconds
+            $me = Get-Process -Id $PID
+            "threads in this process: $($me.Threads.Count), CPU: {0:N1}s, memory: {1:N0} MB" -f $me.CPU, ($me.WorkingSet64 / 1MB)
+            "snapshot: $([Fn]::Snap())"
+            [Fn]::fn_stop()
+            "--- proxy after stop"; ProxyReg
+          }
