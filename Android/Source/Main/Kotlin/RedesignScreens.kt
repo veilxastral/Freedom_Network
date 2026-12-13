@@ -1469,7 +1469,7 @@ private fun HomeTab(
             }
         }
 
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(18.dp))
         Row(
             modifier = Modifier
                 .fGlass(CircleShape)
@@ -1487,7 +1487,7 @@ private fun HomeTab(
 
         Spacer(Modifier.height(12.dp))
         PowerToggle(state = state, offline = offline, onClick = onToggle)
-        Box(Modifier.height(40.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(34.dp), contentAlignment = Alignment.Center) {
             when (state) {
                 VpnState.CONNECTING -> FTextLink(stringResource(R.string.ui_cancel), onToggle, color = p.text2, fontSize = 14f)
                 VpnState.IDLE, VpnState.ERROR -> Text(stringResource(R.string.ui_tap_to_connect), color = p.text3, fontSize = 13.5.sp)
@@ -1672,7 +1672,7 @@ private fun PowerToggle(
     }
 
     Box(
-        modifier = modifier.size(264.dp),
+        modifier = modifier.size(244.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -1865,7 +1865,7 @@ private fun ConnectingArc(color: Color, modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(900, easing = FEase), RepeatMode.Reverse),
         label = "spinSweep",
     )
-    Canvas(modifier.size(264.dp)) {
+    Canvas(modifier.size(244.dp)) {
         val ar = 100.dp.toPx()
         val c = center
         drawArc(
