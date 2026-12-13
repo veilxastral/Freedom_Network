@@ -2285,7 +2285,8 @@ private fun AccountTab(
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = stringResource(if (proActive) R.string.ui_plan_pro else R.string.ui_plan_free),
+                        // Same plan names as the Windows app and the paywall.
+                        text = if (proActive) "Freedom Pro" else "Freedom Free",
                         color = p.text,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,

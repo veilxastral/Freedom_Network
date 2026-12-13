@@ -95,7 +95,7 @@
   <data name="SubConnectedPro" xml:space="preserve"><value>Tam VPN, tarayıcılar gibi Windows proxy ayarını izleyen uygulamalarda açık.</value></data>
   <data name="PlansTitle.Text" xml:space="preserve"><value>Abonelik planları</value></data>
   <data name="PlanActive.Text" xml:space="preserve"><value>Aktif plan</value></data>
-  <data name="ProPrice.Text" xml:space="preserve"><value>2,99 $ / ay · yakında</value></data>
+  <data name="ProPrice.Text" xml:space="preserve"><value>$2,99 / ay · yakında</value></data>
   <data name="FeatDevices.Text" xml:space="preserve"><value>4 cihaza kadar</value></data>
   <data name="FeatLeak.Text" xml:space="preserve"><value>Sızıntı koruması</value></data>
   <data name="FeatStable.Text" xml:space="preserve"><value>Kesintisiz bağlantı</value></data>

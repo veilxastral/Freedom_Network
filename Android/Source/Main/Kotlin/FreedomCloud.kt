@@ -789,8 +789,17 @@ object FreedomGoogleSignIn {
  * keeps that label where Play has no product yet (no Play Console listing, sideloaded builds).
  */
 object PlayPrices {
-    val pro = MutableStateFlow(PRO_PRICE_LABEL)
+    val pro = MutableStateFlow(localProPriceLabel())
 }
+
+/** The $2.99 base price written the way this device's language writes money ("$2,99", "2,99 $"). */
+internal fun localProPriceLabel(): String = runCatching {
+    java.text.NumberFormat.getCurrencyInstance(java.util.Locale.getDefault()).apply {
+        currency = java.util.Currency.getInstance("USD")
+        minimumFractionDigits = 2
+        maximumFractionDigits = 2
+    }.format(2.99)
+}.getOrDefault(PRO_PRICE_LABEL)
 
 @Composable
 internal fun rememberProPrice(): String = PlayPrices.pro.collectAsState().value
@@ -824,7 +833,7 @@ class FreedomBillingManager(
     private val detailsMap = HashMap<String, ProductDetails>()
     private val _plans = MutableStateFlow(
         mapOf(
-            PRODUCT_ID_PRO_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_PRO_MONTHLY, PRO_PRICE_LABEL, false),
+            PRODUCT_ID_PRO_MONTHLY to PlayPlanUiInfo(PRODUCT_ID_PRO_MONTHLY, localProPriceLabel(), false),
         ),
     )
     val plans: StateFlow<Map<String, PlayPlanUiInfo>> = _plans.asStateFlow()
@@ -1185,7 +1194,7 @@ fun HesapScreen(
             )
             Spacer(Modifier.height(10.dp))
 
-            val proPrice = playPlans[PRODUCT_ID_PRO_MONTHLY]?.formattedPrice ?: PRO_PRICE_LABEL
+            val proPrice = playPlans[PRODUCT_ID_PRO_MONTHLY]?.formattedPrice ?: localProPriceLabel()
 
             SubscriptionTierCard(
                 title = "Freedom Pro",
