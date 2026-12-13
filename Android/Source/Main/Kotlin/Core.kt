@@ -301,6 +301,7 @@ object Native {
     @JvmStatic external fun adblockCheckDnsResponse(request: ByteArray): ByteArray?
     @JvmStatic external fun adblockSetAllowlist(request: ByteArray): Int
     @JvmStatic external fun adblockSetCategories(request: ByteArray): Int
+    @JvmStatic external fun adblockLoadThreats(request: ByteArray): Long
     @JvmStatic external fun adblockStats(): ByteArray?
     @JvmStatic external fun adblockResetStats(): Int
     @JvmStatic external fun onNetworkChanged(handle: Long): Long
@@ -593,6 +594,7 @@ object Tags {
         const val TOTAL_BLOCKED = 12; const val ADS_BLOCKED = 13; const val TRACKERS_BLOCKED = 14
         const val OEM_BLOCKED = 15; const val MALWARE_BLOCKED = 16; const val CNAME_BLOCKED = 17
         const val NET_EPOCH = 18; const val RECENT_BLOCKED = 19
+        const val THREAT_FILE = 20; const val THREAT_COUNT = 21
     }
     object TunCfg {
         const val MODE = 1; const val RELAY_URI = 2; const val STRICT_DNS = 3
@@ -5579,6 +5581,10 @@ class FreedomVpnService : VpnService() {
                 oem = settings.adblockOem,
                 malware = settings.adblockMalware,
             )
+            if (settings.adblockMalware) {
+                ThreatList.ensureLoaded(this)
+                ThreatList.refreshIfDue(this, settings.cloudApiBase.ifBlank { DEFAULT_CLOUD_API_BASE })
+            }
         }
         return RustTunConfig(
             mode = nativeMode,

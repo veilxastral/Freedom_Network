@@ -8688,3 +8688,32 @@ fn freedom_proto_multiplex_tcp_udp_dns_and_local_bridge_roundtrip() {
     let _ = udp_echo_th.join();
     let _ = dns_th.join();
 }
+
+#[test]
+fn adblock_threat_list_blocks_exact_hosts_only() {
+    let list = b"# test list\n0.0.0.0 bad-host.threat-test.invalid-tld.com\n127.0.0.1\tWWW.Phish-Login.threat-test.net\nplain.threat-test.org # note\n1.2.3.4\n\nnot a host!\n";
+    let n = adblock::load_threat_list(list);
+    assert_eq!(n, 3);
+    adblock::set_categories(true, true, true, true);
+
+    let hit = adblock::check_domain("bad-host.threat-test.invalid-tld.com", false);
+    assert!(hit.blocked);
+    assert_eq!(hit.category, adblock::Category::Malware);
+    // www. form of a listed host is caught, and a listed www. host stays caught as written.
+    assert!(adblock::check_domain("www.plain.threat-test.org", false).blocked);
+    assert!(adblock::check_domain("www.phish-login.threat-test.net.", false).blocked);
+    // Parent domains and siblings are left alone.
+    assert!(!adblock::check_domain("threat-test.org", false).blocked);
+    assert!(!adblock::check_domain("other.threat-test.org", false).blocked);
+    // Turning the malware kind off turns the list off too.
+    adblock::set_categories(true, true, true, false);
+    assert!(!adblock::check_domain("plain.threat-test.org", false).blocked);
+    adblock::set_categories(true, true, true, true);
+    // The never-block list wins over the threat list.
+    adblock::load_threat_list(b"accounts.google.com\nplain.threat-test.org\n");
+    assert!(!adblock::check_domain("accounts.google.com", false).blocked);
+    assert!(adblock::check_domain("plain.threat-test.org", false).blocked);
+    assert_eq!(adblock::threat_count(), 2);
+    adblock::load_threat_list(b"");
+    assert_eq!(adblock::threat_count(), 0);
+}

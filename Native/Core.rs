@@ -448,6 +448,10 @@ pub mod tags {
         pub const CNAME_BLOCKED: u8 = 17;
         pub const NET_EPOCH: u8 = 18;
         pub const RECENT_BLOCKED: u8 = 19;
+        /// Path of a downloaded threat list (one host per line).
+        pub const THREAT_FILE: u8 = 20;
+        /// Number of hosts in the loaded threat list.
+        pub const THREAT_COUNT: u8 = 21;
     }
 }
 
@@ -5872,7 +5876,107 @@ pub mod adblock {
                 via_cname: false,
             };
         }
+        if (mask & Category::Malware.mask()) != 0 && threat_contains(norm) {
+            if count_hit {
+                record_hit(st, Category::Malware, false, norm);
+            }
+            return FilterDecision {
+                blocked: true,
+                category: Category::Malware,
+                matched_rule: norm.to_owned(),
+                via_cname: false,
+            };
+        }
         FilterDecision::default()
+    }
+
+    /// Downloaded threat protection list: malware, botnet and phishing hosts, kept as a
+    /// sorted list of 64-bit FNV-1a hashes (8 bytes a host). Entries match the exact host and
+    /// its `www.` form only, never whole parent domains, so a listed page on a shared host
+    /// cannot take the shared host down with it. The never-block list and the user's
+    /// allowlist still win, as they are checked first.
+    fn threat_set() -> &'static RwLock<Vec<u64>> {
+        static SET: OnceLock<RwLock<Vec<u64>>> = OnceLock::new();
+        SET.get_or_init(|| RwLock::new(Vec::new()))
+    }
+
+    /// FNV-1a 64 of an already lower-cased host.
+    #[inline]
+    pub fn threat_hash(host: &str) -> u64 {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for &b in host.as_bytes() {
+            h ^= u64::from(b);
+            h = h.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        h
+    }
+
+    fn threat_contains(norm: &str) -> bool {
+        let set = threat_set()
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if set.is_empty() {
+            return false;
+        }
+        if set.binary_search(&threat_hash(norm)).is_ok() {
+            return true;
+        }
+        match norm.strip_prefix("www.") {
+            Some(bare) => set.binary_search(&threat_hash(bare)).is_ok(),
+            None => false,
+        }
+    }
+
+    /// Parses a threat list (one host per line; `#` comments, hosts-file lines such as
+    /// `0.0.0.0 host` and blank lines are accepted) and replaces the loaded set.
+    /// Returns how many hosts were loaded. Invalid lines and IP addresses are skipped.
+    pub fn load_threat_list(text: &[u8]) -> usize {
+        let mut hashes: Vec<u64> = Vec::with_capacity(text.len() / 24);
+        for line in text.split(|&b| b == b'\n') {
+            let Ok(line) = std::str::from_utf8(line) else {
+                continue;
+            };
+            let line = line.split('#').next().unwrap_or("").trim();
+            if line.is_empty() {
+                continue;
+            }
+            let host = line.split_whitespace().last().unwrap_or("");
+            let norm = normalize_host(host);
+            if norm.is_empty()
+                || !norm.contains('.')
+                || norm.parse::<std::net::IpAddr>().is_ok()
+                || !crate::dns::is_valid_hostname(&norm)
+            {
+                continue;
+            }
+            hashes.push(threat_hash(&norm));
+        }
+        hashes.sort_unstable();
+        hashes.dedup();
+        hashes.shrink_to_fit();
+        let n = hashes.len();
+        *threat_set()
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = hashes;
+        n
+    }
+
+    /// Reads and loads a threat list file. Files over 64 MB are refused.
+    pub fn load_threat_file(path: &str) -> std::io::Result<usize> {
+        let meta = std::fs::metadata(path)?;
+        if meta.len() > 64 * 1024 * 1024 {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "threat list too large"));
+        }
+        let data = std::fs::read(path)?;
+        Ok(load_threat_list(&data))
+    }
+
+    /// Number of hosts in the loaded threat list.
+    pub fn threat_count() -> usize {
+        threat_set()
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .len()
     }
 
     /// Evaluates a single domain name against allowlist and categorized Trie (zero heap alloc on fast path).
@@ -6078,6 +6182,10 @@ pub mod adblock {
         .int(
             t::NET_EPOCH,
             i64::try_from(st.net_epoch.load(Ordering::Acquire)).unwrap_or(i64::MAX),
+        )
+        .int(
+            t::THREAT_COUNT,
+            i64::try_from(threat_count()).unwrap_or(i64::MAX),
         );
         for item in get_allowlist() {
             r.text(t::ALLOWLIST_ENTRY, &item);
@@ -9497,6 +9605,22 @@ pub mod api {
         code::OK
     }
 
+    /// Loads the downloaded threat protection list from a file path. Returns the number of
+    /// hosts loaded (0 or more), or a negative status code.
+    pub fn adblock_load_threats(request: &[u8]) -> i64 {
+        let r = match decode(request) {
+            Ok(r) => r,
+            Err(c) => return i64::from(c),
+        };
+        let Some(path) = r.get_text(crate::tags::adblock::THREAT_FILE) else {
+            return i64::from(code::INVALID_ARGUMENT);
+        };
+        match crate::adblock::load_threat_file(path) {
+            Ok(n) => i64::try_from(n).unwrap_or(i64::MAX),
+            Err(_) => i64::from(code::INVALID_ARGUMENT),
+        }
+    }
+
     /// Returns live adblocker counters, allowlist snapshot, and current network epoch.
     pub fn adblock_stats() -> Vec<u8> {
         encode(&crate::adblock::stats_record())
@@ -10517,6 +10641,23 @@ mod exports {
             match unsafe { input(env, data) } {
                 Ok(b) => api::adblock_set_allowlist(&b),
                 Err(c) => c,
+            }
+        })
+    }
+
+    /// # Safety
+    /// Called by the JVM with a valid `JNIEnv`.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "system" fn Java_com_freedom_network_Native_adblockLoadThreats(
+        env: EnvPtr,
+        _class: JClass,
+        data: JByteArray,
+    ) -> JLong {
+        jni::guard(i64::from(code::PANIC), || {
+            // SAFETY: JVM-provided env and array.
+            match unsafe { input(env, data) } {
+                Ok(b) => api::adblock_load_threats(&b),
+                Err(c) => i64::from(c),
             }
         })
     }

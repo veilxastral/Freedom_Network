@@ -269,3 +269,24 @@ pub extern "C" fn fn_wintun_available() -> i32 {
 pub extern "C" fn fn_restore_proxy() {
     let _ = catch_unwind(AssertUnwindSafe(platform::recover_crashed_proxy_if_needed));
 }
+
+/// Loads the downloaded threat protection list (one host per line) from a UTF-8 file path.
+/// Returns how many hosts were loaded, or -1 when the path or the file can't be read.
+///
+/// # Safety
+/// `path` must point to `len` readable bytes of UTF-8.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fn_load_threats(path: *const u8, len: usize) -> i64 {
+    if path.is_null() || len == 0 || len > 4096 {
+        return -1;
+    }
+    // SAFETY: the caller promises `len` readable bytes at `path`.
+    let bytes = unsafe { std::slice::from_raw_parts(path, len) };
+    let Ok(p) = std::str::from_utf8(bytes) else { return -1 };
+    let p = p.to_owned();
+    catch_unwind(AssertUnwindSafe(move || match freedom::adblock::load_threat_file(&p) {
+        Ok(n) => i64::try_from(n).unwrap_or(i64::MAX),
+        Err(_) => -1,
+    }))
+    .unwrap_or(-1)
+}

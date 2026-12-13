@@ -313,6 +313,7 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
             &render_delete_account_html(&ctx.cfg.public_domain),
         ),
         ("GET", "/v1/system/status") => handle_system_status(stream, ctx),
+        ("GET", "/v1/threats/domains") => handle_threat_list(&req, stream),
         ("GET", "/v1/plans") => {
             write_json(
                 stream,
@@ -2212,6 +2213,7 @@ fn status_reason(code: u16) -> &'static str {
         429 => "Too Many Requests",
         500 => "Internal Server Error",
         502 => "Bad Gateway",
+        503 => "Service Unavailable",
         _ => "Status",
     }
 }
@@ -2231,6 +2233,45 @@ fn write_json<T: Serialize>(stream: &mut TcpStream, code: u16, payload: &T) {
     );
     let _ = stream.write_all(header.as_bytes());
     let _ = stream.write_all(&body);
+}
+
+/// The apps' threat protection list (gzip, one host per line). Answers 304 when the app
+/// already has this version.
+fn handle_threat_list(req: &HttpReq, stream: &mut TcpStream) {
+    let Some(list) = crate::threats::served() else {
+        write_json(stream, 503, &serde_json::json!({ "error": "Liste henüz hazır değil" }));
+        return;
+    };
+    let fresh = req
+        .headers
+        .get("if-none-match")
+        .is_some_and(|v| v.split(',').any(|t| t.trim() == list.etag));
+    if fresh {
+        let header = format!(
+            "HTTP/1.1 304 Not Modified\r\nETag: {}\r\nCache-Control: public, max-age=3600\r\nConnection: close\r\n\r\n",
+            list.etag
+        );
+        let _ = stream.write_all(header.as_bytes());
+        return;
+    }
+    let header = format!(
+        "HTTP/1.1 200 OK\r\n\
+         Content-Type: application/gzip\r\n\
+         Content-Length: {}\r\n\
+         ETag: {}\r\n\
+         X-Threat-Hosts: {}\r\n\
+         X-Threat-Updated: {}\r\n\
+         Cache-Control: public, max-age=3600\r\n\
+         X-Content-Type-Options: nosniff\r\n\
+         Connection: close\r\n\r\n",
+        list.gz.len(),
+        list.etag,
+        list.hosts,
+        list.updated_unix
+    );
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(120)));
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(&list.gz);
 }
 
 fn write_html(stream: &mut TcpStream, code: u16, html: &str) {

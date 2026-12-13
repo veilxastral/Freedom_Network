@@ -52,6 +52,9 @@ internal static class Engine
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern void fn_restore_proxy();
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern long fn_load_threats(byte[] path, nuint len);
+
     private static bool? _available;
 
     /// <summary>True when the DLL is next to the app and speaks the expected version.</summary>
@@ -96,6 +99,22 @@ internal static class Engine
         catch (EntryPointNotFoundException e)
         {
             Log.Write("restore proxy: " + e.Message);
+        }
+    }
+
+    /// <summary>Loads the threat protection list file into the DNS filter. Returns the host count, or -1.</summary>
+    public static long LoadThreats(string path)
+    {
+        try
+        {
+            if (!Available) return -1;
+            var bytes = Encoding.UTF8.GetBytes(path);
+            return fn_load_threats(bytes, (nuint)bytes.Length);
+        }
+        catch (EntryPointNotFoundException e)
+        {
+            Log.Write("load threats: " + e.Message);
+            return -1;
         }
     }
 

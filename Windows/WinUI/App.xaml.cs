@@ -66,6 +66,7 @@ public partial class App : Application
 
         _window = new MainWindow();
         _window.Activate();
+        Services.ThreatList.Start();
     }
 
     private static void BringExistingToFront()

@@ -11,6 +11,7 @@ mod store;
 mod passkey;
 mod totp;
 mod xray;
+mod threats;
 
 use api::{ApiConfig, ControlPlaneServer};
 use freedom::freedom_proto::{
@@ -614,6 +615,9 @@ fn main() {
     if xray_state.profile().is_some() {
         println!("[xray] profil yüklendi: {}", xray::PROFILE_PATH);
     }
+
+    // Threat protection list for the apps' DNS filter, refreshed daily.
+    threats::spawn();
 
     let api_cfg = ApiConfig {
         bind_addr: file_cfg.api_bind.clone(),

@@ -10,6 +10,7 @@ publish = false
 [dependencies]
 argon2 = "0.5"
 base64 = "0.22"
+flate2 = "1"
 freedom = { path = ".." }
 getrandom = "0.3"
 hmac = "0.12"
