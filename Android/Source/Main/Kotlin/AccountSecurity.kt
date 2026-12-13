@@ -224,7 +224,6 @@ internal fun SecurityDevicesPage(
                     null
                 },
             )
-            )
             FDivider(60.dp)
             FRow(
                 title = stringResource(R.string.ui_link_computer),
