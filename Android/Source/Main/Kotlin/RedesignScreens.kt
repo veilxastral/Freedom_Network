@@ -10,6 +10,10 @@ import android.os.Process
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.draggable
@@ -222,10 +226,19 @@ internal fun FreedomV2(
         }
     }
 
+    val auroraMood = when {
+        stage != FreedomStage.MAIN -> AuroraMood.IDLE
+        vpn.state == VpnState.CONNECTED && vpn.waitingForNetwork -> AuroraMood.WORKING
+        vpn.state == VpnState.CONNECTED -> AuroraMood.PROTECTED
+        vpn.state == VpnState.CONNECTING -> AuroraMood.WORKING
+        vpn.state == VpnState.ERROR -> AuroraMood.ALERT
+        else -> AuroraMood.IDLE
+    }
+    AuroraHost(auroraMood) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(p.bg),
+            .fAurora(),
     ) {
         AnimatedContent(
             targetState = stage,
@@ -351,6 +364,7 @@ internal fun FreedomV2(
                 },
             )
         }
+    }
     }
 }
 
@@ -581,7 +595,7 @@ private fun MainShell(
         val back = { page = FreedomPage.NONE }
         val pageModifier = Modifier
             .fillMaxSize()
-            .background(p.bg)
+            .fAurora()
             .systemBarsPadding()
             .displayCutoutPadding()
         when (target) {
@@ -850,6 +864,11 @@ private fun NavButton(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -
         animationSpec = if (LocalReduceMotion.current) snap() else FMotion.fast(),
         label = "navTint",
     )
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) FStudio.GradientInk else p.text3,
+        animationSpec = if (LocalReduceMotion.current) snap() else FMotion.fast(),
+        label = "navIconTint",
+    )
     val source = remember { MutableInteractionSource() }
     val scale = rememberPressScale(source, 0.9f)
     Column(
@@ -867,7 +886,7 @@ private fun NavButton(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -
         Box(Modifier.height(NAV_PILL_HEIGHT), contentAlignment = Alignment.Center) {
             FIcon(
                 name = item.icon,
-                tint = tint,
+                tint = iconTint,
                 size = 22.dp,
                 stroke = if (selected) 1.8f else 1.6f,
                 modifier = Modifier.graphicsLayer {
@@ -901,7 +920,6 @@ private fun FreedomNavRail(
             modifier = Modifier
                 .width(NAV_RAIL_WIDTH)
                 .fillMaxHeight()
-                .background(p.bg)
                 .padding(vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -940,62 +958,105 @@ private fun FreedomNavRail(
     }
 }
 
+/**
+ * Floating glass tab bar. The selected tab opens into a gradient capsule with its name; the
+ * others show only their icon. Widths move on a spring, so the capsule appears to flow from
+ * one tab to the next.
+ */
 @Composable
 private fun FreedomNavBar(
     activeTab: FreedomTab,
     showAdmin: Boolean,
     onSelect: (FreedomTab) -> Unit,
 ) {
-    val p = FreedomUi.palette
     val current = if (activeTab == FreedomTab.TESHIS) FreedomTab.KONTROL else activeTab
-    Column(
+    val items = navItems(showAdmin)
+    val haptic = rememberHaptic()
+    val shape = RoundedCornerShape(26.dp)
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(p.bg),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(p.line),
-        )
-        val items = navItems(showAdmin)
-        val index = items.indexOfFirst { it.tab == current }.coerceAtLeast(0)
-        BoxWithConstraints(
+        Row(
             modifier = Modifier
-                .widthIn(max = 560.dp)
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
-                .height(64.dp),
+                .height(60.dp)
+                .fGlass(shape, strong = true)
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val itemWidth = maxWidth / items.size
-            // offset {} follows the layout direction, like the Row below, so RTL needs nothing extra.
-            val pillX by animateDpAsState(
-                targetValue = itemWidth * index + (itemWidth - NAV_PILL_WIDTH) / 2,
-                animationSpec = fSpring(Dp.VisibilityThreshold),
-                label = "navPill",
-            )
-            NavPill(Modifier.offset(x = pillX, y = NAV_BAR_TOP_PAD))
-            Row(Modifier.fillMaxSize()) {
-                for (item in items) key(item.tab) {
-                    NavButton(
-                        item = item,
-                        selected = item.tab == current,
-                        onSelect = onSelect,
-                        topPad = NAV_BAR_TOP_PAD,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    )
+            for (item in items) key(item.tab) {
+                BarTab(
+                    item = item,
+                    selected = item.tab == current,
+                    onSelect = {
+                        if (item.tab != current) haptic(HapticFeedbackConstants.CLOCK_TICK)
+                        onSelect(it)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarTab(item: NavItem, selected: Boolean, onSelect: (FreedomTab) -> Unit) {
+    val p = FreedomUi.palette
+    val reduceMotion = LocalReduceMotion.current
+    val source = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(source, 0.92f)
+    val lit by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.8f, stiffness = 420f),
+        label = "barLit",
+    )
+    val tint by animateColorAsState(
+        targetValue = if (selected) FStudio.GradientInk else p.text2,
+        animationSpec = if (reduceMotion) snap() else FMotion.fast(),
+        label = "barTint",
+    )
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        modifier = Modifier
+            .height(48.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .drawBehind {
+                if (lit > 0.01f) {
+                    drawRect(brush = FStudio.accent(), alpha = lit)
                 }
             }
+            .clickable(interactionSource = source, indication = null, role = Role.Tab, onClick = { onSelect(item.tab) })
+            .semantics { contentDescription = item.label }
+            .animateContentSize(if (reduceMotion) snap() else spring(dampingRatio = 0.78f, stiffness = 380f))
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FIcon(name = item.icon, tint = tint, size = 21.dp, stroke = if (selected) 1.9f else 1.6f)
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = item.label,
+                color = tint,
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 120.dp),
+            )
         }
     }
 }
 
 private val NAV_PILL_WIDTH = 56.dp
 private val NAV_PILL_HEIGHT = 32.dp
-private val NAV_BAR_TOP_PAD = 8.dp
 private val NAV_RAIL_TOP_PAD = 12.dp
 private val NAV_RAIL_ITEM_HEIGHT = 72.dp
 
@@ -1006,7 +1067,7 @@ private fun NavPill(modifier: Modifier) {
         modifier
             .size(NAV_PILL_WIDTH, NAV_PILL_HEIGHT)
             .clip(CircleShape)
-            .background(FreedomUi.palette.surface2),
+            .background(FStudio.accent()),
     )
 }
 
@@ -1059,8 +1120,7 @@ private fun Bullet(icon: String, title: String, subtitle: String?, visible: Bool
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(p.surface)
-                .border(1.dp, p.line, RoundedCornerShape(10.dp)),
+                .fGlass(RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) {
             FIcon(icon, p.text, size = 20.dp)
@@ -1227,8 +1287,7 @@ private fun VpnPermissionScreen(
                 .align(Alignment.CenterHorizontally)
                 .size(108.dp, 150.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(p.surface)
-                .border(1.dp, p.line, RoundedCornerShape(18.dp)),
+                .fGlass(RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -1410,9 +1469,14 @@ private fun HomeTab(
             }
         }
 
-        Spacer(Modifier.height(34.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(color = statusColor, pulsing = offline || state == VpnState.CONNECTING)
+        Spacer(Modifier.height(30.dp))
+        Row(
+            modifier = Modifier
+                .fGlass(CircleShape)
+                .padding(horizontal = 14.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StatusDot(color = statusColor, pulsing = offline || state == VpnState.CONNECTING || state == VpnState.CONNECTED)
             Spacer(Modifier.width(8.dp))
             FCrossText(statusLabel.uppercase(Locale.getDefault()), color = statusColor, fontSize = 12f, weight = FontWeight.SemiBold, letterSpacing = 0.8f)
         }
@@ -1421,9 +1485,8 @@ private fun HomeTab(
         Spacer(Modifier.height(6.dp))
         FCrossText(subtitle, color = p.text2, fontSize = 14.5f, modifier = Modifier.padding(horizontal = 24.dp))
 
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(12.dp))
         PowerToggle(state = state, offline = offline, onClick = onToggle)
-        Spacer(Modifier.height(6.dp))
         Box(Modifier.height(40.dp), contentAlignment = Alignment.Center) {
             when (state) {
                 VpnState.CONNECTING -> FTextLink(stringResource(R.string.ui_cancel), onToggle, color = p.text2, fontSize = 14f)
@@ -1510,20 +1573,66 @@ private fun PowerToggle(
     val reduceMotion = LocalReduceMotion.current
     val haptic = rememberHaptic()
     val source = remember { MutableInteractionSource() }
-    val scale = rememberPressScale(source, 0.96f)
+    val scale = rememberPressScale(source, 0.95f)
     val connected = state == VpnState.CONNECTED
     val connecting = state == VpnState.CONNECTING
+    val glass = glassFor(p)
 
-    val colorSpec: AnimationSpec<Color> = if (reduceMotion) snap() else tween(420, easing = FEase)
-    val fill by animateColorAsState(if (connected) p.accent else p.surface, colorSpec, label = "pwrFill")
-    val ring by animateColorAsState(if (connected) p.accent else if (state == VpnState.ERROR) p.danger else p.line, colorSpec, label = "pwrRing")
-    val iconTint by animateColorAsState(if (connected) p.accentInk else p.text, colorSpec, label = "pwrIcon")
-    val haloAlpha by animateFloatAsState(
-        targetValue = if (!connected) 0f else if (offline) 0.45f else 1f,
-        animationSpec = if (reduceMotion) snap() else tween(520, easing = FEase),
-        label = "halo",
+    val colorSpec: AnimationSpec<Color> = if (reduceMotion) snap() else tween(520, easing = FEase)
+    // 0 = resting glass orb, 1 = lit gradient orb.
+    val on by animateFloatAsState(
+        targetValue = if (connected) 1f else 0f,
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.9f, stiffness = 140f),
+        label = "orbOn",
     )
-    val haloColor by animateColorAsState(if (offline) p.warn else p.accent, colorSpec, label = "haloColor")
+    val glowColor by animateColorAsState(
+        targetValue = when {
+            connected && offline -> FStudio.Amber
+            connected -> FStudio.Green
+            connecting -> FStudio.Amber
+            state == VpnState.ERROR -> FStudio.Coral
+            else -> FStudio.Teal
+        },
+        animationSpec = colorSpec,
+        label = "orbGlow",
+    )
+    val glowLevel by animateFloatAsState(
+        targetValue = when {
+            connected && !offline -> 1f
+            connected || connecting -> 0.6f
+            state == VpnState.ERROR -> 0.6f
+            else -> 0.28f
+        },
+        animationSpec = if (reduceMotion) snap() else tween(700, easing = FEase),
+        label = "orbGlowLevel",
+    )
+    val iconTint by animateColorAsState(if (connected) FStudio.GradientInk else p.text, colorSpec, label = "pwrIcon")
+    val ringAlpha by animateFloatAsState(
+        targetValue = if (connected) 0.95f else if (connecting) 0.75f else 0.38f,
+        animationSpec = if (reduceMotion) snap() else tween(600, easing = FEase),
+        label = "orbRing",
+    )
+
+    // Living motion: breathing glow, a turning gradient ring and, while protected, ripples.
+    val live = rememberInfiniteTransition(label = "orbLive")
+    val breathe by live.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(3200, easing = FEase), RepeatMode.Reverse),
+        label = "orbBreathe",
+    )
+    val turn by live.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(12000, easing = LinearEasing), RepeatMode.Restart),
+        label = "orbTurn",
+    )
+    val ripple by live.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2800, easing = LinearEasing), RepeatMode.Restart),
+        label = "orbRipple",
+    )
 
     // When the tunnel comes up: the spinning arc closes into a full ring and fades, a soft ring
     // widens out, the power icon gives one small spring "pop", and the phone ticks once.
@@ -1542,10 +1651,10 @@ private fun PowerToggle(
                     }
                     launch {
                         bloom.snapTo(0f)
-                        bloom.animateTo(1f, tween(760, delayMillis = 120, easing = FEase))
+                        bloom.animateTo(1f, tween(900, delayMillis = 100, easing = FEase))
                     }
                     launch {
-                        iconPop.snapTo(0.86f)
+                        iconPop.snapTo(0.82f)
                         iconPop.animateTo(1f, FMotion.emphasis())
                     }
                 }
@@ -1563,31 +1672,75 @@ private fun PowerToggle(
     }
 
     Box(
-        modifier = modifier.size(240.dp),
+        modifier = modifier.size(264.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val c = center
             val r = 88.dp.toPx()
-            if (haloAlpha > 0f) {
-                drawCircle(color = haloColor.copy(alpha = 0.33f * haloAlpha), radius = r + 14.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
+            val br = if (reduceMotion) 0.5f else breathe
+            // Glow behind the orb.
+            val glowR = r * (1.45f + 0.10f * br * glowLevel)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        glowColor.copy(alpha = (if (p.isDark) 0.42f else 0.30f) * glowLevel),
+                        glowColor.copy(alpha = 0.10f * glowLevel),
+                        Color.Transparent,
+                    ),
+                    center = c,
+                    radius = glowR,
+                ),
+                radius = glowR,
+                center = c,
+            )
+            // Ripples while protected.
+            if (on > 0.5f && !reduceMotion && !offline) {
+                for (i in 0..1) {
+                    val v = (ripple + i * 0.5f) % 1f
+                    drawCircle(
+                        color = FStudio.Green.copy(alpha = 0.32f * (1f - v) * on),
+                        radius = r + 40.dp.toPx() * v,
+                        center = c,
+                        style = Stroke(1.5.dp.toPx()),
+                    )
+                }
+            }
+            // Turning gradient ring.
+            val rr = 100.dp.toPx()
+            rotate(if (reduceMotion) 0f else turn, c) {
+                drawCircle(
+                    brush = Brush.sweepGradient(
+                        listOf(
+                            FStudio.Green.copy(alpha = ringAlpha),
+                            FStudio.Teal.copy(alpha = ringAlpha),
+                            FStudio.Violet.copy(alpha = ringAlpha * 0.8f),
+                            Color.Transparent,
+                            FStudio.Green.copy(alpha = ringAlpha),
+                        ),
+                        center = c,
+                    ),
+                    radius = rr,
+                    center = c,
+                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
+                )
             }
             val k = close.value
             if (k < 1f) {
-                val ar = 96.dp.toPx()
+                val ar = rr
                 drawArc(
-                    color = p.accent.copy(alpha = 1f - k),
+                    color = FStudio.Green.copy(alpha = 1f - k),
                     startAngle = -90f,
                     sweepAngle = 110f + 250f * k,
                     useCenter = false,
                     topLeft = Offset(c.x - ar, c.y - ar),
                     size = Size(ar * 2, ar * 2),
-                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
                 )
             }
             val b = bloom.value
             if (b < 1f) {
-                drawCircle(color = p.accent.copy(alpha = 0.35f * (1f - b)), radius = r + 30.dp.toPx() * b, center = c, style = Stroke(2.dp.toPx()))
+                drawCircle(color = FStudio.Green.copy(alpha = 0.45f * (1f - b)), radius = r + 44.dp.toPx() * b, center = c, style = Stroke(3.dp.toPx() * (1f - b) + 0.5f))
             }
         }
         AnimatedVisibility(
@@ -1605,8 +1758,42 @@ private fun PowerToggle(
                     scaleY = scale
                 }
                 .clip(CircleShape)
-                .background(fill)
-                .border(1.dp, ring, CircleShape)
+                .drawBehind {
+                    val c = center
+                    val r = size.minDimension / 2f
+                    // Resting glass.
+                    drawCircle(glass.fillStrong, r, c)
+                    // Lit gradient, fading in as the tunnel comes up.
+                    if (on > 0.01f) {
+                        drawCircle(
+                            brush = Brush.linearGradient(
+                                listOf(Color(0xFF7CF0B4), FStudio.Green, FStudio.Teal),
+                                start = Offset(0f, 0f),
+                                end = Offset(size.width, size.height),
+                            ),
+                            radius = r,
+                            center = c,
+                            alpha = on,
+                        )
+                    }
+                    // Soft top-left sheen gives the orb depth in both states.
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(Color.White.copy(alpha = if (p.isDark) 0.16f else 0.55f), Color.Transparent),
+                            center = Offset(c.x - r * 0.35f, c.y - r * 0.45f),
+                            radius = r * 0.9f,
+                        ),
+                        radius = r,
+                        center = c,
+                    )
+                    // Lit rim.
+                    drawCircle(
+                        brush = Brush.verticalGradient(listOf(glass.edgeTop.copy(alpha = 0.6f), glass.edgeBottom)),
+                        radius = r - 0.5.dp.toPx(),
+                        center = c,
+                        style = Stroke(1.dp.toPx()),
+                    )
+                }
                 .clickable(
                     interactionSource = source,
                     indication = null,
@@ -1623,7 +1810,7 @@ private fun PowerToggle(
                 "power",
                 iconTint,
                 size = 46.dp,
-                stroke = 1.9f,
+                stroke = 2f,
                 modifier = Modifier.graphicsLayer {
                     scaleX = iconPop.value
                     scaleY = iconPop.value
@@ -1678,8 +1865,8 @@ private fun ConnectingArc(color: Color, modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(900, easing = FEase), RepeatMode.Reverse),
         label = "spinSweep",
     )
-    Canvas(modifier.size(240.dp)) {
-        val ar = 96.dp.toPx()
+    Canvas(modifier.size(264.dp)) {
+        val ar = 100.dp.toPx()
         val c = center
         drawArc(
             color = color,
@@ -1769,9 +1956,7 @@ private fun StatsRow(download: String, upload: String, ping: String) {
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(p.surface)
-            .border(1.dp, p.line, RoundedCornerShape(14.dp))
+            .fGlass(RoundedCornerShape(20.dp))
             .padding(vertical = 14.dp),
     ) {
         StatCell(icon = "down", label = stringResource(R.string.ui_download), value = download, modifier = Modifier.weight(1f))
@@ -1811,9 +1996,13 @@ private fun ModeCard(
     val reduceMotion = LocalReduceMotion.current
     val source = remember { MutableInteractionSource() }
     val scale = rememberPressScale(source, 0.97f)
-    val border by animateColorAsState(if (selected) p.text else p.line, if (reduceMotion) snap() else tween(220, easing = FEase), label = "modeBorder")
-    val width by animateDpAsState(if (selected) 1.5.dp else 1.dp, if (reduceMotion) snap() else tween(220, easing = FEase), label = "modeBorderW")
-    val shape = RoundedCornerShape(14.dp)
+    val lit by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (reduceMotion) snap() else tween(320, easing = FEase),
+        label = "modeLit",
+    )
+    val shape = RoundedCornerShape(20.dp)
+    val glass = glassFor(p)
     Column(
         modifier = modifier
             .graphicsLayer {
@@ -1821,16 +2010,51 @@ private fun ModeCard(
                 scaleY = scale
             }
             .clip(shape)
-            .background(p.surface)
-            .border(width, border, shape)
+            .fGlass(shape)
+            .drawBehind {
+                if (lit > 0.01f) {
+                    // Selected: a faint brand wash and a gradient edge fade in.
+                    drawRect(
+                        brush = Brush.linearGradient(listOf(FStudio.Green.copy(alpha = 0.16f), FStudio.Teal.copy(alpha = 0.06f))),
+                        alpha = lit,
+                    )
+                    val sw = 1.5.dp.toPx()
+                    drawRoundRect(
+                        brush = FStudio.accent(),
+                        topLeft = Offset(sw / 2, sw / 2),
+                        size = Size(size.width - sw, size.height - sw),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx() - sw / 2),
+                        style = Stroke(sw),
+                        alpha = lit,
+                    )
+                }
+            }
             .clickable(interactionSource = source, indication = null, role = Role.RadioButton, onClick = onClick)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FIcon(icon, p.text, size = 20.dp)
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(glass.fillStrong)
+                    .drawBehind { drawRect(brush = FStudio.accent(), alpha = lit) },
+                contentAlignment = Alignment.Center,
+            ) {
+                FIcon(icon, if (selected) FStudio.GradientInk else p.text, size = 18.dp, stroke = 1.8f)
+            }
             Spacer(Modifier.weight(1f))
             if (badge != null) {
-                Text(text = badge, color = badgeColor, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = badge,
+                    color = badgeColor,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(badgeColor.copy(alpha = 0.14f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -2014,9 +2238,12 @@ private fun AccountTab(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(p.surface2),
+                        .background(FStudio.pro())
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(glassFor(p).fillStrong.copy(alpha = 1f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     val initial = email?.firstOrNull()?.uppercaseChar()?.toString()
@@ -2059,7 +2286,7 @@ private fun AccountTab(
 
         // Plan
         FSectionLabel(stringResource(R.string.ui_section_plan))
-        FGroup {
+        FGroup(featured = true) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -2260,8 +2487,7 @@ private fun ExcludeAppsPage(
                 .fillMaxWidth()
                 .height(46.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(p.surface)
-                .border(1.dp, p.line, RoundedCornerShape(12.dp))
+                .fGlass(RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -2713,7 +2939,7 @@ private fun PaywallPage(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(p.surface)
+                    .fGlass(CircleShape)
                     .clickable(role = Role.Button, onClick = onClose)
                     .semantics { contentDescription = closeLabel },
                 contentAlignment = Alignment.Center,
@@ -2731,8 +2957,7 @@ private fun PaywallPage(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(p.surface)
-                .border(1.dp, p.line, RoundedCornerShape(14.dp))
+                .fGlass(RoundedCornerShape(14.dp))
                 .padding(vertical = 6.dp),
         ) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

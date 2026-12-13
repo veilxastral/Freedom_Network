@@ -473,7 +473,12 @@ internal fun FButton(
     val source = remember { MutableInteractionSource() }
     val scale = rememberPressScale(source)
     val alpha by animateFloatAsState(if (enabled) 1f else 0.45f, fTween(160), label = "btnAlpha")
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
+    val ink = when {
+        primary && googleMark -> p.inverseInk
+        primary -> FStudio.GradientInk
+        else -> p.text
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -485,10 +490,11 @@ internal fun FButton(
             }
             .clip(shape)
             .then(
-                if (primary) {
-                    Modifier.background(p.inverse)
-                } else {
-                    Modifier.border(1.dp, p.line, shape)
+                when {
+                    // Google's own button stays neutral, as its brand rules ask.
+                    primary && googleMark -> Modifier.background(p.inverse)
+                    primary -> Modifier.background(FStudio.accent())
+                    else -> Modifier.fGlass(shape)
                 },
             )
             .clickable(
@@ -505,12 +511,12 @@ internal fun FButton(
             GoogleMark()
             Spacer(Modifier.width(10.dp))
         } else if (leadingIcon != null) {
-            FIcon(leadingIcon, if (primary) p.inverseInk else p.text, size = 16.dp, stroke = 1.8f)
+            FIcon(leadingIcon, ink, size = 16.dp, stroke = 1.8f)
             Spacer(Modifier.width(8.dp))
         }
         Text(
             text = label,
-            color = if (primary) p.inverseInk else p.text,
+            color = ink,
             fontSize = 15.5.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -563,8 +569,7 @@ internal fun FChip(
                 scaleY = scale
             }
             .clip(shape)
-            .background(if (outlined) p.surface else p.surface2)
-            .then(if (outlined) Modifier.border(1.dp, p.line, shape) else Modifier)
+            .fGlass(shape, strong = !outlined)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
@@ -594,12 +599,13 @@ internal fun FToggle(
         label = "toggleThumb",
     )
     val track by animateColorAsState(
-        targetValue = if (checked) p.accent else p.surface2,
+        targetValue = if (checked) Color.Transparent else p.surface2,
         animationSpec = if (reduceMotion) snap() else FMotion.fast(),
         label = "toggleTrack",
     )
+    val lit by animateFloatAsState(if (checked) 1f else 0f, if (reduceMotion) snap() else FMotion.fast(), label = "toggleLit")
     val thumb by animateColorAsState(
-        targetValue = if (checked) p.accentInk else p.text2,
+        targetValue = if (checked) Color.White else p.text2,
         animationSpec = if (reduceMotion) snap() else FMotion.fast(),
         label = "toggleThumbColor",
     )
@@ -610,6 +616,7 @@ internal fun FToggle(
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(shape)
             .background(track)
+            .drawBehind { if (lit > 0.01f) drawRect(brush = FStudio.accent(), alpha = lit) }
             .then(if (!checked) Modifier.border(1.dp, p.line, shape) else Modifier),
     ) {
         Box(
@@ -637,17 +644,17 @@ internal fun FSectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun FGroup(
     modifier: Modifier = Modifier,
+    featured: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = FreedomUi.palette
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
             .clip(shape)
-            .background(p.surface)
-            .border(1.dp, p.line, shape)
+            .then(if (featured) Modifier.fGradientEdge(shape, pro = true, width = 1.dp, tint = 0.08f) else Modifier.fGlass(shape))
             // Rows added or removed (devices, passkeys) grow and shrink the card on a spring.
             .animateContentSize(fSpring(IntSize.VisibilityThreshold)),
         content = content,
@@ -912,7 +919,7 @@ internal fun FSubpage(
                     clip = true
                 }
             }
-            .background(p.bg),
+            .fAurora(),
     ) {
         Box(
             modifier = Modifier
