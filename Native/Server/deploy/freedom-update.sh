@@ -11,6 +11,7 @@
 #  3. Ayara geçiş anahtarı (passkey) satırını yeni yayın anahtarıyla yazar; artık kullanılmayan 9928 ve 9930 dinleyicilerini kapatır.
 #  4. Yeni programı kurar, servisi yeniden başlatır, eski Max planının listeden kalktığını denetler.
 #  5. assetlinks.json dosyasının dışarıdan göründüğünü denetler; gerekirse nginx'e tek bir include ekler.
+#  6. "Video izle" reklamlarını /promo/ altına, yönetim panelinin yeni sürümünü /yonetim/ altına koyar.
 # Herhangi bir adım bozulursa her şeyi yedekten geri koyar ve HATA yazar.
 set -u
 
@@ -24,6 +25,10 @@ API=http://127.0.0.1:18080
 CERTS='"25:8F:59:8B:82:67:F1:2B:FF:BC:7F:A2:12:3D:E1:2E:9C:A7:A1:9F:5B:18:1F:5D:98:97:84:2F:93:8E:1D:35", "D3:31:01:1F:04:9A:DD:93:0B:E0:E9:6C:6B:BC:DD:89:9D:90:26:1B:D9:03:DB:83:EC:80:FD:80:1A:70:CC:07"'
 SNIP=/etc/nginx/snippets/freedom-assetlinks.conf
 INC="include $SNIP;"
+PSNIP=/etc/nginx/snippets/freedom-promo.conf
+PINC="include $PSNIP;"
+PROMO_DIR=/var/www/freedom-promo
+ADMIN_DIR=/var/www/freedom-admin
 BKROOT=/root/freedom-yedek
 BK=$BKROOT/$(date +%Y%m%d-%H%M%S)
 TMP=$(mktemp -d)
@@ -31,7 +36,7 @@ CHANGED=0
 NGX_CONF=""
 
 say()  { printf '%s\n' "$*"; }
-step() { printf '\n[%s/5] %s\n' "$1" "$2"; }
+step() { printf '\n[%s/6] %s\n' "$1" "$2"; }
 
 wait_active() {
   for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -47,8 +52,12 @@ restore_from() {
   [ -f "$d/server.toml" ] && cp -p "$d/server.toml" "$CONF"
   if [ -f "$d/nginx-path" ] && [ -f "$d/nginx-site" ]; then
     cp -p "$d/nginx-site" "$(cat "$d/nginx-path")"
-    rm -f "$SNIP"
+    rm -f "$SNIP" "$PSNIP"
+    if [ -d "$d/snippets" ]; then cp -p "$d"/snippets/*.conf /etc/nginx/snippets/ 2>/dev/null; fi
     nginx -t >/dev/null 2>&1 && systemctl reload nginx
+  fi
+  if [ -f "$d/admin-www.tar" ] && [ -d "$ADMIN_DIR" ]; then
+    rm -rf "${ADMIN_DIR:?}"/* && tar -xf "$d/admin-www.tar" -C "$ADMIN_DIR"
   fi
   systemctl restart "$UNIT"
 }
@@ -105,11 +114,26 @@ have=$(sha256sum "$TMP/freedom-server" | cut -d' ' -f1)
 [ -n "$want" ] && [ "$want" = "$have" ] || fail "indirilen dosyanın SHA-256 değeri tutmuyor"
 chmod 755 "$TMP/freedom-server"
 "$TMP/freedom-server" --version >/dev/null 2>&1 || fail "indirilen program bu sunucuda çalışmıyor"
+check_sum() {
+  local f=$1 want
+  want=$(awk -v n="$f" '$2==n {print $1; exit}' "$TMP/SHA256SUMS")
+  [ -n "$want" ] && [ "$want" = "$(sha256sum "$TMP/$f" | cut -d' ' -f1)" ]
+}
+for i in 1 2 3 4 5; do
+  curl -fsSL --retry 3 -o "$TMP/reklam-$i.mp4" "$REL/reklam-$i.mp4" || fail "reklam-$i.mp4 indirilemedi"
+  check_sum "reklam-$i.mp4" || fail "reklam-$i.mp4 doğrulanamadı"
+done
+curl -fsSL --retry 3 -o "$TMP/admin-www.tar.gz" "$REL/admin-www.tar.gz" || fail "yönetim paneli indirilemedi"
+check_sum admin-www.tar.gz || fail "yönetim paneli doğrulanamadı"
 say "İndirildi ve doğrulandı ($have)."
 
 step 2 "Yedek"
 mkdir -p "$BK" && chmod 700 "$BKROOT" "$BK" || fail "yedek klasörü açılamadı"
 cp -p "$BIN" "$BK/freedom-server" && cp -p "$CONF" "$BK/server.toml" || fail "yedek alınamadı"
+if ls /etc/nginx/snippets/freedom-*.conf >/dev/null 2>&1; then
+  mkdir -p "$BK/snippets" && cp -p /etc/nginx/snippets/freedom-*.conf "$BK/snippets/" || fail "nginx parçaları yedeklenemedi"
+fi
+if [ -d "$ADMIN_DIR" ]; then tar -cf "$BK/admin-www.tar" -C "$ADMIN_DIR" . || fail "yönetim paneli yedeklenemedi"; fi
 CHANGED=1
 say "Yedek: $BK"
 
@@ -149,11 +173,9 @@ public_ok() {
   return 1
 }
 
-WARN=""
-if public_ok; then
-  say "assetlinks.json dışarıdan görünüyor."
-else
-  command -v nginx >/dev/null || fail "nginx bulunamadı"
+find_ngx_conf() {
+  [ -n "$NGX_CONF" ] && return 0
+  command -v nginx >/dev/null || return 1
   for f in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf; do
     [ -e "$f" ] || continue
     if grep -q "freedom-admin-public.conf" "$f"; then NGX_CONF=$(readlink -f "$f"); break; fi
@@ -164,8 +186,18 @@ else
       if grep -Eq "^[[:space:]]*server_name[^;]*[[:space:]]$HOST([[:space:];]|$)" "$f"; then NGX_CONF=$(readlink -f "$f"); break; fi
     done
   fi
-  [ -n "$NGX_CONF" ] || fail "nginx'te $HOST bloğu bulunamadı"
-  cp -p "$NGX_CONF" "$BK/nginx-site" && printf '%s\n' "$NGX_CONF" > "$BK/nginx-path" || fail "nginx yedeği alınamadı"
+  [ -n "$NGX_CONF" ] || return 1
+  if [ ! -f "$BK/nginx-site" ]; then
+    cp -p "$NGX_CONF" "$BK/nginx-site" && printf '%s\n' "$NGX_CONF" > "$BK/nginx-path" || return 1
+  fi
+  return 0
+}
+
+WARN=""
+if public_ok; then
+  say "assetlinks.json dışarıdan görünüyor."
+else
+  find_ngx_conf || fail "nginx'te $HOST bloğu bulunamadı"
   mkdir -p /etc/nginx/snippets
   cat > "$SNIP" <<'NGX'
 # Freedom Network: Android geçiş anahtarları için uygulama bağlantısı.
@@ -180,16 +212,67 @@ NGX
   if nginx -t >/dev/null 2>&1 && systemctl reload nginx && public_ok; then
     say "nginx'e assetlinks.json yolu eklendi, dışarıdan görünüyor."
   else
-    cp -p "$BK/nginx-site" "$NGX_CONF"; rm -f "$SNIP"; rm -f "$BK/nginx-site" "$BK/nginx-path"
+    cp -p "$BK/nginx-site" "$NGX_CONF"; rm -f "$SNIP"
     nginx -t >/dev/null 2>&1 && systemctl reload nginx
     WARN="assetlinks.json dışarıdan görünmüyor; nginx değişikliğini geri aldım. Sunucu güncellendi, ama geçiş anahtarı bu düzelene kadar çalışmaz."
   fi
 fi
 
+step 6 "Reklam videoları ve yönetim paneli"
+mkdir -p "$PROMO_DIR" || fail "$PROMO_DIR açılamadı"
+for i in 1 2 3 4 5; do
+  install -m 644 "$TMP/reklam-$i.mp4" "$PROMO_DIR/reklam-$i.mp4" || fail "reklam-$i.mp4 kurulamadı"
+done
+chmod 755 "$PROMO_DIR"
+
+promo_ok() {
+  for _ in 1 2 3 4 5; do
+    sleep 1
+    code=$(curl -s -o /dev/null -w '%{http_code}' -r 0-1023 --resolve "$HOST:443:127.0.0.1" "https://$HOST/promo/reklam-1.mp4" || true)
+    case "$code" in 200|206) return 0 ;; esac
+  done
+  return 1
+}
+if promo_ok; then
+  say "Reklam videoları dışarıdan görünüyor."
+else
+  find_ngx_conf || fail "nginx'te $HOST bloğu bulunamadı"
+  mkdir -p /etc/nginx/snippets
+  cat > "$PSNIP" <<NGX
+# Freedom Network: "Video izle" reklamları.
+location ^~ /promo/ {
+    alias $PROMO_DIR/;
+    types { video/mp4 mp4; }
+    default_type application/octet-stream;
+    add_header Cache-Control "public, max-age=86400" always;
+    add_header X-Content-Type-Options nosniff always;
+}
+NGX
+  if ! grep -q "^[[:space:]]*$PINC\$" "$NGX_CONF"; then
+    sed -i -E "/^[[:space:]]*server_name[^;]*[[:space:]]$HOST([[:space:];]|\$)/a\\    $PINC" "$NGX_CONF"
+  fi
+  if nginx -t >/dev/null 2>&1 && systemctl reload nginx && promo_ok; then
+    say "nginx'e /promo/ yolu eklendi, reklamlar dışarıdan görünüyor."
+  else
+    sed -i "\\|$PINC|d" "$NGX_CONF"; rm -f "$PSNIP"
+    nginx -t >/dev/null 2>&1 && systemctl reload nginx
+    WARN="${WARN:+$WARN }Reklam videoları dışarıdan açılmadı; nginx değişikliğini geri aldım."
+  fi
+fi
+
+if [ -d "$ADMIN_DIR" ]; then
+  mkdir -p "$TMP/admin" && tar -xzf "$TMP/admin-www.tar.gz" -C "$TMP/admin" || fail "yönetim paneli açılamadı"
+  [ -f "$TMP/admin/index.html" ] || fail "yönetim paneli eksik"
+  rm -rf "${ADMIN_DIR:?}"/* && cp -r "$TMP/admin"/. "$ADMIN_DIR"/ && chmod -R a+rX "$ADMIN_DIR" || fail "yönetim paneli kurulamadı"
+  say "Yönetim paneli yenilendi: https://$HOST/yonetim/"
+else
+  say "Yönetim paneli kurulu değil, atlandı."
+fi
+
 rm -rf "$TMP"
 say ""
 if [ -z "$WARN" ]; then
-  say "TAMAM: sunucu güncellendi, geçiş anahtarı açık, eski Max planı kaldırıldı."
+  say "TAMAM: sunucu güncellendi, reklam videoları ve yeni yönetim paneli kuruldu."
 else
   say "TAMAM, bir uyarıyla: $WARN"
   say "Bu çıktıyı gönder: grep -rn server_name /etc/nginx/sites-enabled/"

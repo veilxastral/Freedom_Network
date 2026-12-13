@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Freedom Network · Yönetim</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main id="login" class="center" hidden>
+  <div class="glass login">
+    <div class="mark"><span></span></div>
+    <h1>Freedom Network</h1>
+    <p class="muted">Yönetim merkezi. Yalnızca yetkili Google hesabıyla girilir.</p>
+    <div id="gbtn" class="gbtn"></div>
+    <form id="totpForm" hidden>
+      <label>İki adımlı doğrulama kodu<input id="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+      <button type="submit" class="primary wide">Doğrula</button>
+    </form>
+    <p id="loginError" class="error" role="alert"></p>
+  </div>
+</main>
+
+<div id="app" class="shell" hidden>
+  <aside class="side glass">
+    <div class="brand"><span class="dot"></span><div><b>Freedom</b><small>Yönetim merkezi</small></div></div>
+    <nav>
+      <button data-tab="overview" class="tab active"><span class="ic ic-home"></span>Genel bakış</button>
+      <button data-tab="users" class="tab"><span class="ic ic-users"></span>Kullanıcılar</button>
+      <button data-tab="app" class="tab"><span class="ic ic-app"></span>Uygulama</button>
+      <button data-tab="ads" class="tab"><span class="ic ic-play"></span>Reklamlar</button>
+      <button data-tab="notice" class="tab"><span class="ic ic-bell"></span>Duyuru ve bakım</button>
+    </nav>
+    <div class="who"><span id="whoami"></span><button id="logout" class="ghost small">Çıkış</button></div>
+  </aside>
+
+  <main class="content">
+    <section id="overview" class="page">
+      <header class="pagehead"><h2>Genel bakış</h2><span class="muted" id="statsTime"></span></header>
+      <div class="kpis" id="kpis"></div>
+      <div class="two">
+        <div class="glass pad">
+          <h3>Son 14 günde yeni hesaplar</h3>
+          <div class="bars" id="signupBars"></div>
+          <div class="barlabels"><span>14 gün önce</span><span>bugün</span></div>
+        </div>
+        <div class="glass pad">
+          <h3>Sunucu</h3>
+          <dl class="facts" id="serverFacts"></dl>
+        </div>
+      </div>
+      <div class="glass pad">
+        <h3>Paket dağılımı</h3>
+        <div class="split" id="tierSplit"></div>
+        <div class="legend" id="tierLegend"></div>
+      </div>
+    </section>
+
+    <section id="users" class="page" hidden>
+      <header class="pagehead"><h2>Kullanıcılar</h2><span class="muted" id="userCount"></span></header>
+      <form id="searchForm" class="search glass">
+        <input id="q" type="search" placeholder="E-posta, @kullanıcıadı veya kimlik ile ara">
+        <select id="filter">
+          <option value="all">Tümü</option><option value="pro">Pro</option><option value="free">Free</option>
+          <option value="banned">Askıda</option><option value="totp">2 adımlı</option>
+        </select>
+        <button type="submit" class="primary">Ara</button>
+      </form>
+      <div class="glass list" id="userList"></div>
+    </section>
+
+    <section id="app-page" class="page" hidden>
+      <header class="pagehead"><h2>Uygulama kontrolü</h2></header>
+      <form id="appForm" class="glass pad form">
+        <h3>Sürümler</h3>
+        <p class="muted">En düşük sürümün altındaki uygulamalar güncellenene kadar bağlanmaz. Son sürümün altındakiler bir güncelleme uyarısı görür. Boş bırakılan alan kural koymaz.</p>
+        <div class="grid2">
+          <label>Android en düşük<input id="andMin" placeholder="1.0.0"></label>
+          <label>Android son<input id="andLatest" placeholder="1.0.0"></label>
+          <label>Windows en düşük<input id="winMin" placeholder="1.0.0"></label>
+          <label>Windows son<input id="winLatest" placeholder="1.0.0"></label>
+          <label>Android indirme adresi<input id="andUrl" type="url" placeholder="https://…"></label>
+          <label>Windows indirme adresi<input id="winUrl" type="url" placeholder="https://…"></label>
+        </div>
+        <label>Güncelleme mesajı<textarea id="updMsg" rows="2" maxlength="280" placeholder="Yeni sürüm hazır: daha hızlı bağlantı ve yeni görünüm."></textarea></label>
+        <h3>Hesaplar</h3>
+        <label class="switch"><input id="signupsOff" type="checkbox"><span></span>Yeni hesap açılışını kapat</label>
+        <div class="actions"><button type="submit" class="primary">Kaydet</button></div>
+      </form>
+    </section>
+
+    <section id="ads" class="page" hidden>
+      <header class="pagehead"><h2>Video izle, Pro kazan</h2></header>
+      <form id="adsForm" class="glass pad form">
+        <label class="switch"><input id="adsOn" type="checkbox"><span></span>Uygulamada göster</label>
+        <div class="grid3">
+          <label>Ödül (dakika)<input id="adsMinutes" type="number" min="5" max="1440"></label>
+          <label>Günlük hak<input id="adsCap" type="number" min="1" max="24"></label>
+          <label>En az izleme (sn)<input id="adsMinSecs" type="number" min="5" max="120"></label>
+        </div>
+        <h3>Videolar <small class="muted">sırayla oynatılır</small></h3>
+        <div id="videoList" class="videos"></div>
+        <div class="row"><input id="newVideo" type="url" placeholder="https://…/video.mp4"><button type="button" id="addVideo" class="ghost">Ekle</button><button type="button" id="resetVideos" class="ghost">Hazır 5 reklama dön</button></div>
+        <label>"Daha fazla bilgi" bağlantısı (isteğe bağlı)<input id="adsClick" type="url" maxlength="400" placeholder="https://…"></label>
+        <details>
+          <summary>AdMob (ileride)</summary>
+          <label>Kaynak<select id="adsProvider"><option value="promo">Kendi videoların</option><option value="admob">AdMob</option></select></label>
+          <label>Ödüllü reklam birimi kimliği<input id="adsUnit" maxlength="80" placeholder="ca-app-pub-…/…"></label>
+        </details>
+        <div class="actions"><button type="submit" class="primary">Kaydet</button></div>
+      </form>
+    </section>
+
+    <section id="notice" class="page" hidden>
+      <header class="pagehead"><h2>Duyuru ve bakım</h2></header>
+      <div class="two">
+        <form id="annForm" class="glass pad form">
+          <h3>Duyuru</h3>
+          <label class="switch"><input id="annOn" type="checkbox"><span></span>Duyuru yayında</label>
+          <label>Başlık<input id="annTitle" maxlength="120"></label>
+          <label>Metin<textarea id="annBody" rows="4" maxlength="400"></textarea></label>
+          <label>Seviye<select id="annLevel"><option value="info">Bilgi</option><option value="warning">Uyarı</option><option value="critical">Kritik</option></select></label>
+          <div class="actions"><button type="submit" class="primary">Kaydet</button></div>
+        </form>
+        <form id="maintForm" class="glass pad form">
+          <h3>Bakım modu</h3>
+          <p class="muted">Açıkken uygulamalar bağlanmaz, bu mesajı gösterir.</p>
+          <label class="switch"><input id="maintOn" type="checkbox"><span></span>Bakım modu açık</label>
+          <label>Mesaj<textarea id="maintMsg" rows="4" maxlength="280"></textarea></label>
+          <div class="actions"><button type="submit" class="primary">Kaydet</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<aside id="drawer" class="drawer" hidden>
+  <div class="drawer-in glass">
+    <header><div><h2 id="dEmail"></h2><p class="muted" id="dSub"></p></div><button id="dClose" class="ghost small" aria-label="Kapat">Kapat</button></header>
+    <div class="chips" id="dChips"></div>
+    <dl class="facts" id="dFacts"></dl>
+    <h3>Paket</h3>
+    <div class="row">
+      <select id="pTier"><option value="pro">Pro</option><option value="free">Free</option></select>
+      <input id="pDays" type="number" min="1" max="3650" value="30"><span class="muted">gün</span>
+      <label class="switch inline"><input id="pLife" type="checkbox"><span></span>Süresiz</label>
+      <button id="pApply" class="primary">Uygula</button>
+    </div>
+    <h3>Cihazlar</h3>
+    <div id="dDevices" class="devices"></div>
+    <h3>Güvenlik</h3>
+    <div class="row wrap">
+      <button id="aRevoke" class="ghost">Tüm cihazlardan çıkar</button>
+      <button id="aTotp" class="ghost">2 adımlıyı sıfırla</button>
+      <button id="aKey" class="ghost">Tünel anahtarını yenile</button>
+    </div>
+    <h3>Erişim</h3>
+    <div class="row"><input id="banReason" placeholder="Askıya alma nedeni (isteğe bağlı)" maxlength="200"><button id="aBan" class="danger"></button></div>
+    <details class="dangerzone">
+      <summary>Hesabı sil</summary>
+      <p class="muted">Geri alınamaz. Onay için hesabın e-postasını yaz.</p>
+      <div class="row"><input id="delConfirm" placeholder="e-posta"><button id="aDelete" class="danger">Kalıcı olarak sil</button></div>
+    </details>
+  </div>
+</aside>
+
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

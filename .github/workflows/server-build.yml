@@ -77,6 +77,11 @@ jobs:
           cp Native/target/x86_64-unknown-linux-musl/release/freedom-server out/freedom-server-linux-x86_64-musl
           sum=$(sha256sum out/freedom-server-linux-x86_64-musl | cut -d' ' -f1)
           echo "$sum  freedom-server-linux-x86_64-musl" > out/SHA256SUMS
+          # "Video izle" ads and the web admin panel, installed by freedom-update.sh.
+          cp Native/Server/deploy/promo/reklam-*.mp4 out/
+          tar -czf out/admin-www.tar.gz -C Native/Server/deploy/admin-www .
+          (cd out && sha256sum reklam-*.mp4 admin-www.tar.gz) >> out/SHA256SUMS
+          cat out/SHA256SUMS
           echo "::notice title=freedom-server SHA-256::$sum"
 
       - name: Upload
@@ -99,7 +104,9 @@ jobs:
               --notes "Testleri geçen son freedom-server derlemesi. Sunucuda kurmak için freedom-update.sh kullanılır."
           fi
           gh release upload server-latest --clobber \
-            out/freedom-server-linux-x86_64-musl out/SHA256SUMS out/freedom-update.sh
+            out/freedom-server-linux-x86_64-musl out/SHA256SUMS out/freedom-update.sh \
+            out/reklam-1.mp4 out/reklam-2.mp4 out/reklam-3.mp4 out/reklam-4.mp4 out/reklam-5.mp4 \
+            out/admin-www.tar.gz
           echo "::notice title=server-latest::$GITHUB_SHA yayımlandı"
 
       - name: Tests failed, nothing published
