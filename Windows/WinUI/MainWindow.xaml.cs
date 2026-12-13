@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using FreedomNetwork.Pages;
 using FreedomNetwork.Services;
 using Microsoft.UI;
-using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -32,15 +31,14 @@ public sealed partial class MainWindow : Window
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
 
-        ApplyBackdrop();
         SizeToScreen();
 
         Navigate("connection");
-        if (App.StartPage != "connection")
-        {
-            foreach (var entry in Nav.MenuItems)
-                if (entry is NavigationViewItem item && item.Tag as string == App.StartPage) Nav.SelectedItem = item;
-        }
+        if (App.StartPage != "connection") Navigate(App.StartPage);
+        TabGrid.SizeChanged += (_, _) => PlaceIndicator(false);
+
+        // The aurora drifts only when Windows' animation effects are on.
+        if (Motion.Enabled) AuroraDrift.Begin();
 
         if (App.LayoutLog)
         {
@@ -55,23 +53,6 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => ConnectionService.StopNow();
     }
 
-    // Mica on Windows 11, acrylic where Mica isn't available, plain app colour on anything older.
-    private void ApplyBackdrop()
-    {
-        if (MicaController.IsSupported())
-        {
-            SystemBackdrop = new MicaBackdrop { Kind = MicaKind.Base };
-        }
-        else if (DesktopAcrylicController.IsSupported())
-        {
-            SystemBackdrop = new DesktopAcrylicBackdrop();
-        }
-        else if (Application.Current.Resources.TryGetValue("FnBg", out var bg) && bg is Brush brush)
-        {
-            RootGrid.Background = brush;
-        }
-    }
-
     private void SizeToScreen()
     {
         var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
@@ -82,9 +63,45 @@ public sealed partial class MainWindow : Window
         AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
     }
 
-    private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private void OnTabClick(object sender, RoutedEventArgs e)
     {
-        if (args.SelectedItem is NavigationViewItem item && item.Tag is string tag) Navigate(tag);
+        if (sender is Button { Tag: string tag }) Navigate(tag);
+    }
+
+    // Slides the gradient pill under the picked tab and recolours the tab labels.
+    private void PlaceIndicator(bool animate)
+    {
+        if (_currentIndex < 0) return;
+        var width = TabGrid.ActualWidth / TabOrder.Length;
+        if (width <= 0) return;
+        var target = width * _currentIndex;
+
+        if (animate && Motion.Enabled)
+        {
+            var slide = new DoubleAnimation
+            {
+                To = target,
+                Duration = new Duration(TimeSpan.FromMilliseconds(420)),
+                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6 },
+            };
+            Storyboard.SetTarget(slide, TabIndicatorMove);
+            Storyboard.SetTargetProperty(slide, "X");
+            var board = new Storyboard();
+            board.Children.Add(slide);
+            board.Begin();
+        }
+        else
+        {
+            TabIndicatorMove.X = target;
+        }
+
+        Button[] tabs = { TabConnectionButton, TabShieldButton, TabAccountButton };
+        var muted = Application.Current.Resources.TryGetValue("FnText2", out var m) && m is Brush b ? b : null;
+        for (var i = 0; i < tabs.Length; i++)
+        {
+            if (i == _currentIndex) tabs[i].Foreground = new SolidColorBrush(ColorHelper.FromArgb(0xFF, 0x04, 0x15, 0x0D));
+            else if (muted != null) tabs[i].ClearValue(Control.ForegroundProperty);
+        }
     }
 
     private void Navigate(string tag)
@@ -108,8 +125,10 @@ public sealed partial class MainWindow : Window
                 Effect = index > _currentIndex ? SlideNavigationTransitionEffect.FromRight : SlideNavigationTransitionEffect.FromLeft,
             };
 
+        var animate = _currentIndex >= 0;
         _currentIndex = index;
         ContentFrame.Navigate(page, null, transition);
+        PlaceIndicator(animate);
     }
 
     private void WriteLayoutLog()
@@ -117,7 +136,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var size = AppWindow.Size;
-            Log.Write($"layout window={size.Width}x{size.Height} root={RootGrid.ActualWidth:F0} nav={Nav.ActualWidth:F0} frame={ContentFrame.ActualWidth:F0} page={(ContentFrame.Content as FrameworkElement)?.ActualWidth:F0}");
+            Log.Write($"layout window={size.Width}x{size.Height} root={RootGrid.ActualWidth:F0} tabs={TabBar.ActualWidth:F0} frame={ContentFrame.ActualWidth:F0} page={(ContentFrame.Content as FrameworkElement)?.ActualWidth:F0}");
             if (ContentFrame.Content is Page { Content: ScrollViewer sv })
             {
                 Log.Write($"layout scroll viewport={sv.ViewportWidth:F0} extent={sv.ExtentWidth:F0} offset={sv.HorizontalOffset:F0}");

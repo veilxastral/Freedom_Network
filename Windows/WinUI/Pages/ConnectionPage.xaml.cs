@@ -13,6 +13,7 @@ public sealed partial class ConnectionPage : Page
     private readonly DispatcherQueue _ui;
     private string _shownState = "";
     private bool _breathing;
+    private string _motionState = "";
 
     public ConnectionPage()
     {
@@ -24,6 +25,10 @@ public sealed partial class ConnectionPage : Page
         ModeVpn.IsChecked = mode == ConnectionMode.FullVpn;
         _loading = false;
 
+        Fx.Springy(PowerButton, 1.04f, 0.94f);
+        Fx.Springy(ModeBypass, 1.015f, 0.98f);
+        Fx.Springy(ModeVpn, 1.015f, 0.98f);
+
         Loaded += (_, _) =>
         {
             ConnectionService.Changed += OnServiceChanged;
@@ -34,6 +39,7 @@ public sealed partial class ConnectionPage : Page
         {
             ConnectionService.Changed -= OnServiceChanged;
             Breathing(false);
+            SetMotion("");
         };
     }
 
@@ -123,15 +129,18 @@ public sealed partial class ConnectionPage : Page
         StatusDot.Fill = Brush(dot);
 
         var on = state == "connected";
-        Halo.Fill = Brush(on ? "FnAccentSoft" : "FnSurface2");
-        PowerButton.Background = Brush(on ? "FnAccent" : "FnSurface");
-        PowerIcon.Foreground = Brush(on ? "FnAccentInk" : "FnText");
+        OrbFace.Fill = Brush(on ? "FnAccentGradient" : "FnGlassStrong");
+        OrbFace.StrokeThickness = on ? 0 : 1;
+        PowerIcon.Foreground = on ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x04, 0x15, 0x0D)) : Brush("FnText");
+        Halo.Opacity = on ? 1 : 0;
+        Arc.Opacity = on || state == "connecting" ? 1 : 0;
         PowerButton.IsEnabled = !working;
         ModeBypass.IsEnabled = ModeVpn.IsEnabled = !s.IsRunning && !working;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(
             PowerButton, Loc.Get(s.IsRunning ? "PowerDisconnect" : "PowerConnect"));
 
         Breathing(state == "connecting");
+        SetMotion(state);
 
         if (s.IsRunning)
         {
@@ -160,6 +169,25 @@ public sealed partial class ConnectionPage : Page
         _breathing = on;
         if (on) sb.Begin();
         else sb.Stop();
+    }
+
+    // Arc spin and ripples follow the state; nothing moves when Windows' animation effects are off.
+    private void SetMotion(string state)
+    {
+        var want = Motion.Enabled ? state switch { "connected" => "connected", "connecting" => "connecting", _ => "" } : "";
+        if (want == _motionState) return;
+        _motionState = want;
+
+        foreach (var key in new[] { "Spin", "SpinSlow", "Ripple" })
+            if (Resources[key] is Storyboard sb) sb.Stop();
+        RippleOne.Opacity = RippleTwo.Opacity = 0;
+
+        if (want == "connecting" && Resources["Spin"] is Storyboard fast) fast.Begin();
+        if (want == "connected")
+        {
+            if (Resources["SpinSlow"] is Storyboard slow) slow.Begin();
+            if (Resources["Ripple"] is Storyboard ripple) ripple.Begin();
+        }
     }
 
     private static Brush Brush(string key) =>

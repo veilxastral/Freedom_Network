@@ -20,8 +20,13 @@ public sealed partial class AccountPage : Page
         var v = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = $"Freedom Network {v?.Major}.{v?.Minor}.{v?.Build} · Windows";
 
+        Fx.Springy(GoogleButton, 1.02f, 0.97f);
+        Fx.Springy(SignOutButton, 1.02f, 0.97f);
+        Fx.Springy(ProCard, 1.01f, 0.99f);
+
         Loaded += async (_, _) =>
         {
+            if (Motion.Enabled && Resources["ProFlow"] is Microsoft.UI.Xaml.Media.Animation.Storyboard flow) flow.Begin();
             Account.Changed += OnAccountChanged;
             Render();
             if (Account.Current is not null && !await Account.RefreshProfileAsync())
@@ -31,6 +36,7 @@ public sealed partial class AccountPage : Page
         {
             Account.Changed -= OnAccountChanged;
             _signIn?.Cancel();
+            if (Resources["ProFlow"] is Microsoft.UI.Xaml.Media.Animation.Storyboard flow) flow.Stop();
         };
     }
 
@@ -45,7 +51,7 @@ public sealed partial class AccountPage : Page
         {
             AccountTitle.Text = Loc.Get("SignedOutTitle");
             AccountSub.Text = Loc.Get(GoogleSignIn.Configured ? "SignedOutSub" : "GoogleNotSetUp");
-            AvatarBadge.Background = Brush("FnSurface2");
+            AvatarBadge.Background = Brush("FnGlassStrong");
             AvatarIcon.Foreground = Brush("FnText2");
             GoogleButton.Visibility = Visibility.Visible;
             GoogleButton.IsEnabled = GoogleSignIn.Configured && !busy;
@@ -58,7 +64,7 @@ public sealed partial class AccountPage : Page
         {
             AccountTitle.Text = s.Email.Length > 0 ? s.Email : Loc.Get("SignedIn");
             AccountSub.Text = s.HasPro ? ProLine(s) : Loc.Get("PlanFreeLine");
-            AvatarBadge.Background = Brush(s.HasPro ? "FnAccentSoft" : "FnSurface2");
+            AvatarBadge.Background = Brush(s.HasPro ? "FnAccentSoft" : "FnGlassStrong");
             AvatarIcon.Foreground = Brush(s.HasPro ? "FnAccent" : "FnText2");
             GoogleButton.Visibility = Visibility.Collapsed;
             SignInRing.IsActive = false;

@@ -6,111 +6,192 @@
     Background="Transparent">
 
     <Page.Resources>
+        <!-- While connecting the glow breathes. -->
         <Storyboard x:Key="Breathe" RepeatBehavior="Forever" AutoReverse="True">
             <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity"
-                             From="1" To="0.45" Duration="0:0:0.9">
+                             From="0.9" To="0.3" Duration="0:0:0.9">
                 <DoubleAnimation.EasingFunction>
                     <SineEase EasingMode="EaseInOut" />
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
         </Storyboard>
+        <!-- The gradient arc circles the orb: fast while connecting, slow once protected. -->
+        <Storyboard x:Key="Spin" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="ArcTurn" Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:1.4" />
+        </Storyboard>
+        <Storyboard x:Key="SpinSlow" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="ArcTurn" Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:9" />
+        </Storyboard>
+        <!-- Two rings ripple out from the orb while protected. -->
+        <Storyboard x:Key="Ripple" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="RippleOneScale" Storyboard.TargetProperty="ScaleX" From="1" To="1.6" Duration="0:0:2.6">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="RippleOneScale" Storyboard.TargetProperty="ScaleY" From="1" To="1.6" Duration="0:0:2.6">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="RippleOne" Storyboard.TargetProperty="Opacity" From="0.55" To="0" Duration="0:0:2.6" />
+            <DoubleAnimation Storyboard.TargetName="RippleTwoScale" Storyboard.TargetProperty="ScaleX" From="1" To="1.6" Duration="0:0:2.6" BeginTime="0:0:1.3">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="RippleTwoScale" Storyboard.TargetProperty="ScaleY" From="1" To="1.6" Duration="0:0:2.6" BeginTime="0:0:1.3">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="RippleTwo" Storyboard.TargetProperty="Opacity" From="0.55" To="0" Duration="0:0:2.6" BeginTime="0:0:1.3" />
+        </Storyboard>
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
         <Grid HorizontalAlignment="Stretch">
-        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="24">
+        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="22">
             <StackPanel.ChildrenTransitions>
                 <TransitionCollection>
-                    <EntranceThemeTransition IsStaggeringEnabled="True" FromHorizontalOffset="0" FromVerticalOffset="12" />
+                    <EntranceThemeTransition IsStaggeringEnabled="True" FromHorizontalOffset="0" FromVerticalOffset="18" />
                 </TransitionCollection>
             </StackPanel.ChildrenTransitions>
 
             <!-- Status pill -->
-            <Border HorizontalAlignment="Center" Background="{ThemeResource FnSurface2}" CornerRadius="999" Padding="14,6">
-                <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border HorizontalAlignment="Center" Background="{ThemeResource FnGlass}" BorderBrush="{ThemeResource FnGlassLine}"
+                    BorderThickness="1" CornerRadius="999" Padding="14,7">
+                <StackPanel Orientation="Horizontal" Spacing="9">
                     <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{ThemeResource FnText3}" VerticalAlignment="Center" />
-                    <TextBlock x:Name="StatusText" x:Uid="StatusUnprotected" FontSize="13" FontWeight="Medium"
+                    <TextBlock x:Name="StatusText" x:Uid="StatusUnprotected" FontSize="13" FontWeight="SemiBold"
                                Foreground="{ThemeResource FnText2}" />
                 </StackPanel>
             </Border>
 
-            <!-- Power button: halo, ring and the round button itself -->
-            <Grid Width="220" Height="220" HorizontalAlignment="Center">
-                <Ellipse x:Name="Halo" Fill="{ThemeResource FnSurface2}" />
-                <Ellipse Margin="18" Stroke="{ThemeResource FnLine}" StrokeThickness="2" />
-                <Button x:Name="PowerButton"
-                        Width="150" Height="150" CornerRadius="75" Padding="0"
+            <!-- Power orb: glow, ripples, a turning gradient arc and the orb itself -->
+            <Grid Width="300" Height="300" HorizontalAlignment="Center">
+                <Ellipse x:Name="Halo" Opacity="0">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="{ThemeResource FnGlowOrb}" Offset="0.3" />
+                            <GradientStop Color="#003DD68C" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse x:Name="RippleOne" Width="176" Height="176" Stroke="{ThemeResource FnAccent}" StrokeThickness="2"
+                         Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><ScaleTransform x:Name="RippleOneScale" /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="RippleTwo" Width="176" Height="176" Stroke="{ThemeResource FnAccent}" StrokeThickness="2"
+                         Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><ScaleTransform x:Name="RippleTwoScale" /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse Width="212" Height="212" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1.5" />
+                <Ellipse x:Name="Arc" Width="212" Height="212" StrokeThickness="3" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><RotateTransform x:Name="ArcTurn" /></Ellipse.RenderTransform>
+                    <Ellipse.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF46E08F" Offset="0" />
+                            <GradientStop Color="#FF2EC5D3" Offset="0.45" />
+                            <GradientStop Color="#002EC5D3" Offset="0.6" />
+                        </LinearGradientBrush>
+                    </Ellipse.Stroke>
+                </Ellipse>
+                <Button x:Name="PowerButton" Style="{StaticResource FnBareButton}"
+                        Width="168" Height="168"
                         HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Background="{ThemeResource FnSurface}"
-                        BorderBrush="{ThemeResource FnLine}" BorderThickness="1"
                         Click="OnPowerClick"
                         x:Uid="PowerButton">
-                    <FontIcon x:Name="PowerIcon" Glyph="&#xE7E8;" FontSize="44" Foreground="{ThemeResource FnText}" />
+                    <Grid Width="168" Height="168">
+                        <Ellipse x:Name="OrbFace" Fill="{ThemeResource FnGlassStrong}" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1" />
+                        <Ellipse Margin="14" Stroke="{ThemeResource FnGlassLine}" StrokeThickness="1" Opacity="0.6" />
+                        <FontIcon x:Name="PowerIcon" Glyph="&#xE7E8;" FontSize="48" Foreground="{ThemeResource FnText}" />
+                    </Grid>
                 </Button>
             </Grid>
 
-            <StackPanel HorizontalAlignment="Center" Spacing="4">
+            <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,-6,0,0">
                 <TextBlock x:Name="HeadlineText" x:Uid="NotConnected" HorizontalAlignment="Center"
-                           FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                           FontSize="26" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
                 <TextBlock x:Name="SubText" x:Uid="ClickToConnect" HorizontalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="460" FontSize="14" Foreground="{ThemeResource FnText2}" />
             </StackPanel>
 
-            <InfoBar x:Name="Notice" IsOpen="False" IsClosable="True" />
+            <InfoBar x:Name="Notice" IsOpen="False" IsClosable="True" CornerRadius="14" />
 
             <!-- Mode -->
             <StackPanel>
                 <TextBlock x:Uid="SectionMode" Style="{StaticResource FnSectionTitle}" />
-                <Border Style="{StaticResource FnCard}" Padding="8">
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <RadioButton x:Name="ModeBypass" Grid.Column="0" GroupName="Mode" Checked="OnModeChecked"
-                                     HorizontalAlignment="Stretch" Padding="12,10">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton x:Name="ModeBypass" Grid.Column="0" GroupName="Mode" Checked="OnModeChecked" Style="{StaticResource FnModeTile}">
+                        <StackPanel Spacing="10">
+                            <Border Style="{StaticResource FnIconChip}" Width="36" Height="36" CornerRadius="11"
+                                    HorizontalAlignment="Left" Background="{ThemeResource FnTealSoft}">
+                                <FontIcon Glyph="&#xE774;" FontSize="17" Foreground="{ThemeResource FnTeal}" />
+                            </Border>
                             <StackPanel>
                                 <TextBlock x:Uid="ModeBypass" Style="{StaticResource FnRowTitle}" />
                                 <TextBlock x:Uid="ModeBypassSub" Style="{StaticResource FnRowSub}" />
                             </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="ModeVpn" Grid.Column="1" GroupName="Mode" Checked="OnModeChecked"
-                                     HorizontalAlignment="Stretch" Padding="12,10">
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="ModeVpn" Grid.Column="1" GroupName="Mode" Checked="OnModeChecked" Style="{StaticResource FnModeTile}">
+                        <StackPanel Spacing="10">
+                            <Border Style="{StaticResource FnIconChip}" Width="36" Height="36" CornerRadius="11"
+                                    HorizontalAlignment="Left" Background="{ThemeResource FnVioletSoft}">
+                                <FontIcon Glyph="&#xE72E;" FontSize="17" Foreground="{ThemeResource FnViolet}" />
+                            </Border>
                             <StackPanel>
                                 <TextBlock x:Uid="ModeVpn" Style="{StaticResource FnRowTitle}" />
                                 <TextBlock x:Uid="ModeVpnSub" Style="{StaticResource FnRowSub}" />
                             </StackPanel>
-                        </RadioButton>
-                    </Grid>
-                </Border>
+                        </StackPanel>
+                    </RadioButton>
+                </Grid>
             </StackPanel>
 
             <!-- Live numbers -->
-            <Border Style="{StaticResource FnCard}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="1" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="1" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock x:Uid="StatTime" FontSize="13" Foreground="{ThemeResource FnText3}" />
-                        <TextBlock x:Name="TimeText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource FnCard}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <Border Style="{StaticResource FnIconChip}" Width="32" Height="32" CornerRadius="10"
+                                HorizontalAlignment="Left" Background="{ThemeResource FnAccentSoft}">
+                            <FontIcon Glyph="&#xE823;" FontSize="15" Foreground="{ThemeResource FnAccent}" />
+                        </Border>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="StatTime" FontSize="12" Foreground="{ThemeResource FnText3}" />
+                            <TextBlock x:Name="TimeText" Text="—" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                        </StackPanel>
                     </StackPanel>
-                    <Rectangle Grid.Column="1" Fill="{ThemeResource FnLine}" Margin="0,2" />
-                    <StackPanel Grid.Column="2" Spacing="4" Padding="20,0,0,0">
-                        <TextBlock x:Uid="StatConnections" FontSize="13" Foreground="{ThemeResource FnText3}" />
-                        <TextBlock x:Name="ConnText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource FnCard}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <Border Style="{StaticResource FnIconChip}" Width="32" Height="32" CornerRadius="10"
+                                HorizontalAlignment="Left" Background="{ThemeResource FnTealSoft}">
+                            <FontIcon Glyph="&#xE71B;" FontSize="15" Foreground="{ThemeResource FnTeal}" />
+                        </Border>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="StatConnections" FontSize="12" Foreground="{ThemeResource FnText3}" />
+                            <TextBlock x:Name="ConnText" Text="—" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                        </StackPanel>
                     </StackPanel>
-                    <Rectangle Grid.Column="3" Fill="{ThemeResource FnLine}" Margin="0,2" />
-                    <StackPanel Grid.Column="4" Spacing="4" Padding="20,0,0,0">
-                        <TextBlock x:Uid="StatPing" FontSize="13" Foreground="{ThemeResource FnText3}" />
-                        <TextBlock x:Name="PingText" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource FnCard}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <Border Style="{StaticResource FnIconChip}" Width="32" Height="32" CornerRadius="10"
+                                HorizontalAlignment="Left" Background="{ThemeResource FnVioletSoft}">
+                            <FontIcon Glyph="&#xE945;" FontSize="15" Foreground="{ThemeResource FnViolet}" />
+                        </Border>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="StatPing" FontSize="12" Foreground="{ThemeResource FnText3}" />
+                            <TextBlock x:Name="PingText" Text="—" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource FnText}" />
+                        </StackPanel>
                     </StackPanel>
-                </Grid>
-            </Border>
+                </Border>
+            </Grid>
         </StackPanel>
         </Grid>
     </ScrollViewer>

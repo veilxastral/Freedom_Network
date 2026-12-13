@@ -4,9 +4,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="NavConnection.Content" xml:space="preserve"><value>Connection</value></data>
-  <data name="NavShield.Content" xml:space="preserve"><value>Shield</value></data>
-  <data name="NavAccount.Content" xml:space="preserve"><value>Account</value></data>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Connection</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Shield</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Account</value></data>
   <data name="StatusUnprotected.Text" xml:space="preserve"><value>Unprotected</value></data>
   <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Connect protection</value></data>
   <data name="NotConnected.Text" xml:space="preserve"><value>Not connected</value></data>
@@ -99,4 +99,9 @@
   <data name="FeatDevices.Text" xml:space="preserve"><value>Up to 4 devices</value></data>
   <data name="FeatLeak.Text" xml:space="preserve"><value>Leak protection</value></data>
   <data name="FeatStable.Text" xml:space="preserve"><value>Uninterrupted connection</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Threat protection</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Blocking {0} known malware, botnet and phishing addresses. Updated daily.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Getting the daily list of dangerous addresses...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Turns on with the ad and tracker blocker.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>On</value></data>
 </root>

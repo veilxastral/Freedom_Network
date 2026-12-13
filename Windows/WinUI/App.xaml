@@ -9,49 +9,74 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Freedom Network palette, the same values as the Android app (Redesign.kt). -->
+            <!-- Freedom Network palette. Glass surfaces sit on an animated aurora background. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Dark">
-                    <Color x:Key="FnBgColor">#FF0E0F11</Color>
-                    <SolidColorBrush x:Key="FnBg" Color="#FF0E0F11" />
-                    <SolidColorBrush x:Key="FnSurface" Color="#FF16181B" />
-                    <SolidColorBrush x:Key="FnSurface2" Color="#FF1D2024" />
-                    <SolidColorBrush x:Key="FnLine" Color="#FF25282D" />
-                    <SolidColorBrush x:Key="FnText" Color="#FFF3F3F1" />
-                    <SolidColorBrush x:Key="FnText2" Color="#FFA1A5AD" />
-                    <SolidColorBrush x:Key="FnText3" Color="#FF6C717A" />
+                    <Color x:Key="FnBgColor">#FF08090C</Color>
+                    <SolidColorBrush x:Key="FnBg" Color="#FF08090C" />
+                    <SolidColorBrush x:Key="FnSurface" Color="#FF14161A" />
+                    <SolidColorBrush x:Key="FnSurface2" Color="#FF1C1F24" />
+                    <SolidColorBrush x:Key="FnLine" Color="#FF262A31" />
+                    <SolidColorBrush x:Key="FnGlass" Color="#12FFFFFF" />
+                    <SolidColorBrush x:Key="FnGlassStrong" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="FnGlassHover" Color="#0DFFFFFF" />
+                    <SolidColorBrush x:Key="FnGlassLine" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="FnText" Color="#FFF4F5F7" />
+                    <SolidColorBrush x:Key="FnText2" Color="#FFA7ADB8" />
+                    <SolidColorBrush x:Key="FnText3" Color="#FF6E7480" />
                     <SolidColorBrush x:Key="FnAccent" Color="#FF3DD68C" />
-                    <SolidColorBrush x:Key="FnAccentInk" Color="#FF06140D" />
-                    <SolidColorBrush x:Key="FnAccentSoft" Color="#1F3DD68C" />
+                    <SolidColorBrush x:Key="FnAccentInk" Color="#FF04150D" />
+                    <SolidColorBrush x:Key="FnAccentSoft" Color="#243DD68C" />
+                    <SolidColorBrush x:Key="FnTeal" Color="#FF2EC5D3" />
+                    <SolidColorBrush x:Key="FnTealSoft" Color="#242EC5D3" />
+                    <SolidColorBrush x:Key="FnViolet" Color="#FF8B7BFF" />
+                    <SolidColorBrush x:Key="FnVioletSoft" Color="#268B7BFF" />
                     <SolidColorBrush x:Key="FnWarn" Color="#FFF2B84B" />
+                    <SolidColorBrush x:Key="FnWarnSoft" Color="#24F2B84B" />
                     <SolidColorBrush x:Key="FnGold" Color="#FFE9C77B" />
                     <SolidColorBrush x:Key="FnDanger" Color="#FFE5484D" />
-                    <SolidColorBrush x:Key="FnInverse" Color="#FFF3F3F1" />
-                    <SolidColorBrush x:Key="FnInverseInk" Color="#FF0E0F11" />
+                    <SolidColorBrush x:Key="FnInverse" Color="#FFF4F5F7" />
+                    <SolidColorBrush x:Key="FnInverseInk" Color="#FF08090C" />
+                    <Color x:Key="FnGlowA">#553DD68C</Color>
+                    <Color x:Key="FnGlowB">#402EC5D3</Color>
+                    <Color x:Key="FnGlowC">#3D8B7BFF</Color>
+                    <Color x:Key="FnGlowOrb">#663DD68C</Color>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
-                    <Color x:Key="FnBgColor">#FFF5F5F2</Color>
-                    <SolidColorBrush x:Key="FnBg" Color="#FFF5F5F2" />
+                    <Color x:Key="FnBgColor">#FFF3F4F1</Color>
+                    <SolidColorBrush x:Key="FnBg" Color="#FFF3F4F1" />
                     <SolidColorBrush x:Key="FnSurface" Color="#FFFFFFFF" />
-                    <SolidColorBrush x:Key="FnSurface2" Color="#FFEFEFEB" />
-                    <SolidColorBrush x:Key="FnLine" Color="#FFE3E3DE" />
-                    <SolidColorBrush x:Key="FnText" Color="#FF111213" />
-                    <SolidColorBrush x:Key="FnText2" Color="#FF5B5F67" />
-                    <SolidColorBrush x:Key="FnText3" Color="#FF8B8F96" />
-                    <SolidColorBrush x:Key="FnAccent" Color="#FF11905A" />
+                    <SolidColorBrush x:Key="FnSurface2" Color="#FFEDEEEA" />
+                    <SolidColorBrush x:Key="FnLine" Color="#FFE1E2DD" />
+                    <SolidColorBrush x:Key="FnGlass" Color="#B3FFFFFF" />
+                    <SolidColorBrush x:Key="FnGlassStrong" Color="#E6FFFFFF" />
+                    <SolidColorBrush x:Key="FnGlassHover" Color="#0A000000" />
+                    <SolidColorBrush x:Key="FnGlassLine" Color="#14000000" />
+                    <SolidColorBrush x:Key="FnText" Color="#FF101114" />
+                    <SolidColorBrush x:Key="FnText2" Color="#FF555A64" />
+                    <SolidColorBrush x:Key="FnText3" Color="#FF888D96" />
+                    <SolidColorBrush x:Key="FnAccent" Color="#FF0F9A5E" />
                     <SolidColorBrush x:Key="FnAccentInk" Color="#FFFFFFFF" />
-                    <SolidColorBrush x:Key="FnAccentSoft" Color="#1A11905A" />
+                    <SolidColorBrush x:Key="FnAccentSoft" Color="#1F0F9A5E" />
+                    <SolidColorBrush x:Key="FnTeal" Color="#FF0E8FA0" />
+                    <SolidColorBrush x:Key="FnTealSoft" Color="#1F0E8FA0" />
+                    <SolidColorBrush x:Key="FnViolet" Color="#FF5B47E0" />
+                    <SolidColorBrush x:Key="FnVioletSoft" Color="#1F5B47E0" />
                     <SolidColorBrush x:Key="FnWarn" Color="#FFB7791F" />
+                    <SolidColorBrush x:Key="FnWarnSoft" Color="#1FB7791F" />
                     <SolidColorBrush x:Key="FnGold" Color="#FF9A7322" />
                     <SolidColorBrush x:Key="FnDanger" Color="#FFD93A3F" />
-                    <SolidColorBrush x:Key="FnInverse" Color="#FF111213" />
+                    <SolidColorBrush x:Key="FnInverse" Color="#FF101114" />
                     <SolidColorBrush x:Key="FnInverseInk" Color="#FFFFFFFF" />
+                    <Color x:Key="FnGlowA">#3A3DD68C</Color>
+                    <Color x:Key="FnGlowB">#2E2EC5D3</Color>
+                    <Color x:Key="FnGlowC">#2A8B7BFF</Color>
+                    <Color x:Key="FnGlowOrb">#4D0F9A5E</Color>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast" />
             </ResourceDictionary.ThemeDictionaries>
 
-            <!-- Windows accent replaced by the Freedom green, so switches, radio buttons and focus use it.
-                 Dark theme reads the Light shades, light theme reads the Dark shades. -->
+            <!-- Windows accent replaced by the Freedom green, so switches and focus use it. -->
             <Color x:Key="SystemAccentColor">#FF22B573</Color>
             <Color x:Key="SystemAccentColorLight1">#FF31C881</Color>
             <Color x:Key="SystemAccentColorLight2">#FF3DD68C</Color>
@@ -60,32 +85,50 @@
             <Color x:Key="SystemAccentColorDark2">#FF0C7449</Color>
             <Color x:Key="SystemAccentColorDark3">#FF085837</Color>
 
-            <x:Double x:Key="FnPageMaxWidth">640</x:Double>
-            <CornerRadius x:Key="FnCardRadius">16</CornerRadius>
-            <CornerRadius x:Key="FnRowRadius">12</CornerRadius>
-            <Thickness x:Key="FnPagePadding">32,24,32,32</Thickness>
+            <!-- Green to teal: the "on" colour of the power orb, the tab pill and the main buttons. -->
+            <LinearGradientBrush x:Key="FnAccentGradient" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF46E08F" Offset="0" />
+                <GradientStop Color="#FF2EC5D3" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="FnProGradient" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF46E08F" Offset="0" />
+                <GradientStop Color="#FF2EC5D3" Offset="0.5" />
+                <GradientStop Color="#FF8B7BFF" Offset="1" />
+            </LinearGradientBrush>
+
+            <x:Double x:Key="FnPageMaxWidth">720</x:Double>
+            <CornerRadius x:Key="FnCardRadius">20</CornerRadius>
+            <CornerRadius x:Key="FnRowRadius">16</CornerRadius>
+            <Thickness x:Key="FnPagePadding">32,8,32,40</Thickness>
 
             <Style x:Key="FnCard" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource FnSurface}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource FnLine}" />
+                <Setter Property="Background" Value="{ThemeResource FnGlass}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource FnGlassLine}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="{StaticResource FnCardRadius}" />
                 <Setter Property="Padding" Value="20" />
             </Style>
+            <Style x:Key="FnIconChip" TargetType="Border">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
             <Style x:Key="FnPageTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontSize" Value="30" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{ThemeResource FnText}" />
             </Style>
             <Style x:Key="FnSectionTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="CharacterSpacing" Value="60" />
                 <Setter Property="Foreground" Value="{ThemeResource FnText3}" />
-                <Setter Property="Margin" Value="4,0,0,8" />
+                <Setter Property="Margin" Value="6,0,0,10" />
             </Style>
             <Style x:Key="FnRowTitle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="15" />
-                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{ThemeResource FnText}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
@@ -94,6 +137,220 @@
                 <Setter Property="Foreground" Value="{ThemeResource FnText2}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="Margin" Value="0,2,0,0" />
+            </Style>
+
+            <!-- Tab in the floating pill at the top. The selected tab's pill slides behind it. -->
+            <Style x:Key="FnTabButton" TargetType="Button">
+                <Setter Property="Foreground" Value="{ThemeResource FnText2}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="Root" Background="Transparent" CornerRadius="999">
+                                <Border x:Name="Hover" Background="{ThemeResource FnGlassHover}" CornerRadius="999" Opacity="0" />
+                                <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                                <Setter Target="Presenter.Opacity" Value="0.75" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Presenter.Opacity" Value="0.4" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Round, chrome-free button: the power orb draws itself. -->
+            <Style x:Key="FnBareButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}" Background="Transparent">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver" />
+                                        <VisualState x:Name="Pressed" />
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Presenter.Opacity" Value="0.7" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Main action: green-teal gradient pill. -->
+            <Style x:Key="FnPrimaryButton" TargetType="Button">
+                <Setter Property="Foreground" Value="#FF04150D" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Height" Value="48" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="Root" CornerRadius="14" Background="{StaticResource FnAccentGradient}">
+                                <Border x:Name="Shine" CornerRadius="14" Background="#26FFFFFF" Opacity="0" />
+                                <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Shine.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.85" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.45" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Secondary action: glass pill. -->
+            <Style x:Key="FnGlassButton" TargetType="Button">
+                <Setter Property="Foreground" Value="{ThemeResource FnText}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Height" Value="44" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="Root" CornerRadius="14" Background="{ThemeResource FnGlass}"
+                                  BorderBrush="{ThemeResource FnGlassLine}" BorderThickness="1">
+                                <Border x:Name="Hover" CornerRadius="14" Background="{ThemeResource FnGlassHover}" Opacity="0" />
+                                <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                                <Setter Target="Presenter.Opacity" Value="0.75" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.45" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Connection mode tile: a glass card that lights up green when picked. -->
+            <Style x:Key="FnModeTile" TargetType="RadioButton">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Grid x:Name="Root" Background="{ThemeResource FnGlass}" BorderBrush="{ThemeResource FnGlassLine}"
+                                  BorderThickness="1" CornerRadius="18">
+                                <Border x:Name="Hover" Background="{ThemeResource FnGlassHover}" CornerRadius="18" Opacity="0" />
+                                <Border x:Name="Picked" Background="{ThemeResource FnAccentSoft}" BorderBrush="{ThemeResource FnAccent}"
+                                        BorderThickness="1.5" CornerRadius="18" Opacity="0" />
+                                <Grid Padding="18,16" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Content="{TemplateBinding Content}" />
+                                    <Grid Grid.Column="1" Width="22" Height="22" VerticalAlignment="Top">
+                                        <Ellipse x:Name="Ring" Stroke="{ThemeResource FnText3}" StrokeThickness="1.5" />
+                                        <Ellipse x:Name="Dot" Margin="5" Fill="{ThemeResource FnAccent}" Opacity="0" />
+                                    </Grid>
+                                </Grid>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.55" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="CheckStates">
+                                        <VisualStateGroup.Transitions>
+                                            <VisualTransition GeneratedDuration="0:0:0.22" />
+                                        </VisualStateGroup.Transitions>
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="Picked.Opacity" Value="1" />
+                                                <Setter Target="Dot.Opacity" Value="1" />
+                                                <Setter Target="Ring.Stroke" Value="{ThemeResource FnAccent}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unchecked" />
+                                        <VisualState x:Name="Indeterminate" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

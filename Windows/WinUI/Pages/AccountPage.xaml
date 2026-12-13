@@ -5,42 +5,63 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="Transparent">
 
+    <Page.Resources>
+        <!-- The Pro card's border colours flow around it; the avatar ring turns slowly. -->
+        <Storyboard x:Key="ProFlow" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="ProBorderTurn" Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:8" EnableDependentAnimation="True" />
+            <DoubleAnimation Storyboard.TargetName="AvatarRingTurn" Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:12" />
+        </Storyboard>
+    </Page.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
         <Grid HorizontalAlignment="Stretch">
-        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="24">
+        <StackPanel MaxWidth="{StaticResource FnPageMaxWidth}" HorizontalAlignment="Stretch" Padding="{StaticResource FnPagePadding}" Spacing="18">
             <StackPanel.ChildrenTransitions>
                 <TransitionCollection>
-                    <EntranceThemeTransition IsStaggeringEnabled="True" FromHorizontalOffset="0" FromVerticalOffset="12" />
+                    <EntranceThemeTransition IsStaggeringEnabled="True" FromHorizontalOffset="0" FromVerticalOffset="18" />
                 </TransitionCollection>
             </StackPanel.ChildrenTransitions>
 
-            <TextBlock x:Uid="NavAccountTitle" Style="{StaticResource FnPageTitle}" />
-
             <!-- Sign-in / signed-in -->
-            <Border Style="{StaticResource FnCard}">
-                <StackPanel Spacing="16">
-                    <Grid ColumnSpacing="16">
+            <Border Style="{StaticResource FnCard}" Padding="24">
+                <StackPanel Spacing="18">
+                    <Grid ColumnSpacing="18">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="AvatarBadge" Width="44" Height="44" CornerRadius="22" Background="{ThemeResource FnSurface2}">
-                            <FontIcon x:Name="AvatarIcon" Glyph="&#xE77B;" FontSize="20" Foreground="{ThemeResource FnText2}" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock x:Name="AccountTitle" Style="{StaticResource FnRowTitle}" />
+                        <Grid Width="68" Height="68">
+                            <Ellipse StrokeThickness="2.5" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><RotateTransform x:Name="AvatarRingTurn" /></Ellipse.RenderTransform>
+                                <Ellipse.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF46E08F" Offset="0" />
+                                        <GradientStop Color="#FF2EC5D3" Offset="0.5" />
+                                        <GradientStop Color="#FF8B7BFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Stroke>
+                            </Ellipse>
+                            <Border x:Name="AvatarBadge" Width="56" Height="56" CornerRadius="28" Background="{ThemeResource FnGlassStrong}">
+                                <FontIcon x:Name="AvatarIcon" Glyph="&#xE77B;" FontSize="24" Foreground="{ThemeResource FnText2}" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="NavAccountTitle" FontSize="12" FontWeight="SemiBold" CharacterSpacing="60" Foreground="{ThemeResource FnText3}" />
+                            <TextBlock x:Name="AccountTitle" Style="{StaticResource FnRowTitle}" FontSize="19" />
                             <TextBlock x:Name="AccountSub" Style="{StaticResource FnRowSub}" />
                         </StackPanel>
                     </Grid>
-                    <Button x:Name="GoogleButton" HorizontalAlignment="Stretch" Padding="12,10" CornerRadius="12" Click="OnGoogleClick">
+                    <Button x:Name="GoogleButton" Style="{StaticResource FnPrimaryButton}" Click="OnGoogleClick">
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <ProgressRing x:Name="SignInRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
+                            <ProgressRing x:Name="SignInRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" Foreground="#FF04150D" />
                             <TextBlock x:Name="GoogleButtonText" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="SignOutButton" x:Uid="SignOut" HorizontalAlignment="Stretch" Padding="12,10" CornerRadius="12"
+                    <Button x:Name="SignOutButton" x:Uid="SignOut" Style="{StaticResource FnGlassButton}"
                             Visibility="Collapsed" Click="OnSignOutClick" />
-                    <InfoBar x:Name="AccountNotice" IsOpen="False" IsClosable="True" />
+                    <InfoBar x:Name="AccountNotice" IsOpen="False" IsClosable="True" CornerRadius="14" />
                 </StackPanel>
             </Border>
 
@@ -58,21 +79,39 @@
                                 <TextBlock Text="Freedom Free" Style="{StaticResource FnRowTitle}" />
                                 <TextBlock x:Uid="ModeBypassSub" Style="{StaticResource FnRowSub}" />
                             </StackPanel>
-                            <Border x:Name="FreeBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnSurface2}" CornerRadius="999" Padding="10,4">
+                            <Border x:Name="FreeBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnGlassStrong}" CornerRadius="999" Padding="10,4">
                                 <TextBlock x:Uid="PlanActive" FontSize="12" FontWeight="Medium" Foreground="{ThemeResource FnText2}" />
                             </Border>
                         </Grid>
                     </Border>
 
-                    <Border Style="{StaticResource FnCard}" BorderBrush="{ThemeResource FnAccent}">
-                        <StackPanel Spacing="12">
+                    <Border x:Name="ProCard" CornerRadius="22" Padding="1.5">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <LinearGradientBrush.RelativeTransform>
+                                    <RotateTransform x:Name="ProBorderTurn" CenterX="0.5" CenterY="0.5" />
+                                </LinearGradientBrush.RelativeTransform>
+                                <GradientStop Color="#FF46E08F" Offset="0" />
+                                <GradientStop Color="#FF2EC5D3" Offset="0.5" />
+                                <GradientStop Color="#FF8B7BFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border CornerRadius="20.5" Background="{ThemeResource FnSurface}">
+                        <Grid>
+                        <Border CornerRadius="20.5" Background="{ThemeResource FnAccentSoft}" Opacity="0.5" />
+                        <StackPanel Spacing="14" Padding="22">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Freedom Pro" Style="{StaticResource FnRowTitle}" FontSize="17" />
-                                <TextBlock x:Name="ProPrice" Grid.Column="1" x:Uid="ProPrice" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource FnAccent}" />
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource FnProGradient}">
+                                        <FontIcon Glyph="&#xE734;" FontSize="14" Foreground="#FF04150D" />
+                                    </Border>
+                                    <TextBlock Text="Freedom Pro" Style="{StaticResource FnRowTitle}" FontSize="18" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="ProPrice" Grid.Column="1" x:Uid="ProPrice" FontSize="18" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{ThemeResource FnAccent}" />
                                 <Border x:Name="ProBadge" Grid.Column="1" VerticalAlignment="Center" Background="{ThemeResource FnAccentSoft}" CornerRadius="999" Padding="10,4" Visibility="Collapsed">
                                     <TextBlock x:Uid="PlanActive2" FontSize="12" FontWeight="Medium" Foreground="{ThemeResource FnAccent}" />
                                 </Border>
@@ -97,6 +136,8 @@
                             </StackPanel>
                             <TextBlock x:Name="ProNote" Style="{StaticResource FnRowSub}" />
                         </StackPanel>
+                        </Grid>
+                        </Border>
                     </Border>
                 </StackPanel>
             </StackPanel>

@@ -4,9 +4,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="NavConnection.Content" xml:space="preserve"><value>Bağlantı</value></data>
-  <data name="NavShield.Content" xml:space="preserve"><value>Kalkan</value></data>
-  <data name="NavAccount.Content" xml:space="preserve"><value>Hesap</value></data>
+  <data name="TabConnection.Text" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="TabShield.Text" xml:space="preserve"><value>Kalkan</value></data>
+  <data name="TabAccount.Text" xml:space="preserve"><value>Hesap</value></data>
   <data name="StatusUnprotected.Text" xml:space="preserve"><value>Korumasız</value></data>
   <data name="PowerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Korumayı bağla</value></data>
   <data name="NotConnected.Text" xml:space="preserve"><value>Bağlı değil</value></data>
@@ -99,4 +99,9 @@
   <data name="FeatDevices.Text" xml:space="preserve"><value>4 cihaza kadar</value></data>
   <data name="FeatLeak.Text" xml:space="preserve"><value>Sızıntı koruması</value></data>
   <data name="FeatStable.Text" xml:space="preserve"><value>Kesintisiz bağlantı</value></data>
+  <data name="ThreatTitle.Text" xml:space="preserve"><value>Tehdit koruması</value></data>
+  <data name="ThreatCount" xml:space="preserve"><value>Bilinen {0} zararlı yazılım, botnet ve oltalama adresi engelleniyor. Her gün güncellenir.</value></data>
+  <data name="ThreatWaiting" xml:space="preserve"><value>Tehlikeli adreslerin günlük listesi alınıyor...</value></data>
+  <data name="ThreatOff" xml:space="preserve"><value>Reklam ve izleyici engelleyici ile birlikte açılır.</value></data>
+  <data name="ThreatOn" xml:space="preserve"><value>Açık</value></data>
 </root>
