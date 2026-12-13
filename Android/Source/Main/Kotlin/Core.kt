@@ -9671,6 +9671,7 @@ class MainActivity : ComponentActivity() {
 
         refreshNetworkSummary()
         refreshSystemStatus()
+        if (BuildConfig.DEBUG) applyScreenshotIntent(intent)
         if (savedInstanceState == null) maybeAutoConnectOnOpen()
 
         setContent {
@@ -10051,6 +10052,33 @@ class MainActivity : ComponentActivity() {
                 1f,
             ) == 0f
         }.getOrDefault(false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (BuildConfig.DEBUG) applyScreenshotIntent(intent)
+    }
+
+    /**
+     * Debug builds only: the Android screenshot workflow opens the app straight on a tab and theme
+     * (extras fn_shot_tab = connection|shield|account, fn_shot_theme = dark|light), skipping the
+     * welcome and permission screens as a guest. Release builds never call this.
+     */
+    private fun applyScreenshotIntent(intent: Intent?) {
+        val tab = intent?.getStringExtra("fn_shot_tab") ?: return
+        uiPrefs.setPermissionIntroDone()
+        if (settingsFlow.value.cloudAccessToken.isBlank() && !settingsFlow.value.guestMode) {
+            updateSettings { it.copy(guestMode = true, termsAccepted = true, tunnelMode = TunnelMode.DIRECT_DPI) }
+        }
+        when (intent.getStringExtra("fn_shot_theme")) {
+            "dark" -> uiPrefs.setThemeMode(FreedomUiPrefs.THEME_DARK)
+            "light" -> uiPrefs.setThemeMode(FreedomUiPrefs.THEME_LIGHT)
+        }
+        activeTab.value = when (tab) {
+            "shield" -> FreedomTab.KALKAN
+            "account" -> FreedomTab.HESAP
+            else -> FreedomTab.KONTROL
+        }
     }
 
     private fun updateSettings(transform: (FreedomSettings) -> FreedomSettings) {
