@@ -79,9 +79,12 @@ internal static class ConnectionService
                         StartPolling();
                         NetReport.Send(true, (XrayCore.TunMode ? "Xray TUN: " : "Xray: ") + XrayCore.FirstRoute,
                             "", (int)clock.ElapsedMilliseconds);
+                        if (XrayCore.LastProbe is { } won) RouteMemory.Record(won.NetKey, XrayCore.FirstRoute, Array.Empty<string>());
                         return StartProblem.None;
                     }
                     NetReport.Send(false, "", XrayCore.LastError, (int)clock.ElapsedMilliseconds);
+                    if (XrayCore.LastProbe is { } lost)
+                        RouteMemory.Record(lost.NetKey, null, lost.Plan.Where(p => p.Kept).Select(p => p.Link.Name));
                     Log.Write("xray failed, trying the old route: " + XrayCore.LastError);
                 }
                 else if (ticket.XrayUris.Count == 0)

@@ -219,7 +219,7 @@ internal static class Account
                 {
                     xray.Add(u);
                 }
-                if (xray.Count == 12) break;
+                if (xray.Count == 24) break;
             }
         }
         if (primary.Length == 0 && xray.Count == 0)

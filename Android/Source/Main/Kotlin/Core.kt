@@ -5887,6 +5887,15 @@ class FreedomVpnService : VpnService() {
         val attempt = XrayEngine.attempts
         if (probe != null && attempt != reportedAttempt) {
             reportedAttempt = attempt
+            // Learned locally per network, whatever the report setting: what worked moves up next time.
+            runCatching {
+                RouteMemory.record(
+                    applicationContext,
+                    probe.netKey,
+                    if (relay != null) XrayEngine.firstRoute else null,
+                    probe.plan.filter { it.kept }.map { it.link.name },
+                )
+            }
             NetReport.send(
                 applicationContext,
                 settings.cloudApiBase,
@@ -6484,7 +6493,7 @@ object FreedomSettingsProtoCodec {
         writeBool(out, FIELD_CLOUD_IS_ADMIN, s.cloudIsAdmin)
         writeBool(out, FIELD_CLOUD_IS_SUPERADMIN, s.cloudIsSuperadmin)
         if (s.cloudTrojanUri.isNotEmpty()) writeString(out, FIELD_CLOUD_TROJAN_URI, s.cloudTrojanUri)
-        for (link in s.cloudXrayUris.take(8)) {
+        for (link in s.cloudXrayUris.take(24)) {
             val clean = link.trim()
             if (clean.isNotEmpty()) writeString(out, FIELD_CLOUD_XRAY_URI, clean)
         }
@@ -6583,7 +6592,7 @@ object FreedomSettingsProtoCodec {
                             if (it.startsWith("490145785577-6uk0vh5ej3mak81827uotv6f0dhvkuq5")) DEFAULT_GOOGLE_WEB_CLIENT_ID else it
                         }
                         FIELD_CLOUD_TROJAN_URI -> cloudTrojanUri = str.trim()
-                        FIELD_CLOUD_XRAY_URI -> if (str.isNotBlank() && cloudXrayUris.size < 8) cloudXrayUris.add(str.trim())
+                        FIELD_CLOUD_XRAY_URI -> if (str.isNotBlank() && cloudXrayUris.size < 24) cloudXrayUris.add(str.trim())
                     }
                 }
                 else -> throw CorruptionException("Unsupported protobuf wire type: $wireType")

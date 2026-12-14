@@ -13,6 +13,7 @@ class NetProbePlannerTests {
             "hysteria2://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?sni=example.org#H",
             "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&security=tls&type=xhttp&sni=example.org&fp=chrome&alpn=h2%2Chttp%2F1.1&host=example.org&path=%2Fe1&mode=packet-up#KX",
             "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:8443?encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&security=tls&type=ws&sni=example.org&fp=chrome&alpn=http%2F1.1&host=example.org&path=%2Fe2#KW",
+            "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@203.0.113.10:8443?encryption=none&flow=xtls-rprx-vision&security=reality&type=tcp&sni=github.com&fp=chrome&pbk=Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&sid=6ba85179e30d4fc2#RG",
         ),
     )
     private val mitm = NetProbe.TlsView(true, true, listOf("a".repeat(64)), "Okul", "test")
@@ -30,8 +31,9 @@ class NetProbePlannerTests {
 
     @Test
     fun parsesEveryLink() {
-        assertEquals(listOf("R", "X", "T", "H", "KX", "KW"), links.map { it.name })
-        assertEquals(listOf(false, false, false, false, true, true), links.map { it.shielded })
+        assertEquals(listOf("R", "X", "T", "H", "KX", "KW", "RG"), links.map { it.name })
+        assertEquals(listOf(false, false, false, false, true, true, false), links.map { it.shielded })
+        assertEquals("github.com", links[6].sni)
         assertEquals("quic", links[3].security)
     }
 
@@ -53,6 +55,18 @@ class NetProbePlannerTests {
 
     @Test
     fun nothingReachableTriesAll() {
-        assertEquals(6, kept(result(clean, false, null, 443, 8443)).split(',').size)
+        assertEquals(7, kept(result(clean, false, null, 443, 8443)).split(',').size)
+    }
+
+    @Test
+    fun inspectingNetworkUsesUntouchedRealityName() {
+        val r = result(mitm, false, false, 443).apply { sniChecks[NetProbe.sniKey(links[6])] = true }
+        assertEquals("RG,KW", kept(r))
+    }
+
+    @Test
+    fun learnedFailuresMoveRoutesDown() {
+        val r = result(clean, false, true).apply { learned = mapOf("R" to 40, "RG" to 40) }
+        assertEquals("X", kept(r).split(',')[0])
     }
 }

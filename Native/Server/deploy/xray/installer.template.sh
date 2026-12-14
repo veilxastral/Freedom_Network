@@ -7,6 +7,7 @@
 #   bash freedom-xray-install.sh kur [site]        kurar ya da günceller (site verilmezse eskisi / testin en iyisi)
 #   bash freedom-xray-install.sh durum             servislerin durumu
 #   bash freedom-xray-install.sh linkler           kendi denemen için test bağlantıları
+#   bash freedom-xray-install.sh hedefler [site ...]  okulun açmadığı adlarla ek REALITY yolları, sonra kurar
 #   bash freedom-xray-install.sh geri-al           her şeyi kurulum öncesine döndürür
 #
 # The Mod, freedom-server ve diğer siteler çalışmaya devam eder. 443'teki web siteleri sadece
@@ -42,7 +43,7 @@ case "$cmd" in
     python3 -I "$PY" links; exit 0 ;;
   durum)
     systemctl --no-pager --lines=0 status xray freedom-xray-sync.path nginx 2>/dev/null | grep -E "●|Active:" || true
-    ss -ltnup 2>/dev/null | grep -E ":(443|8443|2053|4431|4432|4433|4434|4435|$WEB_PORT|10085) " || true
+    ss -ltnup 2>/dev/null | grep -E ":(443|8443|2053|4431|4432|4433|4434|4435|4440|4441|4442|4443|4444|$WEB_PORT|10085) " || true
     [ -f /var/lib/freedom/xray-users.json ] && echo "Uygulama cihazları: $(grep -c '"id"' /var/lib/freedom/xray-users.json)" \
       || echo "Uygulama cihazları: panel henüz liste yazmadı (yeni freedom-server gerekli)"
     exit 0 ;;
@@ -62,6 +63,11 @@ case "$cmd" in
     fi
     echo "Geri alındı. Xray kapalı, nginx eski haline döndü. (Anahtarlar /etc/xray'de duruyor, tekrar kurulursa aynıları kullanılır.)"
     exit 0 ;;
+  hedefler)
+    install_helper
+    [ -f "$STATE" ] || fail "önce kur komutunu çalıştırın"
+    python3 -I "$PY" reality-extra "$@"
+    exec bash "$0" kur ;;
   kur) ;;
   *) sed -n '2,12p' "$0"; exit 0 ;;
 esac
@@ -188,6 +194,17 @@ st = json.load(open(p))
 st["alt_ports"] = [int(x) for x in sys.argv[2:]]
 open(p, "w").write(json.dumps(st, indent=1))
 PYEOF
+
+say "Ek REALITY hedefleri (okul ağlarının açmadan geçirdiği adlar)"
+python3 -I "$PY" reality-extra --koru || echo "uyarı: ek REALITY hedefleri seçilemedi, ana REALITY yolu kuruluyor"
+
+say "Hız: BBR ve fq"
+if [ "$(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null)" != bbr ] && modprobe tcp_bbr 2>/dev/null; then
+  printf 'net.core.default_qdisc=fq\nnet.ipv4.tcp_congestion_control=bbr\n' > /etc/sysctl.d/90-freedom-bbr.conf
+  sysctl -q -p /etc/sysctl.d/90-freedom-bbr.conf && echo "BBR açıldı." || echo "uyarı: BBR açılamadı"
+else
+  echo "BBR: $(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null)"
+fi
 
 say "Kalkan anahtarları (VLESS Encryption)"
 python3 -I "$PY" shield-keys || echo "uyarı: Kalkan açılamadı, diğer yollar kuruluyor"

@@ -273,7 +273,7 @@ object FreedomCloudApi {
         val xray = ArrayList<String>()
         val xarr = json.optJSONArray("xray_uris")
         if (xarr != null) {
-            for (i in 0 until minOf(xarr.length(), 8)) {
+            for (i in 0 until minOf(xarr.length(), 24)) {
                 val u = xarr.optString(i, "").trim()
                 if (u.startsWith("vless://") || u.startsWith("trojan://") || u.startsWith("hysteria2://")) xray.add(u)
             }

@@ -53,6 +53,10 @@ pub struct DiagReport {
     pub tls_err: String,
     pub reality_sni_ok: Option<bool>,
     pub udp_ok: Option<bool>,
+    /// Well-known names whose HTTPS came back with the site's own certificate on this network.
+    pub sni_clean: Vec<String>,
+    /// Well-known names whose HTTPS a middlebox re-signed on this network.
+    pub sni_inspected: Vec<String>,
     pub routes: Vec<RouteCheck>,
     pub connected: bool,
     pub route: String,
@@ -96,6 +100,13 @@ impl DiagReport {
         for r in &mut self.routes {
             r.name = clip(&r.name, 32);
             r.reason = clip(&r.reason, 64);
+        }
+        for list in [&mut self.sni_clean, &mut self.sni_inspected] {
+            list.truncate(16);
+            for n in list.iter_mut() {
+                *n = clip(n, 80).to_ascii_lowercase();
+            }
+            list.retain(|n| !n.is_empty());
         }
         self.tls_ms = self.tls_ms.min(60_000);
         self.connect_ms = self.connect_ms.min(300_000);
@@ -154,7 +165,15 @@ impl DiagBook {
         let udp_blocked = all.iter().filter(|r| r.udp_ok == Some(false)).count();
         let mut routes: HashMap<&str, usize> = HashMap::new();
         let mut errors: HashMap<&str, usize> = HashMap::new();
+        let mut clean: HashMap<&str, usize> = HashMap::new();
+        let mut inspected: HashMap<&str, usize> = HashMap::new();
         for r in all {
+            for n in &r.sni_clean {
+                *clean.entry(n.as_str()).or_default() += 1;
+            }
+            for n in &r.sni_inspected {
+                *inspected.entry(n.as_str()).or_default() += 1;
+            }
             if r.connected && !r.route.is_empty() {
                 *routes.entry(r.route.as_str()).or_default() += 1;
             }
@@ -179,6 +198,8 @@ impl DiagBook {
                 "udp_blocked_pct": pct(udp_blocked),
                 "top_routes": top(routes),
                 "top_errors": top(errors),
+                "top_sni_clean": top(clean),
+                "top_sni_inspected": top(inspected),
             },
             "reports": all.iter().take(limit.clamp(1, MAX_REPORTS)).collect::<Vec<_>>(),
         })
@@ -234,5 +255,25 @@ mod tests {
         assert_eq!(s["summary"]["top_routes"][0]["name"], "Kalkan WS 8443");
         assert_eq!(s["summary"]["top_errors"][0]["name"], "TLS reset");
         assert_eq!(s["reports"][0]["received_at"], 2);
+    }
+
+    #[test]
+    fn uninspected_names_are_bounded_and_summed() {
+        let book = DiagBook::default();
+        let r = DiagReport {
+            sni_clean: vec!["GitHub.com".into(), "".into(), "x".repeat(200)],
+            sni_inspected: vec!["www.google.com".into(); 30],
+            ..Default::default()
+        };
+        book.push(ip(), r.clone(), 1, false);
+        book.push("198.51.100.2".parse().unwrap(), r, 2, false);
+        let s = book.snapshot(5);
+        let first = &s["reports"][0];
+        assert_eq!(first["sni_clean"][0], "github.com");
+        assert_eq!(first["sni_clean"].as_array().unwrap().len(), 2);
+        assert_eq!(first["sni_clean"][1].as_str().unwrap().len(), 80);
+        assert_eq!(first["sni_inspected"].as_array().unwrap().len(), 16);
+        assert_eq!(s["summary"]["top_sni_clean"][0]["name"], "github.com");
+        assert_eq!(s["summary"]["top_sni_inspected"][0]["count"], 32);
     }
 }

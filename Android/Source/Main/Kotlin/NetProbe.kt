@@ -86,10 +86,29 @@ object NetProbe {
         var tlsMs = 0
         var realityOk: Boolean? = null
         var udpOk: Boolean? = null
+        /** REALITY name checks against our server, keyed by [sniKey]: true = real certificate came back. */
+        val sniChecks = HashMap<String, Boolean>()
+        /** Well-known names this network leaves untouched, and the ones it re-signs. */
+        val sniClean = ArrayList<String>()
+        val sniInspected = ArrayList<String>()
+        /** Local hash of this network, and the learned cost changes for it (see [RouteMemory]). */
+        var netKey: String = ""
+        var learned: Map<String, Int> = emptyMap()
         var plan: List<RoutePlan> = emptyList()
         val intercepted: Boolean get() = tls?.intercepted == true
         val pins: List<String> get() = tls?.pins.orEmpty()
     }
+
+    /** Names schools and companies often leave uninspected; checked against the real sites. */
+    private val SNI_CANDIDATES = listOf(
+        "github.com", "www.microsoft.com", "www.apple.com", "dl.google.com", "www.icloud.com",
+        "learn.microsoft.com", "www.bing.com", "www.google.com", "update.microsoft.com", "www.youtube.com",
+    )
+
+    /** At most this many routes go to Xray, so its health checks stay light. */
+    internal const val MAX_KEPT = 10
+
+    internal fun sniKey(l: Link) = "${l.host}|${l.port}|${l.sni}".lowercase(Locale.US)
 
     private val PUBLIC_ISSUERS = listOf(
         "Let's Encrypt", "Google Trust Services", "DigiCert", "Sectigo", "COMODO", "GlobalSign",
@@ -125,7 +144,7 @@ object NetProbe {
         val r = Result()
         val net = underlyingNetwork(context)
         val domain = links.map { it.host }.firstOrNull { !looksLikeIp(it) }.orEmpty()
-        val pool = Executors.newFixedThreadPool(8)
+        val pool = Executors.newFixedThreadPool(16)
         try {
             val dns = pool.submit(Callable { checkDns(domain, net, guard, r) })
             val targets = (links.filter { it.security != "quic" }.map { it.host to it.port } +
@@ -141,10 +160,14 @@ object NetProbe {
                     inspect(l.host, l.port, l.sni, guard) to (SystemClock.elapsedRealtime() - t0).toInt()
                 })
             }
-            val realityLink = links.firstOrNull { it.security == "reality" }
-            val reality = realityLink?.let { l ->
-                pool.submit(Callable { inspect(l.host, l.port, l.sni, guard).let { it.reached && !it.intercepted } })
+            // Every REALITY name the server offers, against our own server: the real site's
+            // certificate means this network passes that name through untouched.
+            val realityLinks = links.filter { it.security == "reality" }.distinctBy { sniKey(it) }.take(12)
+            val realityChecks = realityLinks.map { l ->
+                sniKey(l) to pool.submit(Callable { inspect(l.host, l.port, l.sni, guard).let { it.reached && !it.intercepted } })
             }
+            // Well-known names against the real sites, for the report and the server's target list.
+            val nameChecks = SNI_CANDIDATES.map { n -> n to pool.submit(Callable { inspect(n, 443, n, guard, 5000) }) }
             val udp = pool.submit(Callable { checkUdp(guard) })
 
             val deadline = SystemClock.elapsedRealtime() + 12_000
@@ -152,11 +175,21 @@ object NetProbe {
             runCatching { dns.get(left(), TimeUnit.MILLISECONDS) }
             for (p in ports) runCatching { r.ports.add(p.get(left(), TimeUnit.MILLISECONDS)) }
             tls?.let { f -> runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull()?.let { (v, ms) -> r.tls = v; r.tlsMs = ms } }
-            reality?.let { f -> r.realityOk = runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull() }
+            for ((key, f) in realityChecks) {
+                runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull()?.let { r.sniChecks[key] = it }
+            }
+            realityLinks.firstOrNull()?.let { r.realityOk = r.sniChecks[sniKey(it)] }
+            for ((name, f) in nameChecks) {
+                val v = runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull() ?: continue
+                if (!v.reached) continue
+                (if (v.intercepted) r.sniInspected else r.sniClean).add(name)
+            }
             r.udpOk = runCatching { udp.get(left(), TimeUnit.MILLISECONDS) }.getOrNull()
         } finally {
             pool.shutdownNow()
         }
+        r.netKey = RouteMemory.networkKey(context)
+        r.learned = RouteMemory.hints(context, r.netKey)
         r.plan = plan(links, r)
         return r
     }
@@ -174,15 +207,19 @@ object NetProbe {
                 if (r.udpOk == false) drop = "UDP blocked"
                 cost = if (r.intercepted) 40 else 8
             } else {
+                // A REALITY name this network passes untouched beats everything else, also on a
+                // network that opens HTTPS: its traffic looks like a visit to that site.
+                val sni: Boolean? = if (l.security == "reality") (r.sniChecks[sniKey(l)] ?: r.realityOk) else null
                 when {
                     port != null && !port.ok -> drop = "port ${l.port} closed"
-                    r.intercepted && !l.shielded -> drop = "HTTPS inspected: only shielded routes"
-                    l.security == "reality" && r.realityOk == false -> drop = "REALITY name blocked"
+                    l.security == "reality" && sni == false -> drop = "REALITY name ${l.sni} blocked or opened"
+                    r.intercepted && !l.shielded && !(l.security == "reality" && sni == true) ->
+                        drop = "HTTPS inspected: only shielded routes"
                 }
                 cost = when {
-                    r.intercepted && l.shielded && l.type == "xhttp" -> 0
-                    r.intercepted && l.shielded -> 5
-                    !r.intercepted && l.security == "reality" -> 0
+                    l.security == "reality" -> 0
+                    r.intercepted && l.shielded && l.type == "xhttp" -> 4
+                    r.intercepted && l.shielded -> 8
                     !r.intercepted && l.type == "xhttp" && !l.shielded -> 10
                     !r.intercepted && l.type == "xhttp" && l.shielded -> 14
                     !r.intercepted && !l.shielded -> 20
@@ -194,13 +231,17 @@ object NetProbe {
                     else -> 0
                 }
             }
+            cost += r.learned[l.name] ?: 0
             RoutePlan(l, drop == null, drop ?: "kept", cost)
         }
         // Never be stricter than the network: with nothing kept and no inspection, try them all.
         if (out.none { it.kept } && !r.intercepted) {
             out = out.map { it.copy(kept = true, reason = "checks found no route, trying all") }
         }
+        var kept = 0
+        // Keep Xray's own health checks light: the best few go in, the rest wait as spares.
         return out.sortedWith(compareBy<RoutePlan>({ !it.kept }, { it.cost }, { it.link.index }))
+            .map { p -> if (p.kept && ++kept > MAX_KEPT) p.copy(kept = false, reason = "spare (enough better routes)") else p }
     }
 
     // ------------------------------------------------------------------ checks
@@ -410,6 +451,8 @@ object NetProbe {
             .put("tls_err", r.tls?.takeIf { !it.reached }?.detail.orEmpty())
             .put("reality_sni_ok", r.realityOk ?: JSONObject.NULL)
             .put("udp_ok", r.udpOk ?: JSONObject.NULL)
+            .put("sni_clean", JSONArray(r.sniClean.take(16)))
+            .put("sni_inspected", JSONArray(r.sniInspected.take(16)))
             .put("routes", routes)
             .put("connected", connected)
             .put("route", route)
@@ -419,7 +462,7 @@ object NetProbe {
 
     // ------------------------------------------------------------------ helpers
 
-    private fun underlyingNetwork(context: Context): Network? = runCatching {
+    internal fun underlyingNetwork(context: Context): Network? = runCatching {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
         @Suppress("DEPRECATION")
         cm.allNetworks.firstOrNull { n ->

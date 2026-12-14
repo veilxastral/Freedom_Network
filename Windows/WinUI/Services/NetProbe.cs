@@ -37,7 +37,28 @@ internal static class NetProbe
         public bool? UdpOk;
         public List<RoutePlan> Plan = new();
         public bool Intercepted => Tls is { Reached: true, Intercepted: true };
+        /// <summary>REALITY name checks against our server, keyed by <see cref="SniKey"/>: true = real certificate came back.</summary>
+        public Dictionary<string, bool> SniChecks = new();
+        /// <summary>Well-known names this network leaves alone or opens (checked against the real sites).</summary>
+        public List<string> SniClean = new();
+        public List<string> SniInspected = new();
+        /// <summary>Local, hashed name of this network (never sent).</summary>
+        public string NetKey = "";
+        /// <summary>Cost changes learned on this network, by route name (see <see cref="RouteMemory"/>).</summary>
+        public Dictionary<string, int> Learned = new();
     }
+
+    /// <summary>Names schools and companies often leave uninspected; checked against the real sites.</summary>
+    private static readonly string[] SniCandidates =
+    {
+        "github.com", "www.microsoft.com", "www.apple.com", "dl.google.com", "www.icloud.com",
+        "learn.microsoft.com", "www.bing.com", "www.google.com", "update.microsoft.com", "www.youtube.com",
+    };
+
+    /// <summary>At most this many routes go to Xray, so its health checks stay light.</summary>
+    internal const int MaxKept = 10;
+
+    internal static string SniKey(Link l) => $"{l.Host}|{l.Port}|{l.Sni}".ToLowerInvariant();
 
     public static List<Link> ParseLinks(IReadOnlyList<string> uris)
     {
@@ -94,24 +115,40 @@ internal static class NetProbe
                 return ((NetGuard.TlsView?)v, (int)sw.ElapsedMilliseconds);
             });
 
-        var realityLink = links.FirstOrDefault(l => l.Security == "reality");
-        var reality = realityLink is null
-            ? Task.FromResult<bool?>(null)
-            : Task.Run(() =>
-            {
-                var v = NetGuard.Inspect(realityLink.Host, realityLink.Port, realityLink.Sni, upstream);
-                return (bool?)(v.Reached && !v.Intercepted);
-            });
+        // Every REALITY name the server offers, against our own server: the real site's
+        // certificate means this network passes that name through untouched.
+        var realityLinks = links.Where(l => l.Security == "reality").DistinctBy(SniKey).Take(12).ToList();
+        var realityChecks = realityLinks.Select(l => Task.Run(() =>
+        {
+            var v = NetGuard.Inspect(l.Host, l.Port, l.Sni, upstream);
+            return (Key: SniKey(l), Ok: v.Reached && !v.Intercepted, Reached: v.Reached);
+        })).ToList();
+        // Well-known names against the real sites, for the report and the server's target list.
+        var nameChecks = SniCandidates.Select(n => Task.Run(() =>
+        {
+            var v = NetGuard.Inspect(n, 443, n, upstream, 5000);
+            return (Name: n, v.Reached, v.Intercepted);
+        })).ToList();
 
         var udp = Task.Run(CheckUdp);
 
-        try { Task.WaitAll(new Task[] { dns, tls, reality, udp }.Concat(ports).ToArray(), 12000); }
+        try { Task.WaitAll(new Task[] { dns, tls, udp }.Concat(ports).Concat(realityChecks).Concat(nameChecks).ToArray(), 12000); }
         catch { /* each check reports its own failure */ }
 
         foreach (var p in ports)
             if (p.IsCompletedSuccessfully) r.Ports.Add(p.Result);
         if (tls.IsCompletedSuccessfully) (r.Tls, r.TlsMs) = tls.Result;
-        if (reality.IsCompletedSuccessfully) r.RealityOk = reality.Result;
+        foreach (var c in realityChecks)
+            if (c.IsCompletedSuccessfully && c.Result.Reached) r.SniChecks[c.Result.Key] = c.Result.Ok;
+            else if (c.IsCompletedSuccessfully) r.SniChecks[c.Result.Key] = false;
+        if (realityLinks.Count > 0 && r.SniChecks.TryGetValue(SniKey(realityLinks[0]), out var first)) r.RealityOk = first;
+        foreach (var c in nameChecks)
+        {
+            if (!c.IsCompletedSuccessfully || !c.Result.Reached) continue;
+            (c.Result.Intercepted ? r.SniInspected : r.SniClean).Add(c.Result.Name);
+        }
+        r.NetKey = RouteMemory.NetworkKey();
+        r.Learned = RouteMemory.Hints(r.NetKey);
         if (udp.IsCompletedSuccessfully) r.UdpOk = udp.Result;
         r.Plan = PlanRoutes(links, r, upstream is not null);
         return r;
@@ -137,14 +174,20 @@ internal static class NetProbe
             }
             else
             {
+                // A REALITY name this network passes untouched beats everything else, also on a
+                // network that opens HTTPS: its traffic looks like a visit to that site.
+                bool? sni = l.Security == "reality"
+                    ? (r.SniChecks.TryGetValue(SniKey(l), out var c) ? c : r.RealityOk)
+                    : null;
                 if (port is { Ok: false }) drop = $"port {l.Port} closed";
-                else if (r.Intercepted && !l.Shielded) drop = "HTTPS inspected: only shielded routes";
-                else if (l.Security == "reality" && r.RealityOk == false) drop = "REALITY name blocked";
+                else if (l.Security == "reality" && sni == false) drop = $"REALITY name {l.Sni} blocked or opened";
+                else if (r.Intercepted && !l.Shielded && !(l.Security == "reality" && sni == true))
+                    drop = "HTTPS inspected: only shielded routes";
                 cost = (r.Intercepted, l.Security, l.Type, l.Shielded) switch
                 {
-                    (true, _, "xhttp", true) => 0,
-                    (true, _, _, true) => 5,
-                    (false, "reality", _, _) => 0,
+                    (_, "reality", _, _) => 0,
+                    (true, _, "xhttp", true) => 4,
+                    (true, _, _, true) => 8,
                     (false, _, "xhttp", false) => 10,
                     (false, _, "xhttp", true) => 14,
                     (false, _, _, false) => 20,
@@ -153,12 +196,19 @@ internal static class NetProbe
                 if (port is { Ok: true }) cost += Math.Min(port.Ms, 3000) / 25;
                 else if (port is null) cost += 30;
             }
+            if (r.Learned.TryGetValue(l.Name, out var learned)) cost += learned;
             plan.Add(new RoutePlan(l, drop is null, drop ?? "kept", cost));
         }
         // Never be stricter than the network: with nothing kept and no inspection, try them all.
         if (!plan.Any(p => p.Kept) && !r.Intercepted)
             plan = plan.Select(p => p with { Kept = true, Reason = "checks found no route, trying all" }).ToList();
-        return plan.OrderByDescending(p => p.Kept).ThenBy(p => p.Cost).ThenBy(p => p.Link.Index).ToList();
+        var ordered = plan.OrderByDescending(p => p.Kept).ThenBy(p => p.Cost).ThenBy(p => p.Link.Index).ToList();
+        // Keep Xray's own health checks light: the best few go in, the rest wait as spares.
+        var kept = 0;
+        for (var i = 0; i < ordered.Count; i++)
+            if (ordered[i].Kept && ++kept > MaxKept)
+                ordered[i] = ordered[i] with { Kept = false, Reason = "spare (enough better routes)" };
+        return ordered;
     }
 
     // ------------------------------------------------------------------ checks
@@ -285,6 +335,8 @@ internal static class NetProbe
             ["tls_ms"] = r.TlsMs,
             ["tls_err"] = r.Tls is { Reached: false } t ? t.Detail : "",
             ["reality_sni_ok"] = r.RealityOk,
+            ["sni_clean"] = new JsonArray(r.SniClean.Take(16).Select(x => (JsonNode?)x).ToArray()),
+            ["sni_inspected"] = new JsonArray(r.SniInspected.Take(16).Select(x => (JsonNode?)x).ToArray()),
             ["udp_ok"] = r.UdpOk,
             ["routes"] = routes,
             ["connected"] = connected,

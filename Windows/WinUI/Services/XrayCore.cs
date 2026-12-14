@@ -621,6 +621,8 @@ internal static class XrayCore
             // Shielded routes (VLESS Encryption inside TLS), as the panel hands them out.
             "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&security=tls&type=xhttp&sni=example.org&fp=chrome&alpn=h2%2Chttp%2F1.1&host=example.org&path=%2Fe1&mode=packet-up#KX",
             "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:8443?encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&security=tls&type=ws&sni=example.org&fp=chrome&alpn=http%2F1.1&host=example.org&path=%2Fe2#KW",
+            // REALITY with a name networks often leave alone, on the second port.
+            "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@203.0.113.10:8443?encryption=none&flow=xtls-rprx-vision&security=reality&type=tcp&sni=github.com&fp=chrome&pbk=Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&sid=6ba85179e30d4fc2#RG",
         };
         List<JsonObject> Outs(bool viaProxy)
         {
@@ -670,7 +672,12 @@ internal static class XrayCore
         Expect("clean-first", Kept(new NetProbe.Result { Tls = clean, UdpOk = true, RealityOk = true, Ports = Ports() }, false).Split(',')[0], "R");
         Expect("reality-blocked-udp-closed", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, RealityOk = false, Ports = Ports() }, false), "X,KX,T,KW");
         Expect("via-proxy-no-quic", Kept(new NetProbe.Result { Tls = clean, UdpOk = true, RealityOk = true, Ports = Ports() }, true).Contains('H') ? "H" : "", "");
-        Expect("nothing-reachable", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, Ports = Ports(443, 8443) }, false).Split(',').Length.ToString(), "6");
+        Expect("nothing-reachable", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, Ports = Ports(443, 8443) }, false).Split(',').Length.ToString(), "7");
+        var rg = parsed.First(l => l.Name == "RG");
+        var sniOk = new Dictionary<string, bool> { [NetProbe.SniKey(rg)] = true };
+        Expect("inspecting-clean-sni", Kept(new NetProbe.Result { Tls = mitm, UdpOk = false, RealityOk = false, SniChecks = sniOk, Ports = Ports(443) }, false), "RG,KW");
+        Expect("learned-moves-down", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, RealityOk = true, Ports = Ports(),
+            Learned = new Dictionary<string, int> { ["R"] = 40, ["RG"] = 40 } }, false).Split(',')[0], "X");
         lines.Add("parse school proxy 'http=10.0.0.1:3128;https=10.0.0.1:3128': " + ParseProxyServer("http=10.0.0.1:3128;https=10.0.0.1:3128"));
         lines.Add("parse own proxy '127.0.0.1:9000' (expect empty): " + ParseProxyServer("127.0.0.1:9000"));
         foreach (var (name, config) in variants)

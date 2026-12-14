@@ -51,6 +51,15 @@ CANDIDATES = [
     "www.linkedin.com", "www.speedtest.net",
 ]
 
+# Names that schools and companies usually leave uninspected (pinned apps, updates). Extra REALITY
+# targets are picked from these, so a network that opens HTTPS can still let REALITY through.
+EXEMPT_CANDIDATES = [
+    "github.com", "www.microsoft.com", "www.apple.com", "dl.google.com", "www.icloud.com",
+    "learn.microsoft.com", "www.bing.com", "swdist.apple.com",
+]
+EXTRA_BASE_PORT = 4440
+MAX_EXTRA = 5
+
 # Cloudflare ranges: REALITY should not imitate a site behind Cloudflare.
 CLOUDFLARE = [ipaddress.ip_network(n) for n in (
     "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
@@ -152,6 +161,31 @@ def cmd_probe(args):
         print("Kurmak için:  sh freedom-xray-install.sh kur " + good[0]["domain"])
     else:
         print("\nUygun site bulunamadı. Kendi adaylarını dene: sh freedom-xray-install.sh test site1.com site2.com")
+
+
+def cmd_reality_extra(args):
+    """Ek REALITY hedeflerini seçer: --koru varsa mevcut listeyi korur, yoksa verilen ya da varsayılan adayları dener."""
+    st = load_json(STATE) or die("durum dosyası yok")
+    keep = "--koru" in args
+    doms = [a.strip().lower() for a in args if not a.startswith("--") and a.strip()]
+    if keep and "reality_extra" in st and not doms:
+        print("Ek REALITY hedefleri: " + (", ".join(st["reality_extra"]) or "yok"))
+        return
+    doms = doms or EXEMPT_CANDIDATES
+    own = (st.get("domain") or "").lower()
+    good = []
+    for d in doms:
+        if d == st.get("reality_sni") or (own and own in d) or "blahaj.tr" in d or d in good:
+            continue
+        r = probe_one(d, tries=1)
+        print(f"  {d:<24} " + ("uygun" if r["ok"] else "uygun değil: " + r["why"]))
+        if r["ok"]:
+            good.append(d)
+        if len(good) >= MAX_EXTRA:
+            break
+    st["reality_extra"] = good
+    write_file(STATE, json.dumps(st, indent=1), 0o600)
+    print("Ek REALITY hedefleri: " + (", ".join(good) or "yok"))
 
 
 # ---------------------------------------------------------------- nginx ---
@@ -297,7 +331,7 @@ def cmd_nginx_patch(args):
         die(f"{host} için 443 sunucu bloğu bulunamadı, nginx değiştirilmedi")
     v6 = bool(saw_v6)
     for path, body in (
-        (STREAM_CONF, stream_conf(sni, web_port, v6, st.get("alt_ports", []))),
+        (STREAM_CONF, stream_conf(sni, web_port, v6, st.get("alt_ports", []), st.get("reality_extra", []))),
         (REALIP_CONF, "# freedom-xray: istemcinin gerçek IP'si (nginx stream proxy_protocol)\n"
                       "set_real_ip_from 127.0.0.1;\nset_real_ip_from ::1;\nreal_ip_header proxy_protocol;\n"),
         (SNIPPET, snippet_conf(st)),
@@ -315,15 +349,16 @@ def cmd_nginx_patch(args):
         print("   " + f)
 
 
-def stream_conf(sni, web_port, v6, alt_ports=()):
+def stream_conf(sni, web_port, v6, alt_ports=(), extra=()):
     six = "        listen [::]:443;\n" if v6 else ""
+    more = "".join(f"        {d} 127.0.0.1:{EXTRA_BASE_PORT + i};\n" for i, d in enumerate(extra))
     for p in alt_ports:
         six += f"        listen {int(p)};\n" + (f"        listen [::]:{int(p)};\n" if v6 else "")
     return f"""# freedom-xray: 443'e gelen bağlantıları site adına göre ayırır. Elle değiştirmeyin.
 stream {{
     map $ssl_preread_server_name $freedom_xray_up {{
         {sni} 127.0.0.1:4431;
-        default 127.0.0.1:{web_port};
+{more}        default 127.0.0.1:{web_port};
     }}
     server {{
         listen 443;
@@ -340,6 +375,7 @@ stream {{
 def snippet_conf(st):
     return f"""# freedom-xray: Xray yedek yolları (XHTTP ve Trojan). Elle değiştirmeyin.
 location ^~ {st['xhttp_path']} {{
+    access_log off;
     client_max_body_size 0;
     grpc_buffer_size 16k;
     grpc_socket_keepalive on;
@@ -350,6 +386,7 @@ location ^~ {st['xhttp_path']} {{
     grpc_pass grpc://127.0.0.1:4432;
 }}
 location = {st['trojan_path']} {{
+    access_log off;
     if ($http_upgrade != "websocket") {{ return 404; }}
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
@@ -369,6 +406,7 @@ def shield_snippet(st):
     if not st.get("enc_decryption"):
         return ""
     return f"""location ^~ {st['encx_path']} {{
+    access_log off;
     client_max_body_size 0;
     proxy_http_version 1.1;
     proxy_buffering off;
@@ -381,6 +419,7 @@ def shield_snippet(st):
     proxy_pass http://127.0.0.1:4434;
 }}
 location = {st['encw_path']} {{
+    access_log off;
     if ($http_upgrade != "websocket") {{ return 404; }}
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
@@ -407,7 +446,7 @@ def cmd_nginx_refresh(args):
         v6 = "listen [::]:443;" in open(STREAM_CONF, encoding="utf-8").read()
     except FileNotFoundError:
         die("nginx henüz ayarlanmamış")
-    for path, body in ((STREAM_CONF, stream_conf(st["reality_sni"], int(st["web_port"]), v6, st.get("alt_ports", []))),
+    for path, body in ((STREAM_CONF, stream_conf(st["reality_sni"], int(st["web_port"]), v6, st.get("alt_ports", []), st.get("reality_extra", []))),
                        (SNIPPET, snippet_conf(st))):
         if os.path.exists(path):
             dst = os.path.join(bk, path.strip("/").replace("/", "__"))
@@ -474,6 +513,19 @@ def build_config(st, users, with_hy2):
          "streamSettings": {"network": "ws", "wsSettings": {"path": st["trojan_path"]}},
          "sniffing": sniff},
     ]
+    for i, d in enumerate(st.get("reality_extra", [])[:MAX_EXTRA]):
+        # Ek REALITY: okulların açmadan geçirdiği adlar (GitHub, Microsoft...). Aynı anahtarlar,
+        # hedef o sitenin kendisi; yabancı biri bakarsa gerçek siteyi görür.
+        inb.append(
+            {"tag": f"reality{i + 1}", "listen": "127.0.0.1", "port": EXTRA_BASE_PORT + i, "protocol": "vless",
+             "settings": {"clients": cl({"flow": "xtls-rprx-vision"}), "decryption": "none"},
+             "streamSettings": {"network": "raw", "rawSettings": {"acceptProxyProtocol": True},
+                                "security": "reality",
+                                "realitySettings": {"show": False, "target": d + ":443", "xver": 0,
+                                                    "serverNames": [d],
+                                                    "privateKey": st["private_key"],
+                                                    "shortIds": ["", st["short_id"]]}},
+             "sniffing": sniff})
     if st.get("enc_decryption"):
         # Kalkan: VLESS Encryption (X25519 + ML-KEM-768, "random" görünüm). TLS'i açan bir ağ
         # içeriği göremez ve sunucuyu taklit edemez.
@@ -604,7 +656,7 @@ def cmd_sync(args):
 
 def shape_key(st):
     keys = ("reality_sni", "private_key", "short_id", "xhttp_path", "trojan_path", "hy2_port",
-            "enc_decryption", "encx_path", "encw_path")
+            "enc_decryption", "encx_path", "encw_path", "reality_extra")
     return "|".join(str(st.get(k, "")) for k in keys)
 
 
@@ -615,7 +667,9 @@ def profile_dict(st):
     p = {
         "version": 1,
         "reality": {"host": st["public_ip"], "port": 443, "sni": st["reality_sni"], "pbk": st["public_key"],
-                    "sid": st["short_id"], "fp": "chrome", "spx": "/"},
+                    "sid": st["short_id"], "fp": "chrome", "spx": "/",
+                    "sni_alt": list(st.get("reality_extra", []))[:MAX_EXTRA],
+                    "ports": [443] + [int(x) for x in st.get("alt_ports", [])][:1]},
         "xhttp": {"host": st["domain"], "port": 443, "sni": st["domain"], "path": st["xhttp_path"],
                   "mode": "packet-up", "fp": "chrome"},
         "trojan": {"host": st["domain"], "port": 443, "sni": st["domain"], "path": st["trojan_path"], "fp": "chrome"},
@@ -679,6 +733,13 @@ def cmd_check(args):
                 print(f"REALITY: yabancı biri {sni} adını isteyince gerçek {sni} sertifikasını görüyor ({tls.version()}).")
     except Exception as e:  # noqa: BLE001
         die(f"REALITY kontrolü başarısız: {e}")
+    for d in st.get("reality_extra", []):
+        try:
+            with socket.create_connection(("127.0.0.1", 443), timeout=8) as s:
+                with ctx.wrap_socket(s, server_hostname=d):
+                    print(f"Ek REALITY {d}: tamam.")
+        except Exception as e:  # noqa: BLE001
+            print(f"uyarı: ek REALITY {d} cevap vermedi ({e.__class__.__name__}); uygulamalar o yolu atlar.")
 
 
 def cmd_shield_keys(args):
@@ -714,7 +775,8 @@ def main():
     cmd, args = sys.argv[1], sys.argv[2:]
     fn = {"probe": cmd_probe, "nginx-patch": cmd_nginx_patch, "nginx-restore": cmd_nginx_restore,
           "sync": cmd_sync, "profile": cmd_profile, "links": cmd_links, "check": cmd_check,
-          "nginx-refresh": cmd_nginx_refresh, "shield-keys": cmd_shield_keys}.get(cmd)
+          "nginx-refresh": cmd_nginx_refresh, "shield-keys": cmd_shield_keys,
+          "reality-extra": cmd_reality_extra}.get(cmd)
     if not fn:
         die("bilinmeyen komut: " + cmd)
     fn(args)

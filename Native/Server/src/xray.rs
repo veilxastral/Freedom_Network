@@ -50,6 +50,12 @@ pub struct RealityProfile {
     pub fp: String,
     #[serde(default = "default_spx")]
     pub spx: String,
+    /// Extra REALITY names (sites networks often leave uninspected), same keys, own target each.
+    #[serde(default)]
+    pub sni_alt: Vec<String>,
+    /// Ports the REALITY split listens on (443 plus the first Kalkan port).
+    #[serde(default)]
+    pub ports: Vec<u16>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -200,27 +206,52 @@ fn host_part(host: &str) -> String {
 
 /// Share URIs for one device, best first: REALITY, XHTTP, Trojan, Hysteria2, then the shielded
 /// routes (the apps measure them all and use the fastest that works).
+fn reality_uri(r: &RealityProfile, uuid: &str, sni: &str, port: u16, name: &str) -> String {
+    let mut q = format!(
+        "encryption=none&flow=xtls-rprx-vision&security=reality&type=tcp&sni={}&fp={}&pbk={}",
+        pct(sni),
+        pct(&r.fp),
+        pct(&r.pbk)
+    );
+    if !r.sid.is_empty() {
+        q.push_str(&format!("&sid={}", pct(&r.sid)));
+    }
+    if !r.spx.is_empty() {
+        q.push_str(&format!("&spx={}", pct(&r.spx)));
+    }
+    format!("vless://{uuid}@{}:{port}?{q}#{}", host_part(&r.host), pct(name))
+}
+
+/// REALITY on the other ports and names, after the main routes: the apps check which names the
+/// network leaves uninspected and keep only those.
+fn reality_variants(r: &RealityProfile, uuid: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut ports: Vec<u16> = r.ports.iter().copied().filter(|p| *p != 0).collect();
+    if ports.is_empty() {
+        ports.push(r.port);
+    }
+    ports.dedup();
+    ports.truncate(2);
+    for port in ports.iter().copied().filter(|p| *p != r.port) {
+        out.push(reality_uri(r, uuid, &r.sni, port, &format!("Freedom REALITY {port}")));
+    }
+    for sni in r.sni_alt.iter().filter(|s| !s.is_empty() && **s != r.sni).take(5) {
+        for port in ports.iter().copied() {
+            let name = if port == r.port {
+                format!("Freedom REALITY {sni}")
+            } else {
+                format!("Freedom REALITY {sni} {port}")
+            };
+            out.push(reality_uri(r, uuid, sni, port, &name));
+        }
+    }
+    out
+}
+
 pub fn device_uris(p: &XrayProfile, uuid: &str) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(r) = &p.reality {
-        let mut q = format!(
-            "encryption=none&flow=xtls-rprx-vision&security=reality&type=tcp&sni={}&fp={}&pbk={}",
-            pct(&r.sni),
-            pct(&r.fp),
-            pct(&r.pbk)
-        );
-        if !r.sid.is_empty() {
-            q.push_str(&format!("&sid={}", pct(&r.sid)));
-        }
-        if !r.spx.is_empty() {
-            q.push_str(&format!("&spx={}", pct(&r.spx)));
-        }
-        out.push(format!(
-            "vless://{uuid}@{}:{}?{q}#{}",
-            host_part(&r.host),
-            r.port,
-            pct("Freedom REALITY")
-        ));
+        out.push(reality_uri(r, uuid, &r.sni, r.port, "Freedom REALITY"));
     }
     if let Some(x) = &p.xhttp {
         let mode = if x.mode.is_empty() {
@@ -265,6 +296,9 @@ pub fn device_uris(p: &XrayProfile, uuid: &str) -> Vec<String> {
         && k.encryption.starts_with("mlkem768x25519plus.")
     {
         out.extend(shield_uris(k, uuid));
+    }
+    if let Some(r) = &p.reality {
+        out.extend(reality_variants(r, uuid));
     }
     out
 }
@@ -446,6 +480,21 @@ mod tests {
     }
 
     #[test]
+    fn reality_variants_for_uninspected_names() {
+        let j = r#"{"reality":{"host":"203.0.113.7","sni":"www.example.com","pbk":"abc","sid":"6b",
+                     "sni_alt":["github.com","www.microsoft.com"],"ports":[443,8443]}}"#;
+        let p: XrayProfile = serde_json::from_str(j).unwrap();
+        let u = device_uris(&p, "11111111-2222-4333-8444-555555555555");
+        // main, main on 8443, then each extra name on 443 and 8443
+        assert_eq!(u.len(), 6);
+        assert!(u[0].contains("sni=www.example.com") && u[0].contains("@203.0.113.7:443?"));
+        assert!(u[1].contains(":8443?") && u[1].ends_with("#Freedom%20REALITY%208443"));
+        assert!(u[2].contains("sni=github.com") && u[2].contains(":443?"));
+        assert!(u[3].contains("sni=github.com") && u[3].contains(":8443?"));
+        assert!(u[5].contains("sni=www.microsoft.com") && u[5].contains(":8443?"));
+    }
+
+    #[test]
     fn uris_in_failover_order() {
         let p = XrayProfile {
             reality: Some(RealityProfile {
@@ -456,6 +505,8 @@ mod tests {
                 sid: "6ba85179e30d4fc2".into(),
                 fp: "chrome".into(),
                 spx: "/".into(),
+                sni_alt: Vec::new(),
+                ports: Vec::new(),
             }),
             xhttp: Some(TlsPathProfile {
                 host: "vpn.example.org".into(),

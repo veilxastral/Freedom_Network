@@ -387,6 +387,10 @@ async function loadNet() {
     $("#netErrors").innerHTML = s.top_errors.length
       ? s.top_errors.map((e) => `<div>${esc(e.name)} <b>×${nf.format(e.count)}</b></div>`).join("")
       : "Henüz yok";
+    const sni = (list, cls) => (list || []).map((x) => `<span class="chip ${cls}">${esc(x.name)} · ${nf.format(x.count)}</span>`).join("");
+    $("#netSni").innerHTML = (s.top_sni_clean || []).length || (s.top_sni_inspected || []).length
+      ? sni(s.top_sni_clean, "g") + sni(s.top_sni_inspected, "r")
+      : '<span class="muted">Henüz yok</span>';
     $("#netList").innerHTML = d.reports.length ? d.reports.map((r) => {
       const ports = (r.tcp || []).map((p) => `<span class="chip ${p.ok ? "g" : "r"}">${esc(p.port)}${p.ok ? " · " + esc(p.ms) + " ms" : ""}</span>`).join("");
       const routes = (r.routes || []).map((x) => `<span class="chip ${x.kept ? "v" : ""}" title="${esc(x.reason)}">${esc(x.name)}</span>`).join("");
@@ -396,7 +400,7 @@ async function loadNet() {
         : `<span class="chip r">Bağlanamadı${r.error ? ": " + esc(r.error) : ""}</span>`;
       return `<div class="nrow"><div><b>${head}</b><div class="muted">${esc(ago(r.received_at))}${r.proxy && r.proxy !== "none" ? " · ağ proxy'si: " + esc(r.proxy) : ""}${r.tls_issuer ? " · sertifika: " + esc(r.tls_issuer) : ""}</div></div>
         <div class="chips">${result}${yn(!r.tls_intercepted, "HTTPS temiz", "HTTPS açılıyor")}${yn(!r.dns_poisoned, "DNS temiz", "DNS değişmiş")}${yn(r.udp_ok, "UDP açık", "UDP kapalı")}${yn(r.reality_sni_ok, "REALITY geçiyor", "REALITY engelli")}</div>
-        <div class="chips">${ports}</div><div class="chips">${routes}</div></div>`;
+        <div class="chips">${ports}</div><div class="chips">${routes}</div>${(r.sni_clean || []).length || (r.sni_inspected || []).length ? `<div class="chips">${(r.sni_clean || []).map((n) => `<span class="chip g" title="Sertifika gerçek">${esc(n)}</span>`).join("")}${(r.sni_inspected || []).map((n) => `<span class="chip r" title="Ağ yeniden imzalıyor">${esc(n)}</span>`).join("")}</div>` : ""}</div>`;
     }).join("") : '<div class="pad muted">Henüz rapor yok. Uygulama bir ağı denediğinde burada görünür.</div>';
   } catch (e) {
     toast(e.message);
