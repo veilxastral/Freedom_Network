@@ -136,7 +136,7 @@ internal static class XrayCore
             if (upstream is not null)
             {
                 if ((string?)o["protocol"] == "hysteria") continue;
-                o["proxySettings"] = new JsonObject { ["tag"] = "upstream" };
+                ViaUpstream(o);
             }
             outbounds.Add(o);
         }
@@ -283,6 +283,14 @@ internal static class XrayCore
     }
 
     // ------------------------------------------------------------------ config
+
+    // Xray 26.x removed outbound "proxySettings"; the chained dial now lives in sockopt.dialerProxy.
+    static void ViaUpstream(JsonObject o)
+    {
+        if (o["streamSettings"] is not JsonObject ss) o["streamSettings"] = ss = new JsonObject();
+        if (ss["sockopt"] is not JsonObject so) ss["sockopt"] = so = new JsonObject();
+        so["dialerProxy"] = "upstream";
+    }
 
     internal static string BuildConfig(List<JsonObject> outbounds, int http, int socks, bool tun, (string Host, int Port)? upstream)
     {
@@ -620,7 +628,7 @@ internal static class XrayCore
                 if (viaProxy)
                 {
                     if ((string?)o["protocol"] == "hysteria") continue;
-                    o["proxySettings"] = new JsonObject { ["tag"] = "upstream" };
+                    ViaUpstream(o);
                 }
                 list.Add(o);
             }
