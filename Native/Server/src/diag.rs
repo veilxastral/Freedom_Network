@@ -52,6 +52,8 @@ pub struct DiagReport {
     pub tls_ms: u32,
     pub tls_err: String,
     pub reality_sni_ok: Option<bool>,
+    /// The port answered but the TLS handshake died after the ClientHello (a name filter).
+    pub hello_blocked: bool,
     pub udp_ok: Option<bool>,
     /// Well-known names whose HTTPS came back with the site's own certificate on this network.
     pub sni_clean: Vec<String>,
@@ -163,6 +165,7 @@ impl DiagBook {
         let intercepted = all.iter().filter(|r| r.tls_intercepted).count();
         let poisoned = all.iter().filter(|r| r.dns_poisoned).count();
         let udp_blocked = all.iter().filter(|r| r.udp_ok == Some(false)).count();
+        let hello_blocked = all.iter().filter(|r| r.hello_blocked).count();
         let mut routes: HashMap<&str, usize> = HashMap::new();
         let mut errors: HashMap<&str, usize> = HashMap::new();
         let mut clean: HashMap<&str, usize> = HashMap::new();
@@ -196,6 +199,7 @@ impl DiagBook {
                 "intercepted_pct": pct(intercepted),
                 "dns_poisoned_pct": pct(poisoned),
                 "udp_blocked_pct": pct(udp_blocked),
+                "hello_blocked_pct": pct(hello_blocked),
                 "top_routes": top(routes),
                 "top_errors": top(errors),
                 "top_sni_clean": top(clean),

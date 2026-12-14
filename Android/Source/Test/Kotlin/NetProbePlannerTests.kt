@@ -69,4 +69,13 @@ class NetProbePlannerTests {
         val r = result(clean, false, true).apply { learned = mapOf("R" to 40, "RG" to 40) }
         assertEquals("X", kept(r).split(',')[0])
     }
+
+    @Test
+    fun blockedHelloKeepsRealityToTryItSplit() {
+        val reset = NetProbe.TlsView(false, false, emptyList(), "", "reset")
+        val r = result(reset, false, false).apply { helloBlocked = true }
+        val kept = kept(r).split(',')
+        assertEquals("R", kept[0])
+        assertEquals(true, "RG" in kept)
+    }
 }

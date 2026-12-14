@@ -380,7 +380,8 @@ async function loadNet() {
       kpi("Bağlanabildi", s.connected_pct + "%") +
       kpi("HTTPS açılıyor", s.intercepted_pct + "%") +
       kpi("DNS değiştirilmiş", s.dns_poisoned_pct + "%") +
-      kpi("UDP kapalı", s.udp_blocked_pct + "%");
+      kpi("UDP kapalı", s.udp_blocked_pct + "%") +
+      kpi("Ad filtresi", (s.hello_blocked_pct || 0) + "%");
     $("#netRoutes").innerHTML = s.top_routes.length
       ? s.top_routes.map((r) => `<span class="chip v">${esc(r.name)} · ${nf.format(r.count)}</span>`).join("")
       : '<span class="muted">Henüz yok</span>';
@@ -399,7 +400,7 @@ async function loadNet() {
         ? `<span class="chip g">Bağlandı: ${esc(r.route)}${r.connect_ms ? " · " + esc(r.connect_ms) + " ms" : ""}</span>`
         : `<span class="chip r">Bağlanamadı${r.error ? ": " + esc(r.error) : ""}</span>`;
       return `<div class="nrow"><div><b>${head}</b><div class="muted">${esc(ago(r.received_at))}${r.proxy && r.proxy !== "none" ? " · ağ proxy'si: " + esc(r.proxy) : ""}${r.tls_issuer ? " · sertifika: " + esc(r.tls_issuer) : ""}</div></div>
-        <div class="chips">${result}${yn(!r.tls_intercepted, "HTTPS temiz", "HTTPS açılıyor")}${yn(!r.dns_poisoned, "DNS temiz", "DNS değişmiş")}${yn(r.udp_ok, "UDP açık", "UDP kapalı")}${yn(r.reality_sni_ok, "REALITY geçiyor", "REALITY engelli")}</div>
+        <div class="chips">${result}${yn(!r.tls_intercepted, "HTTPS temiz", "HTTPS açılıyor")}${yn(!r.dns_poisoned, "DNS temiz", "DNS değişmiş")}${yn(r.udp_ok, "UDP açık", "UDP kapalı")}${yn(r.reality_sni_ok, "REALITY geçiyor", "REALITY engelli")}${r.hello_blocked ? '<span class="chip r">Ad filtresi: parçalı selamlama</span>' : ""}</div>
         <div class="chips">${ports}</div><div class="chips">${routes}</div>${(r.sni_clean || []).length || (r.sni_inspected || []).length ? `<div class="chips">${(r.sni_clean || []).map((n) => `<span class="chip g" title="Sertifika gerçek">${esc(n)}</span>`).join("")}${(r.sni_inspected || []).map((n) => `<span class="chip r" title="Ağ yeniden imzalıyor">${esc(n)}</span>`).join("")}</div>` : ""}</div>`;
     }).join("") : '<div class="pad muted">Henüz rapor yok. Uygulama bir ağı denediğinde burada görünür.</div>';
   } catch (e) {

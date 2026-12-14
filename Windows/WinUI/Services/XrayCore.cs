@@ -52,6 +52,9 @@ internal static class XrayCore
 
     public static int HttpPort { get; private set; }
     public static bool TunMode { get; private set; }
+
+    /// <summary>Name of Xray's TUN adapter (the kill switch lets traffic into it).</summary>
+    public const string TunName = "Freedom Network";
     public static DateTime StartedAt { get; private set; }
     public static uint ProbeMs { get; private set; }
     public static string LastError { get; private set; } = "";
@@ -136,6 +139,7 @@ internal static class XrayCore
             var o = ParseShareUri(step.Link.Uri, "p" + step.Link.Index.ToString(CultureInfo.InvariantCulture));
             if (o is null) continue;
             if (Intercepted && IsShielded(o) && IsTls(o)) ApplyShield(o, view!.Pins);
+            if (net.HelloBlocked) ApplyFragment(o);
             if (upstream is not null)
             {
                 if ((string?)o["protocol"] == "hysteria") continue;
@@ -345,7 +349,7 @@ internal static class XrayCore
                 ["protocol"] = "tun",
                 ["settings"] = new JsonObject
                 {
-                    ["name"] = "Freedom Network",
+                    ["name"] = TunName,
                     ["desc"] = "Freedom Network",
                     ["mtu"] = 1500,
                     ["gateway"] = new JsonArray("172.19.77.1/30", "fdfe:dcba:9876::1/126"),
@@ -523,6 +527,33 @@ internal static class XrayCore
         if (o["streamSettings"]?["xhttpSettings"] is JsonObject xs) xs["mode"] = "packet-up";
     }
 
+    /// <summary>
+    /// Splits the TLS ClientHello into small pieces with short pauses (Xray's finalmask
+    /// "fragment"), so a filter that reads the server name from one packet misses it. Used only
+    /// when the network check saw handshakes die after the ClientHello: it costs a few tens of
+    /// milliseconds per new connection.
+    /// </summary>
+    internal static void ApplyFragment(JsonObject o)
+    {
+        if ((string?)o["protocol"] == "hysteria") return;
+        if (o["streamSettings"] is not JsonObject ss) return;
+        var sec = (string?)ss["security"];
+        if (sec is not ("tls" or "reality")) return;
+        ss["finalmask"] = new JsonObject
+        {
+            ["tcp"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "fragment",
+                ["settings"] = new JsonObject
+                {
+                    ["packets"] = "tlshello",
+                    ["lengths"] = new JsonArray("5-10", "100-200"),
+                    ["delays"] = new JsonArray("5-10"),
+                },
+            }),
+        };
+    }
+
     private static JsonObject? StreamSettings(Dictionary<string, string> q, string sni, string fp)
     {
         var type = Get(q, "type", "tcp").ToLowerInvariant();
@@ -648,7 +679,15 @@ internal static class XrayCore
             ("single-link", BuildConfig(Outs(false).Take(1).ToList(), 20807, 20808, false, null)),
             ("inspecting-network", BuildConfig(Shielded(), 20809, 20810, false, null)),
             ("inspecting-network-tun", BuildConfig(Shielded(), 20811, 20812, true, null)),
+            ("split-hello", BuildConfig(Split(), 20813, 20814, false, null)),
         };
+        List<JsonObject> Split()
+        {
+            var list = Outs(false);
+            foreach (var o in list) ApplyFragment(o);
+            lines.Add($"routes with a split ClientHello: {list.Count(o => o["streamSettings"]?["finalmask"] is not null)} (expect 6)");
+            return list;
+        }
         List<JsonObject> Shielded()
         {
             var pins = new[] { new string('a', 64), new string('b', 64) };
@@ -678,6 +717,11 @@ internal static class XrayCore
         Expect("inspecting-clean-sni", Kept(new NetProbe.Result { Tls = mitm, UdpOk = false, RealityOk = false, SniChecks = sniOk, Ports = Ports(443) }, false), "RG,KW");
         Expect("learned-moves-down", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, RealityOk = true, Ports = Ports(),
             Learned = new Dictionary<string, int> { ["R"] = 40, ["RG"] = 40 } }, false).Split(',')[0], "X");
+        Expect("hello-blocked-keeps-reality", Kept(new NetProbe.Result { Tls = new NetGuard.TlsView(false, false, Array.Empty<string>(), "", "reset"),
+            UdpOk = false, RealityOk = false, HelloBlocked = true, Ports = Ports() }, false).Split(',')[0], "R");
+        Expect("hello-blocked-reality-kept", Kept(new NetProbe.Result { Tls = new NetGuard.TlsView(false, false, Array.Empty<string>(), "", "reset"),
+            UdpOk = false, RealityOk = false, HelloBlocked = true, Ports = Ports() }, false).Contains("RG") ? "yes" : "no", "yes");
+        lines.Add(KillSwitch.SelfTest());
         lines.Add("parse school proxy 'http=10.0.0.1:3128;https=10.0.0.1:3128': " + ParseProxyServer("http=10.0.0.1:3128;https=10.0.0.1:3128"));
         lines.Add("parse own proxy '127.0.0.1:9000' (expect empty): " + ParseProxyServer("127.0.0.1:9000"));
         foreach (var (name, config) in variants)

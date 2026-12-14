@@ -46,6 +46,11 @@ internal static class NetProbe
         public string NetKey = "";
         /// <summary>Cost changes learned on this network, by route name (see <see cref="RouteMemory"/>).</summary>
         public Dictionary<string, int> Learned = new();
+        /// <summary>
+        /// The port answers but the TLS handshake toward our server dies (a reset or silence right
+        /// after the ClientHello): a filter reading the name. Routes then go with a split ClientHello.
+        /// </summary>
+        public bool HelloBlocked;
     }
 
     /// <summary>Names schools and companies often leave uninspected; checked against the real sites.</summary>
@@ -142,6 +147,10 @@ internal static class NetProbe
             if (c.IsCompletedSuccessfully && c.Result.Reached) r.SniChecks[c.Result.Key] = c.Result.Ok;
             else if (c.IsCompletedSuccessfully) r.SniChecks[c.Result.Key] = false;
         if (realityLinks.Count > 0 && r.SniChecks.TryGetValue(SniKey(realityLinks[0]), out var first)) r.RealityOk = first;
+        bool PortOpen(string host, int port) => r.Ports.Any(p => p.Host == host && p.Port == port && p.Ok);
+        r.HelloBlocked = upstream is null && (
+            (tlsLink is not null && r.Tls is { Reached: false } && PortOpen(tlsLink.Host, tlsLink.Port))
+            || realityChecks.Zip(realityLinks).Any(x => x.First.IsCompletedSuccessfully && !x.First.Result.Reached && PortOpen(x.Second.Host, x.Second.Port)));
         foreach (var c in nameChecks)
         {
             if (!c.IsCompletedSuccessfully || !c.Result.Reached) continue;
@@ -180,7 +189,7 @@ internal static class NetProbe
                     ? (r.SniChecks.TryGetValue(SniKey(l), out var c) ? c : r.RealityOk)
                     : null;
                 if (port is { Ok: false }) drop = $"port {l.Port} closed";
-                else if (l.Security == "reality" && sni == false) drop = $"REALITY name {l.Sni} blocked or opened";
+                else if (l.Security == "reality" && sni == false && !r.HelloBlocked) drop = $"REALITY name {l.Sni} blocked or opened";
                 else if (r.Intercepted && !l.Shielded && !(l.Security == "reality" && sni == true))
                     drop = "HTTPS inspected: only shielded routes";
                 cost = (r.Intercepted, l.Security, l.Type, l.Shielded) switch
@@ -193,6 +202,7 @@ internal static class NetProbe
                     (false, _, _, false) => 20,
                     _ => 24,
                 };
+                if (l.Security == "reality" && sni == false) cost += 6; // kept only to try with a split ClientHello
                 if (port is { Ok: true }) cost += Math.Min(port.Ms, 3000) / 25;
                 else if (port is null) cost += 30;
             }
@@ -335,6 +345,7 @@ internal static class NetProbe
             ["tls_ms"] = r.TlsMs,
             ["tls_err"] = r.Tls is { Reached: false } t ? t.Detail : "",
             ["reality_sni_ok"] = r.RealityOk,
+            ["hello_blocked"] = r.HelloBlocked,
             ["sni_clean"] = new JsonArray(r.SniClean.Take(16).Select(x => (JsonNode?)x).ToArray()),
             ["sni_inspected"] = new JsonArray(r.SniInspected.Take(16).Select(x => (JsonNode?)x).ToArray()),
             ["udp_ok"] = r.UdpOk,

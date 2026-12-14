@@ -44,6 +44,7 @@ public sealed partial class ShieldPage : Page
         s.KillSwitch = KillSwitchSwitch.IsOn;
         s.NetReport = NetReportSwitch.IsOn;
         s.Save();
+        ConnectionService.ApplyKillSwitch();
         UpdateSummary();
     }
 

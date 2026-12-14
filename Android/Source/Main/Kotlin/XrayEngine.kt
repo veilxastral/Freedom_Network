@@ -118,12 +118,13 @@ object XrayEngine {
                 if (!p.kept) continue
                 val o = parseShareUri(p.link.uri, "p${p.link.index}") ?: continue
                 if (net.intercepted) NetProbe.applyShield(o, net.pins)
+                if (net.helloBlocked) NetProbe.applyFragment(o)
                 outbounds.add(o)
             }
             CrashLogger.log(
                 TAG,
                 "ağ: DNS ${if (net.dnsPoisoned) "değiştiriliyor" else "temiz"}, HTTPS ${if (net.intercepted) "açılıyor (${net.tls?.issuer})" else "temiz"}, " +
-                    "UDP ${net.udpOk}, REALITY ${net.realityOk}, açık port ${net.ports.count { it.ok }}/${net.ports.size}",
+                    "UDP ${net.udpOk}, REALITY ${net.realityOk}, ad engeli ${net.helloBlocked}, açık port ${net.ports.count { it.ok }}/${net.ports.size}",
             )
             firstRoute = net.plan.firstOrNull { it.kept }?.link?.name.orEmpty()
             if (outbounds.isEmpty()) {

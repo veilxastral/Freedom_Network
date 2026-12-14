@@ -105,6 +105,11 @@ jobs:
           go build -trimpath -ldflags "-s -w -buildid=" -o (Join-Path $out "xray.exe") ./main
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item LICENSE (Join-Path $out "LICENSE-Xray.txt")
+          # The split-ClientHello settings the app writes must match this Xray's field names.
+          $frag = Get-ChildItem -Recurse -Include *.go infra/conf, transport/internet/finalmask -ErrorAction SilentlyContinue |
+            Select-String -Pattern 'json:"(packets|lengths|delays|maxSplit|length|delay|interval)' | ForEach-Object { "$($_.Filename): $($_.Line.Trim())" }
+          "finalmask fragment fields:"; $frag
+          if (-not ($frag -match 'json:"lengths') -or -not ($frag -match 'json:"delays')) { "::error title=Xray fragment::lengths/delays fields not found in $env:XRAY_TAG"; exit 1 }
           Pop-Location
           $ver = & (Join-Path $out "xray.exe") version | Select-Object -First 1
           $ver

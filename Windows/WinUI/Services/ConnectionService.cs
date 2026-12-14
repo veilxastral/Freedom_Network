@@ -75,7 +75,9 @@ internal static class ConnectionService
                             Log.Write("xray: Windows refused the proxy setting");
                         }
                         _xray = true;
+                        _held = false;
                         Current = XraySnapshot();
+                        ApplyKillSwitch();
                         StartPolling();
                         NetReport.Send(true, (XrayCore.TunMode ? "Xray TUN: " : "Xray: ") + XrayCore.FirstRoute,
                             "", (int)clock.ElapsedMilliseconds);
@@ -142,6 +144,8 @@ internal static class ConnectionService
                 }
                 Log.Write("pro on the old route; xray said: " + XrayCore.LastError);
             }
+            if (rc == 0) ApplyKillSwitch();
+            else KillSwitch.Release();
             StartPolling();
             return rc switch
             {
@@ -172,7 +176,13 @@ internal static class ConnectionService
         {
             Working = true;
             Raise();
-            if (_xray)
+            KillSwitch.Release();
+            if (_held)
+            {
+                _held = false;
+                Current = EngineSnapshot.Idle;
+            }
+            else if (_xray)
             {
                 await Task.Run(StopXray);
                 Current = EngineSnapshot.Idle;
@@ -202,6 +212,7 @@ internal static class ConnectionService
         try
         {
             StopPolling();
+            KillSwitch.Release();
             if (_xray) StopXray();
             else if (Current.IsRunning) Engine.Stop();
         }
@@ -227,18 +238,33 @@ internal static class ConnectionService
         if (Interlocked.Exchange(ref _polling, 1) == 1) return;
         try
         {
-            if (Working) return;
+            if (Working || _held) return;
             if (_xray)
             {
                 if (XrayCore.Died)
                 {
                     Log.Write("xray stopped on its own");
                     StopXray();
+                    var tr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
+                    if (KillSwitch.Active)
+                    {
+                        // The kill switch keeps other apps off the open network until the person
+                        // disconnects (the power button reads as connected-and-blocked meanwhile).
+                        _held = true;
+                        Current = EngineSnapshot.Idle with
+                        {
+                            State = "fail_closed",
+                            FailClosed = true,
+                            LastError = tr ? "Bağlantı koptu; kill switch interneti kapalı tutuyor. Kesip yeniden bağlanın"
+                                : "The connection dropped; the kill switch keeps the internet closed. Disconnect and connect again",
+                        };
+                        Raise();
+                        return;
+                    }
                     Current = EngineSnapshot.Idle with
                     {
                         State = "error",
-                        LastError = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr"
-                            ? "Xray motoru durdu, tekrar bağlanın" : "The Xray engine stopped, connect again",
+                        LastError = tr ? "Xray motoru durdu, tekrar bağlanın" : "The Xray engine stopped, connect again",
                     };
                 }
                 else
@@ -265,6 +291,23 @@ internal static class ConnectionService
 
     private static bool _xray;
     private static bool _proxyLocked;
+    private static bool _held;
+
+    /// <summary>Puts the kill switch in step with the setting after a connect, or when the setting changes.</summary>
+    public static void ApplyKillSwitch()
+    {
+        if (!AppSettings.Current.KillSwitch || !(Current.IsRunning || _held))
+        {
+            KillSwitch.Release();
+            return;
+        }
+        if (!KillSwitch.IsElevated())
+        {
+            Log.Write("kill switch: needs the app to run as administrator");
+            return;
+        }
+        KillSwitch.Engage(_xray && XrayCore.TunMode ? XrayCore.TunName : null);
+    }
 
     private static void StopXray()
     {

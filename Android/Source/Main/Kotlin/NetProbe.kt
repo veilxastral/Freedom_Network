@@ -94,6 +94,11 @@ object NetProbe {
         /** Local hash of this network, and the learned cost changes for it (see [RouteMemory]). */
         var netKey: String = ""
         var learned: Map<String, Int> = emptyMap()
+        /**
+         * The port answers but the TLS handshake toward our server dies right after the
+         * ClientHello: a filter reading the name. Routes then go with a split ClientHello.
+         */
+        var helloBlocked = false
         var plan: List<RoutePlan> = emptyList()
         val intercepted: Boolean get() = tls?.intercepted == true
         val pins: List<String> get() = tls?.pins.orEmpty()
@@ -164,7 +169,7 @@ object NetProbe {
             // certificate means this network passes that name through untouched.
             val realityLinks = links.filter { it.security == "reality" }.distinctBy { sniKey(it) }.take(12)
             val realityChecks = realityLinks.map { l ->
-                sniKey(l) to pool.submit(Callable { inspect(l.host, l.port, l.sni, guard).let { it.reached && !it.intercepted } })
+                l to pool.submit(Callable { inspect(l.host, l.port, l.sni, guard) })
             }
             // Well-known names against the real sites, for the report and the server's target list.
             val nameChecks = SNI_CANDIDATES.map { n -> n to pool.submit(Callable { inspect(n, 443, n, guard, 5000) }) }
@@ -175,9 +180,14 @@ object NetProbe {
             runCatching { dns.get(left(), TimeUnit.MILLISECONDS) }
             for (p in ports) runCatching { r.ports.add(p.get(left(), TimeUnit.MILLISECONDS)) }
             tls?.let { f -> runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull()?.let { (v, ms) -> r.tls = v; r.tlsMs = ms } }
-            for ((key, f) in realityChecks) {
-                runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull()?.let { r.sniChecks[key] = it }
+            val unreached = ArrayList<Link>()
+            for ((l, f) in realityChecks) {
+                val v = runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull() ?: continue
+                r.sniChecks[sniKey(l)] = v.reached && !v.intercepted
+                if (!v.reached) unreached.add(l)
             }
+            fun portOpen(l: Link) = r.ports.any { it.host == l.host && it.port == l.port && it.ok }
+            r.helloBlocked = (tlsLink != null && r.tls?.reached == false && portOpen(tlsLink)) || unreached.any { portOpen(it) }
             realityLinks.firstOrNull()?.let { r.realityOk = r.sniChecks[sniKey(it)] }
             for ((name, f) in nameChecks) {
                 val v = runCatching { f.get(left(), TimeUnit.MILLISECONDS) }.getOrNull() ?: continue
@@ -212,7 +222,7 @@ object NetProbe {
                 val sni: Boolean? = if (l.security == "reality") (r.sniChecks[sniKey(l)] ?: r.realityOk) else null
                 when {
                     port != null && !port.ok -> drop = "port ${l.port} closed"
-                    l.security == "reality" && sni == false -> drop = "REALITY name ${l.sni} blocked or opened"
+                    l.security == "reality" && sni == false && !r.helloBlocked -> drop = "REALITY name ${l.sni} blocked or opened"
                     r.intercepted && !l.shielded && !(l.security == "reality" && sni == true) ->
                         drop = "HTTPS inspected: only shielded routes"
                 }
@@ -225,6 +235,7 @@ object NetProbe {
                     !r.intercepted && !l.shielded -> 20
                     else -> 24
                 }
+                if (l.security == "reality" && sni == false) cost += 6 // kept only to try with a split ClientHello
                 cost += when {
                     port == null -> 30
                     port.ok -> minOf(port.ms, 3000) / 25
@@ -414,6 +425,32 @@ object NetProbe {
         stream.optJSONObject("xhttpSettings")?.put("mode", "packet-up")
     }
 
+    /**
+     * Splits the TLS ClientHello into small pieces with short pauses (Xray's finalmask
+     * "fragment"), so a filter that reads the server name from one packet misses it. Used only
+     * when the network check saw handshakes die after the ClientHello.
+     */
+    internal fun applyFragment(o: JSONObject) {
+        if (o.optString("protocol") == "hysteria") return
+        val ss = o.optJSONObject("streamSettings") ?: return
+        if (ss.optString("security") !in setOf("tls", "reality")) return
+        ss.put(
+            "finalmask",
+            JSONObject().put(
+                "tcp",
+                JSONArray().put(
+                    JSONObject().put("type", "fragment").put(
+                        "settings",
+                        JSONObject()
+                            .put("packets", "tlshello")
+                            .put("lengths", JSONArray().put("5-10").put("100-200"))
+                            .put("delays", JSONArray().put("5-10")),
+                    ),
+                ),
+            ),
+        )
+    }
+
     internal fun isShielded(o: JSONObject): Boolean {
         if (o.optString("protocol") != "vless") return false
         val enc = o.optJSONObject("settings")?.optJSONArray("vnext")?.optJSONObject(0)
@@ -451,6 +488,7 @@ object NetProbe {
             .put("tls_err", r.tls?.takeIf { !it.reached }?.detail.orEmpty())
             .put("reality_sni_ok", r.realityOk ?: JSONObject.NULL)
             .put("udp_ok", r.udpOk ?: JSONObject.NULL)
+            .put("hello_blocked", r.helloBlocked)
             .put("sni_clean", JSONArray(r.sniClean.take(16)))
             .put("sni_inspected", JSONArray(r.sniInspected.take(16)))
             .put("routes", routes)
