@@ -108,7 +108,6 @@ jobs:
           # The split-ClientHello settings the app writes must match this Xray's field names.
           $frag = Get-ChildItem -Recurse -Include *.go infra/conf, transport/internet/finalmask -ErrorAction SilentlyContinue |
             Select-String -Pattern 'json:"(packets|lengths|delays|maxSplit|length|delay|interval)' | ForEach-Object { "$($_.Filename): $($_.Line.Trim())" }
-          "finalmask fragment fields:"; $frag
           if (-not ($frag -match 'json:"lengths') -or -not ($frag -match 'json:"delays')) { "::error title=Xray fragment::lengths/delays fields not found in $env:XRAY_TAG"; exit 1 }
           Pop-Location
           $ver = & (Join-Path $out "xray.exe") version | Select-Object -First 1
