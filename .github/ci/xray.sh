@@ -14,6 +14,8 @@ go mod tidy
 go get golang.org/x/mobile/bind
 gomobile init
 mkdir -p "$GITHUB_WORKSPACE/Android/libs"
+# -checklinkname=0: anet (Android interface list) reaches into net internals, which
+# newer Go linkers refuse by default; its own README asks for this flag.
 gomobile bind -target=android/arm64 -androidapi 30 -trimpath \
-  -ldflags="-s -w -buildid=" -o "$GITHUB_WORKSPACE/Android/libs/fxcore.aar" .
+  -ldflags="-s -w -buildid= -checklinkname=0" -o "$GITHUB_WORKSPACE/Android/libs/fxcore.aar" .
 ls -la "$GITHUB_WORKSPACE/Android/libs"
