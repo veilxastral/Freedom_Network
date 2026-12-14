@@ -128,6 +128,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # Unit tests (50-language strings, route planner) after the APK is uploaded,
+      # so a failing test still leaves a test APK to install.
+      - name: Unit tests
+        env:
+          CI_TAIL: "120"
+        run: .github/ci/run.sh gradle --no-daemon :Android:testDebugUnitTest
+
       - name: Xray bridge result
         if: always()
         run: |
