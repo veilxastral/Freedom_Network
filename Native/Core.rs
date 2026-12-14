@@ -4229,7 +4229,76 @@ pub mod desync {
         Ok(candidates)
     }
 
+    /// The network's own HTTP proxy (a school or office proxy) when the network only lets traffic
+    /// out through it. While set, LocalProxy reaches sites through that proxy with CONNECT and
+    /// only dials directly when the proxy refuses. The Windows app sets it from the proxy that
+    /// Windows used before the app put its own entry there; Android never sets it.
+    static UPSTREAM_PROXY: RwLock<Option<String>> = RwLock::new(None);
+
+    pub fn set_upstream_proxy(proxy: Option<String>) {
+        let value = proxy
+            .map(|p| p.trim().to_owned())
+            .filter(|p| !p.is_empty() && p.len() < 300 && !p.contains(char::is_whitespace));
+        if let Ok(mut g) = UPSTREAM_PROXY.write() {
+            *g = value;
+        }
+    }
+
+    fn upstream_proxy() -> Option<String> {
+        UPSTREAM_PROXY.read().ok().and_then(|g| g.clone())
+    }
+
+    /// Opens a tunnel to `host_port` through an HTTP proxy (`CONNECT`). Reads the proxy's answer
+    /// one byte at a time so no byte of the tunnel itself is swallowed.
+    fn connect_via_upstream(proxy: &str, host_port: &str) -> io::Result<TcpStream> {
+        let addrs: Vec<SocketAddr> = proxy.to_socket_addrs()?.collect();
+        let mut last_err = io::Error::from(io::ErrorKind::NotFound);
+        for addr in addrs.iter().take(4) {
+            let mut s = match TcpStream::connect_timeout(addr, Duration::from_millis(3000)) {
+                Ok(s) => s,
+                Err(e) => {
+                    last_err = e;
+                    continue;
+                }
+            };
+            let _ = s.set_read_timeout(Some(Duration::from_millis(8000)));
+            let _ = s.set_write_timeout(Some(Duration::from_millis(3000)));
+            let _ = s.set_nodelay(true);
+            let req = format!(
+                "CONNECT {host_port} HTTP/1.1\r\nHost: {host_port}\r\nProxy-Connection: keep-alive\r\n\r\n"
+            );
+            s.write_all(req.as_bytes())?;
+            s.flush()?;
+            let mut head = Vec::with_capacity(256);
+            let mut b = [0u8; 1];
+            while !head.ends_with(b"\r\n\r\n") {
+                if s.read(&mut b)? == 0 {
+                    return Err(io::Error::from(io::ErrorKind::UnexpectedEof));
+                }
+                head.push(b[0]);
+                if head.len() > 16 * 1024 {
+                    return Err(io::Error::from(io::ErrorKind::InvalidData));
+                }
+            }
+            let status_ok = head
+                .split(|&c| c == b' ')
+                .nth(1)
+                .is_some_and(|code| code.starts_with(b"2"));
+            if status_ok {
+                let _ = s.set_read_timeout(Some(Duration::from_millis(3000)));
+                return Ok(s);
+            }
+            last_err = io::Error::new(io::ErrorKind::PermissionDenied, "network proxy refused the site");
+        }
+        Err(last_err)
+    }
+
     pub fn connect_target(host_port: &str) -> io::Result<TcpStream> {
+        if let Some(proxy) = upstream_proxy()
+            && let Ok(s) = connect_via_upstream(&proxy, host_port)
+        {
+            return Ok(s);
+        }
         let candidates = resolve_clean_candidates(host_port)?;
         let mut last_err = io::Error::from(io::ErrorKind::NotFound);
         for addr in candidates.iter().take(6) {

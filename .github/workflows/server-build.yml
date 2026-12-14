@@ -1,7 +1,8 @@
 # Freedom Network: builds the freedom-server Linux binary (static, musl) that runs on the VPS.
 # The binary comes out as the artifact freedom-server-linux-x86_64-musl. When the server tests
 # pass on main, the binary, its SHA256SUMS and the one-command updater (Native/Server/deploy/
-# freedom-update.sh) are also put on the "server-latest" pre-release, so the VPS can download
+# freedom-update.sh) and the Xray installer (Native/Server/deploy/xray) are also put on the
+# "server-latest" pre-release, so the VPS can download
 # them without a GitHub sign-in.
 name: Server build
 
@@ -80,7 +81,12 @@ jobs:
           # "Video izle" ads and the web admin panel, installed by freedom-update.sh.
           cp Native/Server/deploy/promo/reklam-*.mp4 out/
           tar -czf out/admin-www.tar.gz -C Native/Server/deploy/admin-www .
-          (cd out && sha256sum reklam-*.mp4 admin-www.tar.gz) >> out/SHA256SUMS
+          # Xray installer (REALITY, XHTTP, Trojan, Hysteria2 and the shielded routes), one file.
+          python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' Native/Server/deploy/xray/fxray.py
+          bash Native/Server/deploy/xray/build_installer.sh
+          bash -n Native/Server/deploy/xray/freedom-xray-install.sh
+          cp Native/Server/deploy/xray/freedom-xray-install.sh out/
+          (cd out && sha256sum reklam-*.mp4 admin-www.tar.gz freedom-xray-install.sh) >> out/SHA256SUMS
           cat out/SHA256SUMS
           echo "::notice title=freedom-server SHA-256::$sum"
 
@@ -106,7 +112,7 @@ jobs:
           gh release upload server-latest --clobber \
             out/freedom-server-linux-x86_64-musl out/SHA256SUMS out/freedom-update.sh \
             out/reklam-1.mp4 out/reklam-2.mp4 out/reklam-3.mp4 out/reklam-4.mp4 out/reklam-5.mp4 \
-            out/admin-www.tar.gz
+            out/admin-www.tar.gz out/freedom-xray-install.sh
           echo "::notice title=server-latest::$GITHUB_SHA yayımlandı"
 
       - name: Tests failed, nothing published

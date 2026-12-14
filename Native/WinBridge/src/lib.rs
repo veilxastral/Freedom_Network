@@ -54,6 +54,9 @@ struct StartConfig {
     failover_uri: String,
     tier: String,
     proxy_port: u16,
+    /// The network's own HTTP proxy ("host:port"), read by the app before it put its own entry
+    /// in Windows' proxy setting. The free mode then reaches sites through it. Empty = none.
+    upstream_proxy: String,
 }
 
 impl StartConfig {
@@ -107,6 +110,7 @@ fn engine_loop(rx: Receiver<Command>) {
         let outcome = catch_unwind(AssertUnwindSafe(|| match cmd {
             Command::Start(cfg, reply) => {
                 let settings = cfg.to_settings();
+                freedom::desync::set_upstream_proxy(Some(cfg.upstream_proxy.clone()));
                 let result = controller.start(&settings, cfg.system_proxy);
                 let _ = reply.send(result);
             }

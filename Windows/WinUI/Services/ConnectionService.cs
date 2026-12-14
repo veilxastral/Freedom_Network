@@ -94,6 +94,10 @@ internal static class ConnectionService
                 failover = ticket.Failover;
             }
 
+            // A school or office proxy that the network sends everything through. The engine reaches
+            // sites through it (it would otherwise dial out directly and get nowhere).
+            var netProxy = XrayCore.SchoolProxy();
+            if (netProxy is not null) Log.Write("network proxy in use: " + XrayCore.HostPort(netProxy.Value));
             var config = new
             {
                 mode = pro ? "cloud" : "bypass",
@@ -105,6 +109,7 @@ internal static class ConnectionService
                 relay_uri = relay,
                 failover_uri = failover,
                 tier = pro ? Account.Current?.Tier ?? "pro" : "free",
+                upstream_proxy = netProxy is null ? "" : XrayCore.HostPort(netProxy.Value),
             };
             var rc = await Task.Run(() => Engine.Start(config));
             Current = await Task.Run(Engine.Snapshot);
@@ -265,7 +270,7 @@ internal static class ConnectionService
         State: XrayCore.IsRunning ? "connected" : "disconnected",
         Transport: "xray",
         IsAdmin: XrayCore.TunMode,
-        Route: XrayCore.TunMode ? "Xray TUN" : "Xray",
+        Route: (XrayCore.TunMode ? "Xray TUN" : "Xray") + (XrayCore.Intercepted ? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? " · Kalkan" : " · Shield") : ""),
         ElapsedSecs: (ulong)Math.Max(0, (DateTime.UtcNow - XrayCore.StartedAt).TotalSeconds),
         Connections: 0,
         PingMs: XrayCore.ProbeMs,

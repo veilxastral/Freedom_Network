@@ -73,6 +73,23 @@ pub struct Hysteria2Profile {
     pub sni: String,
 }
 
+/// Shielded routes: VLESS with VLESS Encryption inside TLS (XHTTP on 443, WebSocket on every
+/// listed port). Safe on networks that open HTTPS with their own certificate (school firewalls),
+/// because the server is authenticated by its own key inside, not by the certificate.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ShieldProfile {
+    pub host: String,
+    pub sni: String,
+    /// Client side of `xray vlessenc` (public, e.g. `mlkem768x25519plus.random.0rtt.<key>`).
+    pub encryption: String,
+    pub xhttp_path: String,
+    pub ws_path: String,
+    #[serde(default)]
+    pub ports: Vec<u16>,
+    #[serde(default = "default_fp")]
+    pub fp: String,
+}
+
 /// Public connection details of the server's Xray inbounds. Any section may be absent.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct XrayProfile {
@@ -84,6 +101,8 @@ pub struct XrayProfile {
     pub trojan: Option<TlsPathProfile>,
     #[serde(default)]
     pub hysteria2: Option<Hysteria2Profile>,
+    #[serde(default)]
+    pub shield: Option<ShieldProfile>,
 }
 
 fn default_443() -> u16 {
@@ -113,6 +132,7 @@ impl XrayProfile {
             && self.xhttp.is_none()
             && self.trojan.is_none()
             && self.hysteria2.is_none()
+            && self.shield.is_none()
     }
 }
 
@@ -178,7 +198,8 @@ fn host_part(host: &str) -> String {
     }
 }
 
-/// Share URIs for one device, best first: REALITY, XHTTP, Trojan, Hysteria2.
+/// Share URIs for one device, best first: REALITY, XHTTP, Trojan, Hysteria2, then the shielded
+/// routes (the apps measure them all and use the fastest that works).
 pub fn device_uris(p: &XrayProfile, uuid: &str) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(r) = &p.reality {
@@ -238,6 +259,43 @@ pub fn device_uris(p: &XrayProfile, uuid: &str) -> Vec<String> {
             h.port,
             pct(&h.sni),
             pct("Freedom Hysteria2")
+        ));
+    }
+    if let Some(k) = &p.shield
+        && k.encryption.starts_with("mlkem768x25519plus.")
+    {
+        out.extend(shield_uris(k, uuid));
+    }
+    out
+}
+
+fn shield_uris(k: &ShieldProfile, uuid: &str) -> Vec<String> {
+    let mut out = vec![format!(
+        "vless://{uuid}@{}:443?encryption={}&security=tls&type=xhttp&sni={}&fp={}&alpn=h2%2Chttp%2F1.1&host={}&path={}&mode=packet-up#{}",
+        host_part(&k.host),
+        pct(&k.encryption),
+        pct(&k.sni),
+        pct(&k.fp),
+        pct(&k.sni),
+        pct(&k.xhttp_path),
+        pct("Freedom Kalkan XHTTP")
+    )];
+    let mut ports = if k.ports.is_empty() {
+        vec![443]
+    } else {
+        k.ports.clone()
+    };
+    ports.dedup();
+    for port in ports.into_iter().take(4) {
+        out.push(format!(
+            "vless://{uuid}@{}:{port}?encryption={}&security=tls&type=ws&sni={}&fp={}&alpn=http%2F1.1&host={}&path={}#{}",
+            host_part(&k.host),
+            pct(&k.encryption),
+            pct(&k.sni),
+            pct(&k.fp),
+            pct(&k.sni),
+            pct(&k.ws_path),
+            pct(&format!("Freedom Kalkan WS {port}"))
         ));
     }
     out
@@ -413,6 +471,7 @@ mod tests {
                 port: 8443,
                 sni: "vpn.example.org".into(),
             }),
+            shield: None,
         };
         let u = device_uris(&p, "11111111-2222-4333-8444-555555555555");
         assert_eq!(u.len(), 3);
@@ -421,5 +480,26 @@ mod tests {
         assert!(u[1].contains("type=xhttp") && u[1].contains("path=%2Fa1b2"));
         assert!(u[1].contains("mode=packet-up"));
         assert!(u[2].starts_with("hysteria2://"));
+    }
+
+    #[test]
+    fn shield_routes_from_the_installer_profile() {
+        let json = r#"{"version":1,
+            "shield":{"host":"vpn.example.org","sni":"vpn.example.org",
+                      "encryption":"mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw",
+                      "xhttp_path":"/e1","ws_path":"/e2/w","ports":[443,8443,2053],"fp":"chrome"}}"#;
+        let p: XrayProfile = serde_json::from_str(json).unwrap();
+        assert!(!p.is_empty());
+        let u = device_uris(&p, "11111111-2222-4333-8444-555555555555");
+        assert_eq!(u.len(), 4);
+        assert!(u[0].contains("type=xhttp") && u[0].contains("mode=packet-up") && u[0].contains("path=%2Fe1"));
+        assert!(u[0].contains("encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw"));
+        assert!(u[1].contains("@vpn.example.org:443?") && u[1].contains("type=ws") && u[1].contains("path=%2Fe2%2Fw"));
+        assert!(u[2].contains("@vpn.example.org:8443?"));
+        assert!(u[3].contains("@vpn.example.org:2053?"));
+
+        // A profile with a broken key gives no shielded links at all.
+        let bad: XrayProfile = serde_json::from_str(&json.replace("mlkem768x25519plus.", "none.")).unwrap();
+        assert!(device_uris(&bad, "11111111-2222-4333-8444-555555555555").is_empty());
     }
 }

@@ -21,8 +21,10 @@ internal static class CloudApi
     private static readonly HttpClient Http = new(new SocketsHttpHandler
     {
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-        // Freedom Cloud must stay reachable while the app has pointed Windows' proxy at itself.
-        UseProxy = false,
+        // Freedom Cloud must stay reachable while the app has pointed Windows' proxy at itself, and
+        // on networks that only let traffic out through their own proxy (schools, offices).
+        UseProxy = true,
+        Proxy = new NetworkProxy(),
     })
     {
         BaseAddress = new Uri(BaseUrl),
@@ -62,4 +64,23 @@ internal static class CloudApi
             return new ApiResult(0, null, Loc.Get("NetworkError"));
         }
     }
+}
+
+/// <summary>
+/// The network's own proxy (never the app's local one), or straight out when there is none.
+/// </summary>
+internal sealed class NetworkProxy : IWebProxy
+{
+    public ICredentials? Credentials { get; set; } = CredentialCache.DefaultCredentials;
+
+    private static (string Host, int Port)? Current() =>
+        XrayCore.SchoolProxy() ?? (ConnectionService.Current.IsRunning ? XrayCore.Remembered : null);
+
+    public Uri? GetProxy(Uri destination)
+    {
+        var p = Current();
+        return p is null ? destination : new Uri("http://" + XrayCore.HostPort(p.Value));
+    }
+
+    public bool IsBypassed(Uri host) => Current() is null;
 }

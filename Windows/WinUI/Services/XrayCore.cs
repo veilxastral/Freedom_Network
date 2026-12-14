@@ -56,6 +56,8 @@ internal static class XrayCore
     public static uint ProbeMs { get; private set; }
     public static string LastError { get; private set; } = "";
     public static string Upstream { get; private set; } = "";
+    /// <summary>The network opened HTTPS with its own certificate on the last start.</summary>
+    public static bool Intercepted { get; private set; }
 
     public static bool IsRunning
     {
@@ -102,11 +104,35 @@ internal static class XrayCore
         // into itself, so with one present the app uses the proxy way in.
         if (upstream is not null) tun = false;
 
+        // Does this network open HTTPS with its own certificate? Ask it, toward our own server.
+        Intercepted = false;
+        NetGuard.TlsView? view = null;
+        var probe = uris.Select(u => ParseShareUri(u, "x")).FirstOrDefault(o => o is not null && IsTls(o));
+        if (probe is not null)
+        {
+            var (ph, pp, psni) = Endpoint(probe);
+            view = NetGuard.Inspect(ph, pp, psni, upstream);
+            Intercepted = view.Reached && view.Intercepted;
+            Log.Write($"xray: TLS check toward the server: {(view.Reached ? "" : "not reached, ")}{view.Detail}");
+        }
+
         var outbounds = new List<JsonObject>();
+        var skipped = 0;
         for (var i = 0; i < uris.Count; i++)
         {
             var o = ParseShareUri(uris[i], "p" + i.ToString(CultureInfo.InvariantCulture));
             if (o is null) continue;
+            if (Intercepted)
+            {
+                // REALITY can't pass a firewall that re-signs TLS, and plain TLS routes would show it
+                // their password. Only shielded routes (own encryption inside) and QUIC go.
+                if (!IsShielded(o) && (string?)o["protocol"] != "hysteria")
+                {
+                    skipped++;
+                    continue;
+                }
+                if (IsShielded(o) && IsTls(o)) ApplyShield(o, view!.Pins);
+            }
             if (upstream is not null)
             {
                 if ((string?)o["protocol"] == "hysteria") continue;
@@ -114,9 +140,13 @@ internal static class XrayCore
             }
             outbounds.Add(o);
         }
+        if (Intercepted) Log.Write($"xray: this network inspects HTTPS ({view!.Issuer}); {outbounds.Count} shielded routes, {skipped} left out");
         if (outbounds.Count == 0)
         {
-            LastError = Txt("Sunucudan kullanılabilir Xray bağlantısı gelmedi", "The server sent no usable Xray links");
+            LastError = Intercepted
+                ? Txt("Bu ağ HTTPS trafiğini kendi sertifikasıyla açıyor. Sunucu bu ağa uygun Kalkan yollarını henüz vermiyor (sunucu güncellemesi gerekli)",
+                      "This network opens HTTPS with its own certificate. The server doesn't offer the shielded routes for it yet (server update needed)")
+                : Txt("Sunucudan kullanılabilir Xray bağlantısı gelmedi", "The server sent no usable Xray links");
             return false;
         }
 
@@ -449,6 +479,38 @@ internal static class XrayCore
         }
     }
 
+    /// <summary>A VLESS link with its own encryption inside (VLESS Encryption, not "none").</summary>
+    internal static bool IsShielded(JsonObject o) =>
+        (string?)o["protocol"] == "vless"
+        && (string?)o["settings"]?["vnext"]?[0]?["users"]?[0]?["encryption"] is { } enc
+        && enc.Length > 0 && enc != "none";
+
+    private static bool IsTls(JsonObject o) => (string?)o["streamSettings"]?["security"] == "tls";
+
+    private static (string Host, int Port, string Sni) Endpoint(JsonObject o)
+    {
+        var host = (string?)o["settings"]?["vnext"]?[0]?["address"] ?? (string?)o["settings"]?["servers"]?[0]?["address"] ?? "";
+        var port = (int?)o["settings"]?["vnext"]?[0]?["port"] ?? (int?)o["settings"]?["servers"]?[0]?["port"] ?? 443;
+        var sni = (string?)o["streamSettings"]?["tlsSettings"]?["serverName"] ?? host;
+        return (host, port, sni);
+    }
+
+    /// <summary>
+    /// For a network that re-signs TLS: accept exactly the certificate it showed (pinned by hash),
+    /// which is safe only because the route authenticates the server with its own keys inside.
+    /// XHTTP goes in short requests (packet-up), which inspecting proxies pass most reliably.
+    /// </summary>
+    internal static void ApplyShield(JsonObject o, IReadOnlyList<string> pins)
+    {
+        if (!IsShielded(o) || pins.Count == 0) return;
+        if (o["streamSettings"]?["tlsSettings"] is JsonObject ts)
+        {
+            ts["pinnedPeerCertSha256"] = string.Join(",", pins);
+            ts.Remove("alpn");
+        }
+        if (o["streamSettings"]?["xhttpSettings"] is JsonObject xs) xs["mode"] = "packet-up";
+    }
+
     private static JsonObject? StreamSettings(Dictionary<string, string> q, string sni, string fp)
     {
         var type = Get(q, "type", "tcp").ToLowerInvariant();
@@ -544,6 +606,9 @@ internal static class XrayCore
             "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?encryption=none&security=tls&type=xhttp&sni=example.org&fp=chrome&alpn=h2&host=example.org&path=%2Fa1b2&mode=packet-up#X",
             "trojan://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?security=tls&type=ws&sni=example.org&fp=chrome&alpn=http%2F1.1&host=example.org&path=%2Fws#T",
             "hysteria2://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?sni=example.org#H",
+            // Shielded routes (VLESS Encryption inside TLS), as the panel hands them out.
+            "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&security=tls&type=xhttp&sni=example.org&fp=chrome&alpn=h2%2Chttp%2F1.1&host=example.org&path=%2Fe1&mode=packet-up#KX",
+            "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:8443?encryption=mlkem768x25519plus.random.0rtt.Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&security=tls&type=ws&sni=example.org&fp=chrome&alpn=http%2F1.1&host=example.org&path=%2Fe2#KW",
         };
         List<JsonObject> Outs(bool viaProxy)
         {
@@ -567,7 +632,17 @@ internal static class XrayCore
             ("tun", BuildConfig(Outs(false), 20803, 20804, true, null)),
             ("network-proxy", BuildConfig(Outs(true), 20805, 20806, false, ("10.1.2.3", 8080))),
             ("single-link", BuildConfig(Outs(false).Take(1).ToList(), 20807, 20808, false, null)),
+            ("inspecting-network", BuildConfig(Shielded(), 20809, 20810, false, null)),
+            ("inspecting-network-tun", BuildConfig(Shielded(), 20811, 20812, true, null)),
         };
+        List<JsonObject> Shielded()
+        {
+            var pins = new[] { new string('a', 64), new string('b', 64) };
+            var list = Outs(false).Where(o => IsShielded(o) || (string?)o["protocol"] == "hysteria").ToList();
+            foreach (var o in list) ApplyShield(o, pins);
+            lines.Add($"shielded routes kept on an inspecting network: {list.Count} (expect 3)");
+            return list;
+        }
         lines.Add("parse school proxy 'http=10.0.0.1:3128;https=10.0.0.1:3128': " + ParseProxyServer("http=10.0.0.1:3128;https=10.0.0.1:3128"));
         lines.Add("parse own proxy '127.0.0.1:9000' (expect empty): " + ParseProxyServer("127.0.0.1:9000"));
         foreach (var (name, config) in variants)
@@ -606,12 +681,46 @@ internal static class XrayCore
     /// </summary>
     internal static (string Host, int Port)? SchoolProxy()
     {
+        var found = ManualProxy() ?? AutoProxy();
+        if (found is not null) Remembered = found;
+        return found;
+    }
+
+    internal static string HostPort((string Host, int Port) p) =>
+        (p.Host.Contains(':') ? "[" + p.Host + "]" : p.Host) + ":" + p.Port.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The last network proxy seen, for calls made while our own entry is in the setting.</summary>
+    internal static (string Host, int Port)? Remembered { get; private set; }
+
+    private static (string Host, int Port)? ManualProxy()
+    {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Internet Settings");
             if (key?.GetValue("ProxyEnable") is not int on || on == 0) return null;
             var server = key.GetValue("ProxyServer") as string ?? "";
             return ParseProxyServer(server);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// A proxy that a PAC script or WPAD hands out (schools often configure it that way), as
+    /// Windows itself would pick it for an https site.
+    /// </summary>
+    private static (string Host, int Port)? AutoProxy()
+    {
+        try
+        {
+            var target = new Uri("https://www.google.com/");
+            var system = HttpClient.DefaultProxy;
+            if (system.IsBypassed(target)) return null;
+            var p = system.GetProxy(target);
+            if (p is null || p.Host.Equals(target.Host, StringComparison.OrdinalIgnoreCase)) return null;
+            return ParseProxyServer($"{p.Host}:{p.Port}");
         }
         catch
         {

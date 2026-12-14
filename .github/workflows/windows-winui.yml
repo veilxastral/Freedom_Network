@@ -85,27 +85,30 @@ jobs:
           go-version: stable
           cache: false
 
-      # Xray-core (MPL-2.0) built from its source, the same version line as the Android app's
-      # fxcore.aar. It runs as a child process of the app (Services/XrayCore.cs).
+      # Xray-core (MPL-2.0) built from its own release tag, the same version the server runs
+      # (server-xray installer), so client and server speak the same XHTTP and VLESS Encryption.
+      # It runs as a child process of the app (Services/XrayCore.cs).
       - name: Build Xray-core (xray.exe)
         shell: pwsh
+        env:
+          XRAY_TAG: v26.11.9
+          GOTOOLCHAIN: auto
         run: |
           $env:CGO_ENABLED = "0"; $env:GOOS = "windows"; $env:GOARCH = "amd64"
           $src = Join-Path $env:RUNNER_TEMP "xraysrc"
           $out = Join-Path $env:RUNNER_TEMP "FreedomNetwork\xray"
-          New-Item -ItemType Directory -Force $src, $out | Out-Null
+          New-Item -ItemType Directory -Force $out | Out-Null
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch $env:XRAY_TAG https://github.com/XTLS/Xray-core.git $src
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Push-Location $src
-          go mod init fnxray | Out-Null
-          go get github.com/xtls/xray-core/main@latest
+          $commit = git rev-parse HEAD
+          go build -trimpath -ldflags "-s -w -buildid=" -o (Join-Path $out "xray.exe") ./main
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $v = go list -m -f '{{.Version}}' github.com/xtls/xray-core
-          go build -trimpath -ldflags "-s -w -buildid=" -o (Join-Path $out "xray.exe") github.com/xtls/xray-core/main
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $mod = go list -m -f '{{.Dir}}' github.com/xtls/xray-core
-          Copy-Item (Join-Path $mod "LICENSE") (Join-Path $out "LICENSE-Xray.txt")
+          Copy-Item LICENSE (Join-Path $out "LICENSE-Xray.txt")
           Pop-Location
-          & (Join-Path $out "xray.exe") version | Select-Object -First 1
-          "::notice title=Xray-core::$v"
+          $ver = & (Join-Path $out "xray.exe") version | Select-Object -First 1
+          $ver
+          "::notice title=Xray-core::$env:XRAY_TAG ($commit) $ver"
 
       # Wintun (WireGuard LLC), the network adapter Xray's TUN mode uses when the app runs as
       # administrator. Only a copy signed by WireGuard LLC is accepted.

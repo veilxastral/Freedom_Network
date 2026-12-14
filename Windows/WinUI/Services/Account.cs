@@ -187,6 +187,14 @@ internal static class Account
             LastError = Loc.Get("SessionEnded");
             return null;
         }
+        if (r.Status == 0 && LoadTicket() is { } kept)
+        {
+            // The account server was out of reach (a school network that opens HTTPS with its own
+            // certificate, or blocks the address). The links from the last good provision still
+            // work: Xray then goes through the routes that survive such a network.
+            Log.Write("provision unreachable, using the saved links");
+            return kept;
+        }
         if (!r.Ok)
         {
             LastError = r.Error;
@@ -211,7 +219,7 @@ internal static class Account
                 {
                     xray.Add(u);
                 }
-                if (xray.Count == 8) break;
+                if (xray.Count == 12) break;
             }
         }
         if (primary.Length == 0 && xray.Count == 0)
@@ -219,7 +227,47 @@ internal static class Account
             LastError = Loc.Get("NoTicket");
             return null;
         }
-        return new TunnelTicket(primary, failover, xray);
+        var ticket = new TunnelTicket(primary, failover, xray);
+        SaveTicket(ticket);
+        return ticket;
+    }
+
+    private const string TicketFile = "tunnel-links.bin";
+
+    /// <summary>Keeps the last tunnel links, encrypted for this Windows user (DPAPI).</summary>
+    private static void SaveTicket(TunnelTicket t)
+    {
+        try
+        {
+            var o = new JsonObject
+            {
+                ["account"] = Current?.Email ?? "",
+                ["primary"] = t.Primary,
+                ["failover"] = t.Failover,
+                ["xray"] = new JsonArray(t.XrayUris.Select(u => (JsonNode?)JsonValue.Create(u)).ToArray()),
+            };
+            SecureStore.Write(TicketFile, Encoding.UTF8.GetBytes(o.ToJsonString()));
+        }
+        catch (Exception e) { Log.Write("tunnel links not saved: " + e.Message); }
+    }
+
+    private static TunnelTicket? LoadTicket()
+    {
+        try
+        {
+            var raw = SecureStore.Read(TicketFile);
+            if (raw is null || Current is null) return null;
+            var o = JsonNode.Parse(Encoding.UTF8.GetString(raw));
+            if ((o?["account"]?.GetValue<string>() ?? "") != (Current.Email ?? "")) return null;
+            var xray = (o?["xray"] as JsonArray)?.Select(n => n?.GetValue<string>() ?? "").Where(u => u.Length > 0).ToList() ?? [];
+            var primary = o?["primary"]?.GetValue<string>() ?? "";
+            if (xray.Count == 0 && primary.Length == 0) return null;
+            return new TunnelTicket(primary, o?["failover"]?.GetValue<string>() ?? "", xray);
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     /// <summary>Runs a call with the access token; on a 401, refreshes once and runs it again. Null = signed out.</summary>
@@ -322,6 +370,7 @@ internal static class Account
         Current = null;
         _pendingIdToken = null;
         SecureStore.Delete(FileName);
+        SecureStore.Delete(TicketFile);
         Raise();
     }
 
