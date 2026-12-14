@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">İzləməyə davam et</string>
     <string name="ui_ad_leave">Çıx</string>
     <string name="ui_price_soon">%1$s / ay · tezliklə</string>
+    <string name="ui_net_report">Şəbəkə hesabatı göndər</string>
+    <string name="ui_net_report_sub">Serverə yalnız şəbəkə məlumatı gedir: açıq portlar, DNS, HTTPS sertifikatını kimin verdiyi, UDP. Ünvan, sayt və hesab məlumatı getmir.</string>
 </resources>

@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Koʻrishda davom etish</string>
     <string name="ui_ad_leave">Chiqish</string>
     <string name="ui_price_soon">%1$s / oy · tez orada</string>
+    <string name="ui_net_report">Tarmoq hisobotini yuborish</string>
+    <string name="ui_net_report_sub">Serverga faqat tarmoq maʼlumoti boradi: ochiq portlar, DNS, HTTPS sertifikatini kim bergani, UDP. Manzil, sayt va hisob maʼlumoti yuborilmaydi.</string>
 </resources>

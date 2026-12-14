@@ -34,6 +34,7 @@
       <button data-tab="app" class="tab"><span class="ic ic-app"></span>Uygulama</button>
       <button data-tab="ads" class="tab"><span class="ic ic-play"></span>Reklamlar</button>
       <button data-tab="notice" class="tab"><span class="ic ic-bell"></span>Duyuru ve bakım</button>
+      <button data-tab="net" class="tab"><span class="ic ic-net"></span>Ağ raporları</button>
     </nav>
     <div class="who"><span id="whoami"></span><button id="logout" class="ghost small">Çıkış</button></div>
   </aside>
@@ -134,6 +135,14 @@
           <div class="actions"><button type="submit" class="primary">Kaydet</button></div>
         </form>
       </div>
+    </section>
+
+    <section id="net" class="page" hidden>
+      <header class="pagehead"><h2>Ağ raporları</h2><span class="muted" id="netTime"></span></header>
+      <p class="muted">Uygulamalar bir ağı denedikten sonra yalnız ağ bilgisi gönderir: hangi port ve yolun geçtiği, DNS'in değiştirilip değiştirilmediği, HTTPS'i açan bir sertifika olup olmadığı, UDP'nin çalışıp çalışmadığı. Adres, gezinme bilgisi ya da hesap bilgisi gönderilmez. Sunucu son 400 raporu bellekte tutar, yeniden başlayınca siler.</p>
+      <div class="kpis" id="netKpis"></div>
+      <div class="glass pad"><h3>En çok bağlanan yollar</h3><div class="chips" id="netRoutes"></div><h3>En sık hatalar</h3><div id="netErrors" class="muted"></div></div>
+      <div class="glass list" id="netList"></div>
     </section>
   </main>
 </div>

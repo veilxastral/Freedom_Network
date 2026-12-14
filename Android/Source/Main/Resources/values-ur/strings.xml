@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">دیکھتے رہیں</string>
     <string name="ui_ad_leave">چھوڑ دیں</string>
     <string name="ui_price_soon">%1$s / ماہانہ · جلد آ رہا ہے</string>
+    <string name="ui_net_report">نیٹ ورک رپورٹ بھیجیں</string>
+    <string name="ui_net_report_sub">سرور کو صرف نیٹ ورک کی معلومات جاتی ہیں: کھلے پورٹ، DNS، HTTPS سرٹیفکیٹ کس نے دیا، UDP۔ کوئی پتہ، سائٹ یا اکاؤنٹ کی تفصیل نہیں۔</string>
 </resources>

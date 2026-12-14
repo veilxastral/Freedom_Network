@@ -58,6 +58,10 @@ internal static class XrayCore
     public static string Upstream { get; private set; } = "";
     /// <summary>The network opened HTTPS with its own certificate on the last start.</summary>
     public static bool Intercepted { get; private set; }
+    /// <summary>The network check of the last start, for the network report.</summary>
+    internal static NetProbe.Result? LastProbe { get; private set; }
+    /// <summary>The route the checks ranked first on the last start.</summary>
+    public static string FirstRoute { get; private set; } = "";
 
     public static bool IsRunning
     {
@@ -104,35 +108,34 @@ internal static class XrayCore
         // into itself, so with one present the app uses the proxy way in.
         if (upstream is not null) tun = false;
 
-        // Does this network open HTTPS with its own certificate? Ask it, toward our own server.
-        Intercepted = false;
-        NetGuard.TlsView? view = null;
-        var probe = uris.Select(u => ParseShareUri(u, "x")).FirstOrDefault(o => o is not null && IsTls(o));
-        if (probe is not null)
-        {
-            var (ph, pp, psni) = Endpoint(probe);
-            view = NetGuard.Inspect(ph, pp, psni, upstream);
-            Intercepted = view.Reached && view.Intercepted;
+        // Test the network first (DNS, ports, HTTPS, REALITY name, UDP) and keep only the routes
+        // it can carry, best first. See NetProbe.
+        var links = NetProbe.ParseLinks(uris);
+        var kind = upstream is null ? "none" : ManualProxy() is not null ? "manual" : "auto";
+        var net = NetProbe.Run(links, upstream, kind);
+        LastProbe = net;
+        Intercepted = net.Intercepted;
+        var view = net.Tls;
+        if (view is not null)
             Log.Write($"xray: TLS check toward the server: {(view.Reached ? "" : "not reached, ")}{view.Detail}");
-        }
+        Log.Write("xray: network check: dns " + (net.DnsPoisoned ? "altered" : net.DnsSystemOk ? "ok" : "failed")
+                  + ", udp " + (net.UdpOk switch { true => "open", false => "blocked", _ => "unknown" })
+                  + ", reality " + (net.RealityOk switch { true => "ok", false => "blocked", _ => "n/a" })
+                  + ", ports " + string.Join(" ", net.Ports.Select(p => $"{p.Port}:{(p.Ok ? p.Ms + "ms" : p.Err)}")));
 
         var outbounds = new List<JsonObject>();
         var skipped = 0;
-        for (var i = 0; i < uris.Count; i++)
+        foreach (var step in net.Plan)
         {
-            var o = ParseShareUri(uris[i], "p" + i.ToString(CultureInfo.InvariantCulture));
-            if (o is null) continue;
-            if (Intercepted)
+            Log.Write($"xray: route {step.Link.Name}: {(step.Kept ? "kept" : "left out")} ({step.Reason}, cost {step.Cost})");
+            if (!step.Kept)
             {
-                // REALITY can't pass a firewall that re-signs TLS, and plain TLS routes would show it
-                // their password. Only shielded routes (own encryption inside) and QUIC go.
-                if (!IsShielded(o) && (string?)o["protocol"] != "hysteria")
-                {
-                    skipped++;
-                    continue;
-                }
-                if (IsShielded(o) && IsTls(o)) ApplyShield(o, view!.Pins);
+                skipped++;
+                continue;
             }
+            var o = ParseShareUri(step.Link.Uri, "p" + step.Link.Index.ToString(CultureInfo.InvariantCulture));
+            if (o is null) continue;
+            if (Intercepted && IsShielded(o) && IsTls(o)) ApplyShield(o, view!.Pins);
             if (upstream is not null)
             {
                 if ((string?)o["protocol"] == "hysteria") continue;
@@ -140,13 +143,14 @@ internal static class XrayCore
             }
             outbounds.Add(o);
         }
+        FirstRoute = net.Plan.FirstOrDefault(p => p.Kept)?.Link.Name ?? "";
         if (Intercepted) Log.Write($"xray: this network inspects HTTPS ({view!.Issuer}); {outbounds.Count} shielded routes, {skipped} left out");
         if (outbounds.Count == 0)
         {
             LastError = Intercepted
-                ? Txt("Bu ağ HTTPS trafiğini kendi sertifikasıyla açıyor. Sunucu bu ağa uygun Kalkan yollarını henüz vermiyor (sunucu güncellemesi gerekli)",
-                      "This network opens HTTPS with its own certificate. The server doesn't offer the shielded routes for it yet (server update needed)")
-                : Txt("Sunucudan kullanılabilir Xray bağlantısı gelmedi", "The server sent no usable Xray links");
+                ? Txt("Bu ağ HTTPS trafiğini kendi sertifikasıyla açıyor ve sunucunun Kalkan yollarına da izin vermiyor",
+                      "This network opens HTTPS with its own certificate and lets none of the server's shielded routes through")
+                : Txt("Sunucudan bu ağda kullanılabilir Xray bağlantısı gelmedi", "None of the server's Xray links can be used on this network");
             return false;
         }
 
@@ -651,6 +655,22 @@ internal static class XrayCore
             lines.Add($"shielded routes kept on an inspecting network: {list.Count} (expect 3)");
             return list;
         }
+        // The route planner, on made-up network checks.
+        var parsed = NetProbe.ParseLinks(links);
+        string Kept(NetProbe.Result r, bool viaProxy) =>
+            string.Join(",", NetProbe.PlanRoutes(parsed, r, viaProxy).Where(x => x.Kept).Select(x => x.Link.Name));
+        List<NetProbe.PortResult> Ports(params int[] closed) => parsed.Where(l => l.Security != "quic")
+            .Select(l => new NetProbe.PortResult(l.Host, l.Port, !closed.Contains(l.Port), 40, "")).Distinct().ToList();
+        var mitm = new NetGuard.TlsView(true, true, new[] { new string('a', 64) }, "Okul", "test");
+        var clean = new NetGuard.TlsView(true, false, Array.Empty<string>(), "Let's Encrypt", "test");
+        void Expect(string name, string got, string want) =>
+            lines.Add(got == want ? $"planner {name} ok" : $"planner {name} FAIL: got '{got}', want '{want}'");
+        Expect("inspecting", Kept(new NetProbe.Result { Tls = mitm, UdpOk = false, RealityOk = false, Ports = Ports() }, false), "KX,KW");
+        Expect("inspecting-8443-closed", Kept(new NetProbe.Result { Tls = mitm, UdpOk = false, Ports = Ports(8443) }, false), "KX");
+        Expect("clean-first", Kept(new NetProbe.Result { Tls = clean, UdpOk = true, RealityOk = true, Ports = Ports() }, false).Split(',')[0], "R");
+        Expect("reality-blocked-udp-closed", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, RealityOk = false, Ports = Ports() }, false), "X,KX,T,KW");
+        Expect("via-proxy-no-quic", Kept(new NetProbe.Result { Tls = clean, UdpOk = true, RealityOk = true, Ports = Ports() }, true).Contains('H') ? "H" : "", "");
+        Expect("nothing-reachable", Kept(new NetProbe.Result { Tls = clean, UdpOk = false, Ports = Ports(443, 8443) }, false).Split(',').Length.ToString(), "6");
         lines.Add("parse school proxy 'http=10.0.0.1:3128;https=10.0.0.1:3128': " + ParseProxyServer("http=10.0.0.1:3128;https=10.0.0.1:3128"));
         lines.Add("parse own proxy '127.0.0.1:9000' (expect empty): " + ParseProxyServer("127.0.0.1:9000"));
         foreach (var (name, config) in variants)

@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">ดูต่อ</string>
     <string name="ui_ad_leave">ออก</string>
     <string name="ui_price_soon">%1$s / เดือน · เร็วๆ นี้</string>
+    <string name="ui_net_report">ส่งรายงานเครือข่าย</string>
+    <string name="ui_net_report_sub">ส่งเฉพาะข้อมูลเครือข่ายไปยังเซิร์ฟเวอร์: พอร์ตที่เปิด, DNS, ผู้ออกใบรับรอง HTTPS, UDP ไม่มีที่อยู่ เว็บไซต์ หรือข้อมูลบัญชี</string>
 </resources>

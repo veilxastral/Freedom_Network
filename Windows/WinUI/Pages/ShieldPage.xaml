@@ -164,6 +164,24 @@
                 </Grid>
             </Border>
 
+            <Border Style="{StaticResource FnToggleCard}">
+                <Grid Style="{StaticResource FnToggleRow}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource FnIconChip}">
+                        <FontIcon Glyph="&#xE701;" FontSize="17" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="NetReport" Style="{StaticResource FnRowTitle}" />
+                        <TextBlock x:Uid="NetReportSub" Style="{StaticResource FnRowSub}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="NetReportSwitch" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="OnToggled" />
+                </Grid>
+            </Border>
+
             <TextBlock x:Uid="ShieldNote" Style="{StaticResource FnRowSub}" Foreground="{ThemeResource FnText3}" Margin="6,8,6,0" />
         </StackPanel>
         </Grid>

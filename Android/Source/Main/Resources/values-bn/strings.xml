@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">দেখা চালিয়ে যান</string>
     <string name="ui_ad_leave">ছেড়ে যান</string>
     <string name="ui_price_soon">%1$s / মাস · শীঘ্রই আসছে</string>
+    <string name="ui_net_report">নেটওয়ার্ক রিপোর্ট পাঠান</string>
+    <string name="ui_net_report_sub">সার্ভারে শুধু নেটওয়ার্কের তথ্য যায়: খোলা পোর্ট, DNS, HTTPS সার্টিফিকেট কে দিয়েছে, UDP। কোনো ঠিকানা, সাইট বা অ্যাকাউন্টের তথ্য নয়।</string>
 </resources>

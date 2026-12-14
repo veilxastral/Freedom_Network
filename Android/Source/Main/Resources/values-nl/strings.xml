@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Blijven kijken</string>
     <string name="ui_ad_leave">Verlaten</string>
     <string name="ui_price_soon">%1$s / maand · binnenkort</string>
+    <string name="ui_net_report">Netwerkrapporten versturen</string>
+    <string name="ui_net_report_sub">Alleen netwerkgegevens gaan naar de server: open poorten, DNS, uitgever van het HTTPS-certificaat, UDP. Geen adressen, sites of accountgegevens.</string>
 </resources>

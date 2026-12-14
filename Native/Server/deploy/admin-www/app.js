@@ -124,12 +124,13 @@ function setupGoogleButton(tries = 0) {
 $("#logout").addEventListener("click", logout);
 
 // ---- Tabs ----------------------------------------------------------------------------
-const PAGES = { overview: "overview", users: "users", app: "app-page", ads: "ads", notice: "notice" };
+const PAGES = { overview: "overview", users: "users", app: "app-page", ads: "ads", notice: "notice", net: "net" };
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
   Object.values(PAGES).forEach((id) => ($("#" + id).hidden = true));
   $("#" + PAGES[b.dataset.tab]).hidden = false;
   if (b.dataset.tab === "users" && !users.length) loadUsers();
+  if (b.dataset.tab === "net") loadNet();
   if (b.dataset.tab !== "overview" && b.dataset.tab !== "users") loadOverview(true);
 }));
 
@@ -364,3 +365,40 @@ $("#aDelete").addEventListener("click", () => {
   else { S.clear(); $("#login").hidden = false; }
   setupGoogleButton();
 })();
+
+// ---- Network reports ------------------------------------------------------------------
+function yn(v, yes, no) {
+  if (v === null || v === undefined) return '<span class="chip">bilinmiyor</span>';
+  return v ? `<span class="chip g">${esc(yes)}</span>` : `<span class="chip r">${esc(no)}</span>`;
+}
+async function loadNet() {
+  try {
+    const d = await api("/v1/admin/diag?limit=60");
+    const s = d.summary;
+    $("#netTime").textContent = nf.format(s.count) + " rapor";
+    $("#netKpis").innerHTML =
+      kpi("Bağlanabildi", s.connected_pct + "%") +
+      kpi("HTTPS açılıyor", s.intercepted_pct + "%") +
+      kpi("DNS değiştirilmiş", s.dns_poisoned_pct + "%") +
+      kpi("UDP kapalı", s.udp_blocked_pct + "%");
+    $("#netRoutes").innerHTML = s.top_routes.length
+      ? s.top_routes.map((r) => `<span class="chip v">${esc(r.name)} · ${nf.format(r.count)}</span>`).join("")
+      : '<span class="muted">Henüz yok</span>';
+    $("#netErrors").innerHTML = s.top_errors.length
+      ? s.top_errors.map((e) => `<div>${esc(e.name)} <b>×${nf.format(e.count)}</b></div>`).join("")
+      : "Henüz yok";
+    $("#netList").innerHTML = d.reports.length ? d.reports.map((r) => {
+      const ports = (r.tcp || []).map((p) => `<span class="chip ${p.ok ? "g" : "r"}">${esc(p.port)}${p.ok ? " · " + esc(p.ms) + " ms" : ""}</span>`).join("");
+      const routes = (r.routes || []).map((x) => `<span class="chip ${x.kept ? "v" : ""}" title="${esc(x.reason)}">${esc(x.name)}</span>`).join("");
+      const head = `${esc(r.platform)} ${esc(r.app)} · ${esc(r.os)} · ${esc(r.net)}${r.own ? " · senin" : ""}`;
+      const result = r.connected
+        ? `<span class="chip g">Bağlandı: ${esc(r.route)}${r.connect_ms ? " · " + esc(r.connect_ms) + " ms" : ""}</span>`
+        : `<span class="chip r">Bağlanamadı${r.error ? ": " + esc(r.error) : ""}</span>`;
+      return `<div class="nrow"><div><b>${head}</b><div class="muted">${esc(ago(r.received_at))}${r.proxy && r.proxy !== "none" ? " · ağ proxy'si: " + esc(r.proxy) : ""}${r.tls_issuer ? " · sertifika: " + esc(r.tls_issuer) : ""}</div></div>
+        <div class="chips">${result}${yn(!r.tls_intercepted, "HTTPS temiz", "HTTPS açılıyor")}${yn(!r.dns_poisoned, "DNS temiz", "DNS değişmiş")}${yn(r.udp_ok, "UDP açık", "UDP kapalı")}${yn(r.reality_sni_ok, "REALITY geçiyor", "REALITY engelli")}</div>
+        <div class="chips">${ports}</div><div class="chips">${routes}</div></div>`;
+    }).join("") : '<div class="pad muted">Henüz rapor yok. Uygulama bir ağı denediğinde burada görünür.</div>';
+  } catch (e) {
+    toast(e.message);
+  }
+}

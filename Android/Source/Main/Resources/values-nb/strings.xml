@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Fortsett å se</string>
     <string name="ui_ad_leave">Forlat</string>
     <string name="ui_price_soon">%1$s / måned · kommer snart</string>
+    <string name="ui_net_report">Send nettverksrapporter</string>
+    <string name="ui_net_report_sub">Bare nettverksfakta sendes til serveren: åpne porter, DNS, utsteder av HTTPS-sertifikatet, UDP. Ingen adresser, nettsteder eller kontoopplysninger.</string>
 </resources>

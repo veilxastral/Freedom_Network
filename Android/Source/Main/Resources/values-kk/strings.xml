@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Көруді жалғастыру</string>
     <string name="ui_ad_leave">Шығу</string>
     <string name="ui_price_soon">%1$s / ай · жақында</string>
+    <string name="ui_net_report">Желі есебін жіберу</string>
+    <string name="ui_net_report_sub">Серверге тек желі деректері жіберіледі: ашық порттар, DNS, HTTPS сертификатын берген, UDP. Мекенжай, сайт не тіркелгі деректері жоқ.</string>
 </resources>

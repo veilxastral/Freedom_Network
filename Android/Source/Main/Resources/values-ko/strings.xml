@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">계속 보기</string>
     <string name="ui_ad_leave">나가기</string>
     <string name="ui_price_soon">월 %1$s · 출시 예정</string>
+    <string name="ui_net_report">네트워크 보고서 보내기</string>
+    <string name="ui_net_report_sub">서버에는 네트워크 정보만 보냅니다: 열린 포트, DNS, HTTPS 인증서 발급자, UDP. 주소, 사이트, 계정 정보는 보내지 않습니다.</string>
 </resources>

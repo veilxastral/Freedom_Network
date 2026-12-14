@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Дивитися далі</string>
     <string name="ui_ad_leave">Вийти</string>
     <string name="ui_price_soon">%1$s / місяць · незабаром</string>
+    <string name="ui_net_report">Надсилати звіти про мережу</string>
+    <string name="ui_net_report_sub">На сервер ідуть лише дані про мережу: відкриті порти, DNS, хто видав HTTPS-сертифікат, UDP. Без адрес, сайтів і даних облікового запису.</string>
 </resources>

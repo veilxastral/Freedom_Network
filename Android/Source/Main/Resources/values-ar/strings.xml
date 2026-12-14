@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">متابعة المشاهدة</string>
     <string name="ui_ad_leave">مغادرة</string>
     <string name="ui_price_soon">%1$s / شهريًا · قريبًا</string>
+    <string name="ui_net_report">إرسال تقارير الشبكة</string>
+    <string name="ui_net_report_sub">تُرسل إلى الخادم معلومات الشبكة فقط: المنافذ المفتوحة وDNS ومُصدر شهادة HTTPS وUDP. لا عناوين ولا مواقع ولا بيانات حساب.</string>
 </resources>

@@ -58,6 +58,8 @@
   <data name="WebRtcSub.Text" xml:space="preserve"><value>Aramalarda gerçek IP'ni gizler</value></data>
   <data name="KillSwitch.Text" xml:space="preserve"><value>VPN olmadan trafiği engelle</value></data>
   <data name="KillSwitchSub.Text" xml:space="preserve"><value>Bağlantı koparsa geri gelene kadar internet durur</value></data>
+  <data name="NetReport.Text" xml:space="preserve"><value>Ağ raporu gönder</value></data>
+  <data name="NetReportSub.Text" xml:space="preserve"><value>Bağlantı denemesinden sonra sunucuya yalnız ağ bilgisi gider: açık portlar, DNS, HTTPS sertifikasını kimin verdiği, UDP. Adres, gezdiğin siteler ve hesap bilgisi gitmez.</value></data>
   <data name="ShieldNote.Text" xml:space="preserve"><value>Korumalar bağlandığında çalışmaya başlar.</value></data>
   <data name="NavAccountTitle.Text" xml:space="preserve"><value>Hesap</value></data>
   <data name="SignedOutTitle" xml:space="preserve"><value>Giriş yapılmadı</value></data>

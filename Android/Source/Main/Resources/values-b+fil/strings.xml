@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Ituloy ang panonood</string>
     <string name="ui_ad_leave">Umalis</string>
     <string name="ui_price_soon">%1$s / buwan · malapit na</string>
+    <string name="ui_net_report">Magpadala ng ulat ng network</string>
+    <string name="ui_net_report_sub">Impormasyon lang ng network ang ipinapadala: bukas na port, DNS, nag-isyu ng HTTPS certificate, UDP. Walang address, site o detalye ng account.</string>
 </resources>

@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Oglądaj dalej</string>
     <string name="ui_ad_leave">Wyjdź</string>
     <string name="ui_price_soon">%1$s / miesiąc · wkrótce</string>
+    <string name="ui_net_report">Wysyłaj raporty sieci</string>
+    <string name="ui_net_report_sub">Na serwer trafiają tylko dane o sieci: otwarte porty, DNS, wystawca certyfikatu HTTPS, UDP. Bez adresów, stron i danych konta.</string>
 </resources>

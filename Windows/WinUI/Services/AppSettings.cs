@@ -19,6 +19,8 @@ public sealed class AppSettings
     public bool SecureDns { get; set; } = true;
     public bool WebRtcGuard { get; set; } = true;
     public bool KillSwitch { get; set; }
+    /// <summary>Send network facts of each connection attempt to the Freedom server.</summary>
+    public bool NetReport { get; set; } = true;
 
     private static readonly string FilePath = Path.Combine(Log.Folder, "winui-settings.json");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };

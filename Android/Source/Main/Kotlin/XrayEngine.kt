@@ -80,7 +80,12 @@ object XrayEngine {
      * @param protect VpnService.protect(fd) when the app could not exclude itself from the VPN,
      *   or null when it is self-excluded.
      */
-    fun prepare(context: Context, uris: List<String>, protect: ((Int) -> Boolean)?): String? {
+    fun prepare(
+        context: Context,
+        uris: List<String>,
+        protect: ((Int) -> Boolean)?,
+        guard: NetProbe.Guard? = null,
+    ): String? {
         val clean = uris.map { it.trim() }.filter { it.isNotEmpty() }
         synchronized(lock) {
             if (clean.isEmpty()) {
@@ -101,9 +106,29 @@ object XrayEngine {
             failedFor = clean
             failedAt = now
 
-            val outbounds = clean.mapIndexedNotNull { i, u -> parseShareUri(u, "p$i") }
+            val startedAt = now
+            attempts++
+            // Look at the network first, then keep and order the routes it can carry.
+            val links = NetProbe.parseLinks(clean)
+            val net = cachedProbe(context, clean, links, guard)
+            lastProbe = net
+            val outbounds = ArrayList<JSONObject>()
+            for (p in net.plan) {
+                CrashLogger.log(TAG, "yol ${p.link.name}: ${if (p.kept) "kullanılacak" else "atlandı"} (${p.reason})")
+                if (!p.kept) continue
+                val o = parseShareUri(p.link.uri, "p${p.link.index}") ?: continue
+                if (net.intercepted) NetProbe.applyShield(o, net.pins)
+                outbounds.add(o)
+            }
+            CrashLogger.log(
+                TAG,
+                "ağ: DNS ${if (net.dnsPoisoned) "değiştiriliyor" else "temiz"}, HTTPS ${if (net.intercepted) "açılıyor (${net.tls?.issuer})" else "temiz"}, " +
+                    "UDP ${net.udpOk}, REALITY ${net.realityOk}, açık port ${net.ports.count { it.ok }}/${net.ports.size}",
+            )
+            firstRoute = net.plan.firstOrNull { it.kept }?.link?.name.orEmpty()
             if (outbounds.isEmpty()) {
-                lastStatus = "no usable links"
+                lastStatus = if (net.intercepted) "network inspects HTTPS, no shielded route" else "no usable links"
+                lastConnectMs = (android.os.SystemClock.elapsedRealtime() - startedAt).toInt()
                 return null
             }
             val port = freeLoopbackPort() ?: run {
@@ -153,6 +178,7 @@ object XrayEngine {
                 lastStatus = "probe failed"
                 return null
             }
+            lastConnectMs = (android.os.SystemClock.elapsedRealtime() - startedAt).toInt()
             localRelayUri = relay
             runningFor = clean
             failedFor = emptyList()
@@ -160,6 +186,48 @@ object XrayEngine {
             CrashLogger.log(TAG, "Xray ${version()} hazır, ${outbounds.size} yol")
             return relay
         }
+    }
+
+    /** What the last network check saw; null before the first one. */
+    @Volatile
+    var lastProbe: NetProbe.Result? = null
+        private set
+
+    /** Name of the route Xray tries first, for the report. */
+    @Volatile
+    var firstRoute: String = ""
+        private set
+
+    @Volatile
+    var lastConnectMs: Int = 0
+        private set
+
+    /** Counts real start attempts (not cached answers), so each one is reported once. */
+    @Volatile
+    var attempts: Int = 0
+        private set
+
+    private var probeFor: List<String> = emptyList()
+    private var probeAt: Long = 0L
+    private var probeNet: String = ""
+    private const val PROBE_TTL_MS = 180_000L
+
+    /** Network check, reused for three minutes on the same network and links. */
+    private fun cachedProbe(context: Context, clean: List<String>, links: List<NetProbe.Link>, guard: NetProbe.Guard?): NetProbe.Result {
+        val now = android.os.SystemClock.elapsedRealtime()
+        val netId = runCatching {
+            context.getSystemService(android.net.ConnectivityManager::class.java)?.activeNetwork?.toString()
+        }.getOrNull().orEmpty()
+        val cached = lastProbe
+        if (cached != null && probeFor == clean && probeNet == netId && now - probeAt < PROBE_TTL_MS) return cached
+        val r = runCatching { NetProbe.run(context, links, guard) }.getOrElse {
+            CrashLogger.log(TAG, "ağ denetimi yapılamadı: ${it.javaClass.simpleName}")
+            NetProbe.Result().also { e -> e.plan = NetProbe.plan(links, e) }
+        }
+        probeFor = clean
+        probeAt = now
+        probeNet = netId
+        return r
     }
 
     /** The relay the Rust engine should use for Freedom Cloud: Xray's when it runs, else [fallback]. */

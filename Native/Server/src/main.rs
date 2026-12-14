@@ -11,6 +11,7 @@ mod store;
 mod passkey;
 mod totp;
 mod xray;
+mod diag;
 mod threats;
 mod link;
 

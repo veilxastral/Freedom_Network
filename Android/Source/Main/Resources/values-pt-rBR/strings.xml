@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Continuar assistindo</string>
     <string name="ui_ad_leave">Sair</string>
     <string name="ui_price_soon">%1$s / mês · em breve</string>
+    <string name="ui_net_report">Enviar relatórios de rede</string>
+    <string name="ui_net_report_sub">Só dados da rede vão para o servidor: portas abertas, DNS, emissor do certificado HTTPS, UDP. Nenhum endereço, site ou dado da conta.</string>
 </resources>

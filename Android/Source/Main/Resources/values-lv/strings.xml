@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Turpināt skatīties</string>
     <string name="ui_ad_leave">Pamest</string>
     <string name="ui_price_soon">%1$s / mēnesī · drīzumā</string>
+    <string name="ui_net_report">Sūtīt tīkla atskaites</string>
+    <string name="ui_net_report_sub">Uz serveri tiek sūtīti tikai tīkla dati: atvērtie porti, DNS, HTTPS sertifikāta izdevējs, UDP. Bez adresēm, vietnēm un konta datiem.</string>
 </resources>

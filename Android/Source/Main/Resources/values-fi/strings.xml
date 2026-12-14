@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Jatka katsomista</string>
     <string name="ui_ad_leave">Poistu</string>
     <string name="ui_price_soon">%1$s / kk · tulossa pian</string>
+    <string name="ui_net_report">Lähetä verkkoraportit</string>
+    <string name="ui_net_report_sub">Palvelimelle lähtee vain verkkotietoja: avoimet portit, DNS, HTTPS-varmenteen myöntäjä, UDP. Ei osoitteita, sivustoja tai tilitietoja.</string>
 </resources>

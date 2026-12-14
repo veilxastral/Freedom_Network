@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">继续观看</string>
     <string name="ui_ad_leave">离开</string>
     <string name="ui_price_soon">%1$s / 月 · 即将推出</string>
+    <string name="ui_net_report">发送网络报告</string>
+    <string name="ui_net_report_sub">只向服务器发送网络信息：开放端口、DNS、HTTPS 证书签发方、UDP。不含地址、网站或账户信息。</string>
 </resources>

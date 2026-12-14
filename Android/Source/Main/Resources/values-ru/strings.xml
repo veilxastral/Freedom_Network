@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Продолжить просмотр</string>
     <string name="ui_ad_leave">Выйти</string>
     <string name="ui_price_soon">%1$s / месяц · скоро</string>
+    <string name="ui_net_report">Отправлять отчёты о сети</string>
+    <string name="ui_net_report_sub">На сервер уходят только данные о сети: открытые порты, DNS, кто выдал HTTPS-сертификат, UDP. Без адресов, сайтов и данных аккаунта.</string>
 </resources>

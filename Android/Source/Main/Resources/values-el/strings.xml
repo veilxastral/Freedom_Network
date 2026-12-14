@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Συνέχεια παρακολούθησης</string>
     <string name="ui_ad_leave">Έξοδος</string>
     <string name="ui_price_soon">%1$s / μήνα · σύντομα</string>
+    <string name="ui_net_report">Αποστολή αναφορών δικτύου</string>
+    <string name="ui_net_report_sub">Στον διακομιστή πηγαίνουν μόνο στοιχεία δικτύου: ανοιχτές θύρες, DNS, εκδότης πιστοποιητικού HTTPS, UDP. Όχι διευθύνσεις, ιστότοποι ή στοιχεία λογαριασμού.</string>
 </resources>

@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Fortsätt titta</string>
     <string name="ui_ad_leave">Lämna</string>
     <string name="ui_price_soon">%1$s / månad · kommer snart</string>
+    <string name="ui_net_report">Skicka nätverksrapporter</string>
+    <string name="ui_net_report_sub">Bara nätverksfakta skickas till servern: öppna portar, DNS, utfärdare av HTTPS-certifikatet, UDP. Inga adresser, webbplatser eller kontouppgifter.</string>
 </resources>

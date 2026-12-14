@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">İzlemeye devam et</string>
     <string name="ui_ad_leave">Çık</string>
     <string name="ui_price_soon">%1$s / ay · yakında</string>
+    <string name="ui_net_report">Ağ raporu gönder</string>
+    <string name="ui_net_report_sub">Sunucuya yalnız ağ bilgisi gider: açık portlar, DNS, HTTPS sertifikasını kimin verdiği, UDP. Adres, site ya da hesap bilgisi gitmez.</string>
 </resources>

@@ -60,6 +60,17 @@ jobs:
             Native/target
           key: cargo-${{ runner.os }}-${{ hashFiles('Native/Cargo.lock', 'Native/rust-toolchain.toml') }}
 
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "stable"
+          cache: false
+
+      # The release must carry the Xray core (REALITY, XHTTP, Kalkan); without it the app
+      # would fall back to the old route only, so this step is not optional here.
+      - name: Build Xray bridge (fxcore.aar)
+        run: .github/ci/run.sh .github/ci/xray.sh
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

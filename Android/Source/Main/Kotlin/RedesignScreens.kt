@@ -2738,6 +2738,18 @@ private fun SettingsPage(
                 toggle = settings.lowLatencyPriority,
                 onClick = { actions.setLowLatency(!settings.lowLatencyPriority) },
             )
+            FDivider()
+            val ctx = LocalContext.current
+            var netReport by remember { mutableStateOf(NetReport.isEnabled(ctx)) }
+            FRow(
+                title = stringResource(R.string.ui_net_report),
+                subtitle = stringResource(R.string.ui_net_report_sub),
+                toggle = netReport,
+                onClick = {
+                    netReport = !netReport
+                    NetReport.setEnabled(ctx, netReport)
+                },
+            )
             if (settings.showsAdmin) {
                 FDivider()
                 FRow(title = "Sunucu", subtitle = settings.cloudApiBase, onClick = { showServer = true })

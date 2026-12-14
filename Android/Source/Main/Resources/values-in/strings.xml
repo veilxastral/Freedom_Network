@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Lanjut menonton</string>
     <string name="ui_ad_leave">Keluar</string>
     <string name="ui_price_soon">%1$s / bulan · segera hadir</string>
+    <string name="ui_net_report">Kirim laporan jaringan</string>
+    <string name="ui_net_report_sub">Hanya data jaringan yang dikirim: port terbuka, DNS, penerbit sertifikat HTTPS, UDP. Tanpa alamat, situs, atau detail akun.</string>
 </resources>

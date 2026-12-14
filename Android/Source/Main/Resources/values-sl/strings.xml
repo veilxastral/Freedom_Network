@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Nadaljuj ogled</string>
     <string name="ui_ad_leave">Zapusti</string>
     <string name="ui_price_soon">%1$s / mesec · kmalu</string>
+    <string name="ui_net_report">Pošiljaj poročila o omrežju</string>
+    <string name="ui_net_report_sub">Na strežnik gredo samo podatki o omrežju: odprta vrata, DNS, izdajatelj potrdila HTTPS, UDP. Brez naslovov, strani in podatkov računa.</string>
 </resources>

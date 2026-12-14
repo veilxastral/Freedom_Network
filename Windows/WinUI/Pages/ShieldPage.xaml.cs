@@ -18,6 +18,7 @@ public sealed partial class ShieldPage : Page
         SecureDnsSwitch.IsOn = s.SecureDns;
         WebRtcSwitch.IsOn = s.WebRtcGuard;
         KillSwitchSwitch.IsOn = s.KillSwitch;
+        NetReportSwitch.IsOn = s.NetReport;
         _loading = false;
         UpdateSummary();
 
@@ -41,6 +42,7 @@ public sealed partial class ShieldPage : Page
         s.SecureDns = SecureDnsSwitch.IsOn;
         s.WebRtcGuard = WebRtcSwitch.IsOn;
         s.KillSwitch = KillSwitchSwitch.IsOn;
+        s.NetReport = NetReportSwitch.IsOn;
         s.Save();
         UpdateSummary();
     }

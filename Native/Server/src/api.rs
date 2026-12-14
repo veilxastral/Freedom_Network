@@ -139,6 +139,7 @@ impl ControlPlaneServer {
             rl,
             passkeys: Arc::new(Mutex::new(ChallengeBook::default())),
             links: LinkBook::default(),
+            diag: crate::diag::DiagBook::default(),
             started_at: Instant::now(),
         });
         let stop_c = Arc::clone(&stop);
@@ -196,6 +197,7 @@ struct ApiContext {
     rl: Arc<Mutex<ApiRateLimiter>>,
     passkeys: Arc<Mutex<ChallengeBook>>,
     links: LinkBook,
+    diag: crate::diag::DiagBook,
     started_at: Instant,
 }
 
@@ -205,6 +207,8 @@ struct HttpReq {
     query: String,
     headers: HashMap<String, String>,
     body: Vec<u8>,
+    /// Address the request came from (X-Forwarded-For behind the local proxy).
+    client_ip: IpAddr,
 }
 
 fn handle_http_conn(mut stream: TcpStream, peer_ip: IpAddr, ctx: &ApiContext) {
@@ -212,7 +216,7 @@ fn handle_http_conn(mut stream: TcpStream, peer_ip: IpAddr, ctx: &ApiContext) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
 
-    let Some(req) = read_http_request(&mut stream) else {
+    let Some(mut req) = read_http_request(&mut stream) else {
         return;
     };
 
@@ -226,6 +230,7 @@ fn handle_http_conn(mut stream: TcpStream, peer_ip: IpAddr, ctx: &ApiContext) {
     } else {
         peer_ip
     };
+    req.client_ip = client_ip;
 
     let allowed = ctx
         .rl
@@ -288,6 +293,7 @@ fn read_http_request(stream: &mut TcpStream) -> Option<HttpReq> {
         query,
         headers,
         body,
+        client_ip: IpAddr::from([0, 0, 0, 0]),
     })
 }
 
@@ -404,6 +410,8 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
         ("POST", "/v1/admin/user/rotate-key") => handle_admin_user_rotate_key(&req, stream, ctx),
         ("POST", "/v1/admin/user/delete") => handle_admin_user_delete(&req, stream, ctx),
         ("GET", "/v1/admin/app") => handle_admin_get_app(&req, stream, ctx),
+        ("POST", "/v1/diag") => handle_diag_report(&req, stream, ctx),
+        ("GET", "/v1/admin/diag") => handle_admin_diag(&req, stream, ctx),
         ("POST", "/v1/admin/app") => handle_admin_set_app(&req, stream, ctx),
         _ => write_json(stream, 404, &serde_json::json!({ "error": "Bulunamadı" })),
     }
@@ -2690,6 +2698,47 @@ fn handle_admin_set_app(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext)
         Ok(sys) => write_json(stream, 200, &serde_json::json!({ "ok": true, "app": sys.app_control() })),
         Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
     }
+}
+
+/// The apps send one network report after they test a network (see `diag.rs`). Needs a
+/// signed-in session so the list can't be filled by strangers; the account itself is not kept.
+fn handle_diag_report(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    let Some((user, _fam)) = authenticate_bearer_session(req, ctx) else {
+        write_json(stream, 401, &serde_json::json!({ "error": "Oturum gerekli" }));
+        return;
+    };
+    if user.banned || req.body.len() > 16 * 1024 {
+        write_json(stream, 400, &serde_json::json!({ "error": "Rapor kabul edilmedi" }));
+        return;
+    }
+    let Ok(report) = serde_json::from_slice::<crate::diag::DiagReport>(&req.body) else {
+        write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
+        return;
+    };
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    if ctx.diag.push(req.client_ip, report, now, is_panel_owner(&user)) {
+        write_json(stream, 200, &serde_json::json!({ "ok": true }));
+    } else {
+        write_json(stream, 429, &serde_json::json!({ "error": "Bu saat için yeterli rapor alındı" }));
+    }
+}
+
+fn handle_admin_diag(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
+    if require_admin(req, stream, ctx).is_none() {
+        return;
+    }
+    let limit = req
+        .query
+        .split('&')
+        .find_map(|kv| kv.strip_prefix("limit="))
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(60);
+    let mut snap = ctx.diag.snapshot(limit);
+    snap["ok"] = serde_json::Value::Bool(true);
+    write_json(stream, 200, &snap);
 }
 
 // ==================================================================================

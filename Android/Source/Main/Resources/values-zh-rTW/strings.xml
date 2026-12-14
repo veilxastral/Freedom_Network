@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">繼續觀看</string>
     <string name="ui_ad_leave">離開</string>
     <string name="ui_price_soon">%1$s / 月 · 即將推出</string>
+    <string name="ui_net_report">傳送網路報告</string>
+    <string name="ui_net_report_sub">只向伺服器傳送網路資訊：開放連接埠、DNS、HTTPS 憑證簽發者、UDP。不含位址、網站或帳戶資訊。</string>
 </resources>

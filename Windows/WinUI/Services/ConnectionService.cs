@@ -64,6 +64,7 @@ internal static class ConnectionService
                 if (ticket.XrayUris.Count > 0 && XrayCore.Bundled)
                 {
                     var tun = XrayCore.TunReady && Engine.IsAdmin();
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
                     var up = await Task.Run(() => XrayCore.Start(ticket.XrayUris, tun));
                     if (up)
                     {
@@ -76,8 +77,11 @@ internal static class ConnectionService
                         _xray = true;
                         Current = XraySnapshot();
                         StartPolling();
+                        NetReport.Send(true, (XrayCore.TunMode ? "Xray TUN: " : "Xray: ") + XrayCore.FirstRoute,
+                            "", (int)clock.ElapsedMilliseconds);
                         return StartProblem.None;
                     }
+                    NetReport.Send(false, "", XrayCore.LastError, (int)clock.ElapsedMilliseconds);
                     Log.Write("xray failed, trying the old route: " + XrayCore.LastError);
                 }
                 else if (ticket.XrayUris.Count == 0)

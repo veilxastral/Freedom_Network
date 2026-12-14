@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">देखते रहें</string>
     <string name="ui_ad_leave">छोड़ें</string>
     <string name="ui_price_soon">%1$s / महीना · जल्द आ रहा है</string>
+    <string name="ui_net_report">नेटवर्क रिपोर्ट भेजें</string>
+    <string name="ui_net_report_sub">सर्वर पर सिर्फ़ नेटवर्क की जानकारी जाती है: खुले पोर्ट, DNS, HTTPS प्रमाणपत्र किसने दिया, UDP। कोई पता, साइट या खाते की जानकारी नहीं।</string>
 </resources>

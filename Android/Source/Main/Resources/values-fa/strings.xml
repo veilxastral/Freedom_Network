@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">ادامه تماشا</string>
     <string name="ui_ad_leave">خروج</string>
     <string name="ui_price_soon">%1$s / ماه · به‌زودی</string>
+    <string name="ui_net_report">ارسال گزارش شبکه</string>
+    <string name="ui_net_report_sub">فقط اطلاعات شبکه به سرور می‌رود: پورت‌های باز، DNS، صادرکننده گواهی HTTPS و UDP. نشانی، سایت یا اطلاعات حساب ارسال نمی‌شود.</string>
 </resources>

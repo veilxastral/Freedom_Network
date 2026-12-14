@@ -340,4 +340,6 @@
     <string name="ui_ad_keep_watching">Keep watching</string>
     <string name="ui_ad_leave">Leave</string>
     <string name="ui_price_soon">%1$s / month · coming soon</string>
+    <string name="ui_net_report">Send network reports</string>
+    <string name="ui_net_report_sub">Only network facts go to the server: open ports, DNS, who signed the HTTPS certificate, UDP. No addresses, sites or account details.</string>
 </resources>

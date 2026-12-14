@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">தொடர்ந்து பார்</string>
     <string name="ui_ad_leave">வெளியேறு</string>
     <string name="ui_price_soon">%1$s / மாதம் · விரைவில்</string>
+    <string name="ui_net_report">நெட்வொர்க் அறிக்கைகளை அனுப்பு</string>
+    <string name="ui_net_report_sub">சர்வருக்கு நெட்வொர்க் தகவல் மட்டுமே செல்லும்: திறந்த போர்ட்கள், DNS, HTTPS சான்றிதழ் வழங்கியவர், UDP. முகவரி, தளம், கணக்கு விவரம் இல்லை.</string>
 </resources>

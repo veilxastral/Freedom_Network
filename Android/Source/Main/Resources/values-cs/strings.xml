@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Sledovat dál</string>
     <string name="ui_ad_leave">Opustit</string>
     <string name="ui_price_soon">%1$s / měsíc · již brzy</string>
+    <string name="ui_net_report">Odesílat zprávy o síti</string>
+    <string name="ui_net_report_sub">Na server jdou jen údaje o síti: otevřené porty, DNS, vydavatel certifikátu HTTPS, UDP. Žádné adresy, weby ani údaje o účtu.</string>
 </resources>

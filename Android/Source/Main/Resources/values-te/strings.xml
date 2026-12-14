@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">చూస్తూ ఉండండి</string>
     <string name="ui_ad_leave">వెళ్లిపో</string>
     <string name="ui_price_soon">%1$s / నెల · త్వరలో</string>
+    <string name="ui_net_report">నెట్‌వర్క్ నివేదికలు పంపు</string>
+    <string name="ui_net_report_sub">సర్వర్‌కు నెట్‌వర్క్ సమాచారం మాత్రమే వెళ్తుంది: తెరిచిన పోర్ట్‌లు, DNS, HTTPS సర్టిఫికెట్ ఇచ్చినవారు, UDP. చిరునామా, సైట్, ఖాతా వివరాలు కావు.</string>
 </resources>

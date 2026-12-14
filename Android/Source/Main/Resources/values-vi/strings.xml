@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Tiếp tục xem</string>
     <string name="ui_ad_leave">Rời đi</string>
     <string name="ui_price_soon">%1$s / tháng · sắp ra mắt</string>
+    <string name="ui_net_report">Gửi báo cáo mạng</string>
+    <string name="ui_net_report_sub">Chỉ gửi thông tin mạng lên máy chủ: cổng mở, DNS, nơi cấp chứng chỉ HTTPS, UDP. Không gửi địa chỉ, trang web hay thông tin tài khoản.</string>
 </resources>

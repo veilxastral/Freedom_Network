@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">視聴を続ける</string>
     <string name="ui_ad_leave">終了する</string>
     <string name="ui_price_soon">%1$s/月・近日提供</string>
+    <string name="ui_net_report">ネットワークレポートを送信</string>
+    <string name="ui_net_report_sub">サーバーに送るのはネットワーク情報だけです：開いているポート、DNS、HTTPS証明書の発行元、UDP。アドレス、サイト、アカウント情報は送りません。</string>
 </resources>

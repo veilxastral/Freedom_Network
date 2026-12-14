@@ -58,6 +58,8 @@
   <data name="WebRtcSub.Text" xml:space="preserve"><value>Hides your real IP during calls</value></data>
   <data name="KillSwitch.Text" xml:space="preserve"><value>Block traffic without the VPN</value></data>
   <data name="KillSwitchSub.Text" xml:space="preserve"><value>If the connection drops, internet stops until it's back</value></data>
+  <data name="NetReport.Text" xml:space="preserve"><value>Send network reports</value></data>
+  <data name="NetReportSub.Text" xml:space="preserve"><value>After each connection attempt only network facts go to the server: open ports, DNS, who signed the HTTPS certificate, UDP. No address, no sites you visit, no account details.</value></data>
   <data name="ShieldNote.Text" xml:space="preserve"><value>Protections start working once you're connected.</value></data>
   <data name="NavAccountTitle.Text" xml:space="preserve"><value>Account</value></data>
   <data name="SignedOutTitle" xml:space="preserve"><value>Not signed in</value></data>

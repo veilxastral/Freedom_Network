@@ -100,7 +100,7 @@ internal static partial class NetGuard
     }
 
     /// <summary>The CONNECT step of an HTTP proxy, read byte by byte so TLS starts cleanly.</summary>
-    private static bool ProxyConnect(NetworkStream net, string host, int port, out string why)
+    internal static bool ProxyConnect(NetworkStream net, string host, int port, out string why)
     {
         var hp = (host.Contains(':') ? "[" + host + "]" : host) + ":" + port.ToString(CultureInfo.InvariantCulture);
         var req = Encoding.ASCII.GetBytes($"CONNECT {hp} HTTP/1.1\r\nHost: {hp}\r\nProxy-Connection: keep-alive\r\n\r\n");

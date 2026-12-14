@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Настави гледање</string>
     <string name="ui_ad_leave">Изађи</string>
     <string name="ui_price_soon">%1$s / месечно · ускоро</string>
+    <string name="ui_net_report">Шаљи извештаје о мрежи</string>
+    <string name="ui_net_report_sub">На сервер иду само подаци о мрежи: отворени портови, DNS, издавалац HTTPS сертификата, UDP. Без адреса, сајтова и података налога.</string>
 </resources>

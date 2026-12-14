@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Teruskan menonton</string>
     <string name="ui_ad_leave">Keluar</string>
     <string name="ui_price_soon">%1$s / bulan · akan datang</string>
+    <string name="ui_net_report">Hantar laporan rangkaian</string>
+    <string name="ui_net_report_sub">Hanya maklumat rangkaian dihantar: port terbuka, DNS, pengeluar sijil HTTPS, UDP. Tiada alamat, laman atau butiran akaun.</string>
 </resources>

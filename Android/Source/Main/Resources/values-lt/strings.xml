@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Žiūrėti toliau</string>
     <string name="ui_ad_leave">Išeiti</string>
     <string name="ui_price_soon">%1$s / mėn. · netrukus</string>
+    <string name="ui_net_report">Siųsti tinklo ataskaitas</string>
+    <string name="ui_net_report_sub">Į serverį siunčiami tik tinklo duomenys: atviri prievadai, DNS, HTTPS sertifikato išdavėjas, UDP. Jokių adresų, svetainių ar paskyros duomenų.</string>
 </resources>

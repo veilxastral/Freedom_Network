@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Pokračovať v sledovaní</string>
     <string name="ui_ad_leave">Odísť</string>
     <string name="ui_price_soon">%1$s / mesiac · čoskoro</string>
+    <string name="ui_net_report">Odosielať správy o sieti</string>
+    <string name="ui_net_report_sub">Na server idú len údaje o sieti: otvorené porty, DNS, vydavateľ certifikátu HTTPS, UDP. Žiadne adresy, stránky ani údaje o účte.</string>
 </resources>

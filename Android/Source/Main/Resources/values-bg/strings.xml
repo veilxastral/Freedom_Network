@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Продължете да гледате</string>
     <string name="ui_ad_leave">Изход</string>
     <string name="ui_price_soon">%1$s / месец · очаквайте скоро</string>
+    <string name="ui_net_report">Изпращане на мрежови отчети</string>
+    <string name="ui_net_report_sub">До сървъра отиват само данни за мрежата: отворени портове, DNS, издател на HTTPS сертификата, UDP. Без адреси, сайтове и данни за акаунта.</string>
 </resources>

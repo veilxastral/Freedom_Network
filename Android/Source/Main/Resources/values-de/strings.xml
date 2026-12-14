@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Weiterschauen</string>
     <string name="ui_ad_leave">Verlassen</string>
     <string name="ui_price_soon">%1$s / Monat · bald verfügbar</string>
+    <string name="ui_net_report">Netzwerkberichte senden</string>
+    <string name="ui_net_report_sub">Nur Netzwerkdaten gehen an den Server: offene Ports, DNS, Aussteller des HTTPS-Zertifikats, UDP. Keine Adressen, Seiten oder Kontodaten.</string>
 </resources>

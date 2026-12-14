@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">המשך צפייה</string>
     <string name="ui_ad_leave">יציאה</string>
     <string name="ui_price_soon">%1$s / חודש · בקרוב</string>
+    <string name="ui_net_report">שליחת דוחות רשת</string>
+    <string name="ui_net_report_sub">לשרת נשלח רק מידע על הרשת: פורטים פתוחים, DNS, מנפיק תעודת HTTPS ו-UDP. בלי כתובות, אתרים או פרטי חשבון.</string>
 </resources>

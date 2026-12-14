@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Tovább nézem</string>
     <string name="ui_ad_leave">Kilépés</string>
     <string name="ui_price_soon">%1$s / hó · hamarosan</string>
+    <string name="ui_net_report">Hálózati jelentések küldése</string>
+    <string name="ui_net_report_sub">Csak hálózati adatok kerülnek a szerverre: nyitott portok, DNS, a HTTPS-tanúsítvány kiadója, UDP. Cím, oldal vagy fiókadat nem.</string>
 </resources>

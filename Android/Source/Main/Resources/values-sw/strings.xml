@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Endelea kutazama</string>
     <string name="ui_ad_leave">Ondoka</string>
     <string name="ui_price_soon">%1$s / mwezi · inakuja hivi karibuni</string>
+    <string name="ui_net_report">Tuma ripoti za mtandao</string>
+    <string name="ui_net_report_sub">Taarifa za mtandao pekee hutumwa: milango iliyo wazi, DNS, aliyetoa cheti cha HTTPS, UDP. Hakuna anwani, tovuti wala taarifa za akaunti.</string>
 </resources>

@@ -5863,12 +5863,48 @@ class FreedomVpnService : VpnService() {
             XrayEngine.stop()
             return
         }
-        XrayEngine.prepare(applicationContext, settings.cloudXrayUris) { fd ->
-            // Self-excluded: Xray's sockets already bypass the TUN. Otherwise protect them.
-            if (!(selfExcludedFromVpn && !isAlwaysOnLockdown())) protect(fd)
-            true
+        val needsProtect = !(selfExcludedFromVpn && !isAlwaysOnLockdown())
+        val guard = object : NetProbe.Guard {
+            override fun socket(s: java.net.Socket) {
+                if (needsProtect) protect(s)
+            }
+            override fun datagram(s: java.net.DatagramSocket) {
+                if (needsProtect) protect(s)
+            }
+        }
+        val relay = XrayEngine.prepare(
+            applicationContext,
+            settings.cloudXrayUris,
+            { fd ->
+                // Self-excluded: Xray's sockets already bypass the TUN. Otherwise protect them.
+                if (needsProtect) protect(fd)
+                true
+            },
+            guard,
+        )
+        // Network facts only, once per real attempt, when the person left reports on.
+        val probe = XrayEngine.lastProbe
+        val attempt = XrayEngine.attempts
+        if (probe != null && attempt != reportedAttempt) {
+            reportedAttempt = attempt
+            NetReport.send(
+                applicationContext,
+                settings.cloudApiBase,
+                settings.cloudAccessToken,
+                NetProbe.toReport(
+                    applicationContext,
+                    probe,
+                    relay != null,
+                    if (relay != null) "Xray: ${XrayEngine.firstRoute}" else "",
+                    if (relay != null) "" else XrayEngine.lastStatus,
+                    XrayEngine.lastConnectMs,
+                ),
+            )
         }
     }
+
+    @Volatile
+    private var reportedAttempt: Int = 0
 
     private fun startTunnel(settings: FreedomSettings) {
         currentSettings = settings

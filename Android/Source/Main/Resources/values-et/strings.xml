@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Vaata edasi</string>
     <string name="ui_ad_leave">Lahku</string>
     <string name="ui_price_soon">%1$s / kuu · varsti</string>
+    <string name="ui_net_report">Saada võrguaruandeid</string>
+    <string name="ui_net_report_sub">Serverisse läheb ainult võrguteave: avatud pordid, DNS, HTTPS-sertifikaadi väljastaja, UDP. Aadresse, saite ega kontoandmeid ei saadeta.</string>
 </resources>

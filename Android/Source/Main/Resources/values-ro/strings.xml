@@ -338,4 +338,6 @@
     <string name="ui_ad_keep_watching">Continuă vizionarea</string>
     <string name="ui_ad_leave">Ieși</string>
     <string name="ui_price_soon">%1$s / lună · în curând</string>
+    <string name="ui_net_report">Trimite rapoarte de rețea</string>
+    <string name="ui_net_report_sub">La server ajung doar date despre rețea: porturi deschise, DNS, emitentul certificatului HTTPS, UDP. Fără adrese, site-uri sau date de cont.</string>
 </resources>
