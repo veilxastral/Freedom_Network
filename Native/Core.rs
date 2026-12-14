@@ -3749,6 +3749,8 @@ pub mod desync {
         pub vision_splice: AtomicU64,
         pub trackers_blocked: AtomicU64,
         pub params_stripped: AtomicU64,
+        /// TLS handshakes sent again unsplit after the split one got no answer.
+        pub plain_fallback: AtomicU64,
     }
 
     /// Unprivileged local SOCKS5 (RFC 1928) + HTTP CONNECT DPI-circumvention proxy.
@@ -3770,6 +3772,7 @@ pub mod desync {
             cfg: DesyncConfig,
             counters: Arc<ProxyCounters>,
         ) -> io::Result<Self> {
+            reset_adaptive_state();
             let bind_addr = SocketAddr::from((Ipv4Addr::LOCALHOST, cfg.listen_port));
             let listener = TcpListener::bind(bind_addr)?;
             let port = listener.local_addr()?.port();
@@ -3863,6 +3866,92 @@ pub mod desync {
         host_port.split(':').next().unwrap_or(host_port)
     }
 
+    // Adaptive split: some networks (school and office firewalls that inspect TLS) drop a
+    // ClientHello that arrives in pieces, so nothing opens at all. Each TLS handshake is sent
+    // split first; when it gets no TLS answer in time it is sent again whole, the host is
+    // remembered, and once several hosts needed that while no split handshake ever worked, the
+    // whole network is treated as one that needs whole handshakes. The browser then sees what it
+    // would see without the app, so the app never makes the connection worse than before.
+    static PLAIN_HOSTS: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<String>>> =
+        std::sync::OnceLock::new();
+    static SPLIT_OK: AtomicU64 = AtomicU64::new(0);
+    static PLAIN_NEEDED: AtomicU64 = AtomicU64::new(0);
+    const SPLIT_ANSWER_WAIT: Duration = Duration::from_millis(3500);
+
+    fn plain_hosts() -> &'static std::sync::Mutex<std::collections::HashSet<String>> {
+        PLAIN_HOSTS.get_or_init(|| std::sync::Mutex::new(std::collections::HashSet::new()))
+    }
+
+    /// Forgets what was learned about the last network (called when the proxy starts).
+    pub fn reset_adaptive_state() {
+        SPLIT_OK.store(0, Ordering::Relaxed);
+        PLAIN_NEEDED.store(0, Ordering::Relaxed);
+        if let Ok(mut set) = plain_hosts().lock() {
+            set.clear();
+        }
+    }
+
+    /// True when this network breaks split handshakes for every host tried so far.
+    pub fn network_needs_whole_handshakes() -> bool {
+        SPLIT_OK.load(Ordering::Relaxed) == 0 && PLAIN_NEEDED.load(Ordering::Relaxed) >= 3
+    }
+
+    /// Sends the client's first bytes on `upstream` (already connected to `target`). For a TLS ClientHello this waits
+    /// for the server's first answer and returns it, so the caller passes it on before relaying.
+    fn open_with_first_flight(
+        mut upstream: TcpStream,
+        target: &str,
+        payload: &[u8],
+        cfg: &DesyncConfig,
+        counters: &ProxyCounters,
+    ) -> io::Result<(TcpStream, Vec<u8>)> {
+        if payload.is_empty() {
+            return Ok((upstream, Vec::new()));
+        }
+        let info = inspect_l7(payload, cfg.split_pos);
+        if cfg.mode == DesyncMode::Off || info.protocol != PROTO_TLS_CLIENT_HELLO {
+            write_desync_stream(&mut upstream, payload, cfg, counters)?;
+            return Ok((upstream, Vec::new()));
+        }
+        let host = bare_host(target).to_ascii_lowercase();
+        let known_plain = network_needs_whole_handshakes()
+            || plain_hosts().lock().map(|s| s.contains(&host)).unwrap_or(false);
+        if known_plain {
+            upstream.write_all(payload)?;
+            upstream.flush()?;
+            return Ok((upstream, Vec::new()));
+        }
+        let mut answer = vec![0u8; 16 * 1024];
+        let split_worked = write_desync_stream(&mut upstream, payload, cfg, counters).is_ok() && {
+            let _ = upstream.set_read_timeout(Some(SPLIT_ANSWER_WAIT));
+            match upstream.read(&mut answer) {
+                // 0x16 = a TLS handshake record (ServerHello). An alert or a reset is not an answer.
+                Ok(n) if n > 0 && answer[0] == 0x16 => {
+                    answer.truncate(n);
+                    true
+                }
+                _ => false,
+            }
+        };
+        if split_worked {
+            SPLIT_OK.fetch_add(1, Ordering::Relaxed);
+            return Ok((upstream, answer));
+        }
+        let _ = upstream.shutdown(Shutdown::Both);
+        drop(upstream);
+        let mut whole = connect_target(target)?;
+        whole.write_all(payload)?;
+        whole.flush()?;
+        counters.plain_fallback.fetch_add(1, Ordering::Relaxed);
+        PLAIN_NEEDED.fetch_add(1, Ordering::Relaxed);
+        if let Ok(mut set) = plain_hosts().lock()
+            && set.len() < 4096
+        {
+            set.insert(host);
+        }
+        Ok((whole, Vec::new()))
+    }
+
     fn handle_proxy_client(
         mut client: TcpStream,
         cfg: &DesyncConfig,
@@ -3934,7 +4023,7 @@ pub mod desync {
             }
             _ => return Ok(()),
         };
-        let mut upstream = match connect_target(&target_addr) {
+        let upstream = match connect_target(&target_addr) {
             Ok(s) => s,
             Err(_) => {
                 let _ = client.write_all(&[0x05, 0x04, 0x00, 0x01, 0, 0, 0, 0, 0, 0]);
@@ -3946,8 +4035,10 @@ pub mod desync {
         client.flush()?;
         let mut payload = [0u8; 8192];
         let pn = client.read(&mut payload)?;
-        if pn > 0 {
-            write_desync_stream(&mut upstream, &payload[..pn], cfg, counters)?;
+        let (upstream, answer) = open_with_first_flight(upstream, &target_addr, &payload[..pn], cfg, counters)?;
+        if !answer.is_empty() {
+            client.write_all(&answer)?;
+            client.flush()?;
         }
         relay_bidirectional(client, upstream)
     }
@@ -3972,13 +4063,21 @@ pub mod desync {
                 let _ = client.flush();
                 return Ok(());
             }
-            let mut upstream = connect_target(host_port)?;
+            let Ok(upstream) = connect_target(host_port) else {
+                let _ = client.write_all(
+                    b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                );
+                let _ = client.flush();
+                return Ok(());
+            };
             client.write_all(b"HTTP/1.1 200 Connection Established\r\n\r\n")?;
             client.flush()?;
             let mut payload = [0u8; 8192];
             let pn = client.read(&mut payload)?;
-            if pn > 0 {
-                write_desync_stream(&mut upstream, &payload[..pn], cfg, counters)?;
+            let (upstream, answer) = open_with_first_flight(upstream, host_port, &payload[..pn], cfg, counters)?;
+            if !answer.is_empty() {
+                client.write_all(&answer)?;
+                client.flush()?;
             }
             relay_bidirectional(client, upstream)
         } else {

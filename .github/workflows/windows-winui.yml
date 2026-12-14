@@ -79,6 +79,52 @@ jobs:
             -c Release -r win-x64 -p:Platform=x64 `
             -o "$env:RUNNER_TEMP/FreedomNetwork"
 
+      - name: Set up Go (for Xray-core)
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      # Xray-core (MPL-2.0) built from its source, the same version line as the Android app's
+      # fxcore.aar. It runs as a child process of the app (Services/XrayCore.cs).
+      - name: Build Xray-core (xray.exe)
+        shell: pwsh
+        run: |
+          $env:CGO_ENABLED = "0"; $env:GOOS = "windows"; $env:GOARCH = "amd64"
+          $src = Join-Path $env:RUNNER_TEMP "xraysrc"
+          $out = Join-Path $env:RUNNER_TEMP "FreedomNetwork\xray"
+          New-Item -ItemType Directory -Force $src, $out | Out-Null
+          Push-Location $src
+          go mod init fnxray | Out-Null
+          go get github.com/xtls/xray-core/main@latest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $v = go list -m -f '{{.Version}}' github.com/xtls/xray-core
+          go build -trimpath -ldflags "-s -w -buildid=" -o (Join-Path $out "xray.exe") github.com/xtls/xray-core/main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $mod = go list -m -f '{{.Dir}}' github.com/xtls/xray-core
+          Copy-Item (Join-Path $mod "LICENSE") (Join-Path $out "LICENSE-Xray.txt")
+          Pop-Location
+          & (Join-Path $out "xray.exe") version | Select-Object -First 1
+          "::notice title=Xray-core::$v"
+
+      # Wintun (WireGuard LLC), the network adapter Xray's TUN mode uses when the app runs as
+      # administrator. Only a copy signed by WireGuard LLC is accepted.
+      - name: Add Wintun
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "FreedomNetwork\xray"
+          $zip = Join-Path $env:RUNNER_TEMP "wintun.zip"
+          Invoke-WebRequest "https://www.wintun.net/builds/wintun-0.14.1.zip" -OutFile $zip
+          "wintun-0.14.1.zip sha256: " + (Get-FileHash $zip -Algorithm SHA256).Hash
+          $x = Join-Path $env:RUNNER_TEMP "wintun"
+          Expand-Archive $zip -DestinationPath $x -Force
+          $dll = Join-Path $x "wintun\bin\amd64\wintun.dll"
+          $sig = Get-AuthenticodeSignature $dll
+          "signature: $($sig.Status) $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "WireGuard LLC") { Write-Error "wintun.dll is not signed by WireGuard LLC"; exit 1 }
+          Copy-Item $dll $out
+          Copy-Item (Join-Path $x "wintun\LICENSE.txt") (Join-Path $out "LICENSE-Wintun.txt")
+
       - name: Drop languages the app does not have
         shell: pwsh
         run: |
@@ -95,7 +141,7 @@ jobs:
         shell: pwsh
         run: |
           $dir = "$env:RUNNER_TEMP/FreedomNetwork"
-          foreach ($f in @("FreedomNetwork.exe", "freedom_win.dll", "resources.pri", "Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
+          foreach ($f in @("FreedomNetwork.exe", "freedom_win.dll", "resources.pri", "Microsoft.WindowsAppRuntime.Bootstrap.dll", "xray\xray.exe", "xray\wintun.dll")) {
             if (-not (Test-Path (Join-Path $dir $f))) { Write-Error "missing $f"; exit 1 }
           }
           $size = (Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB
@@ -107,6 +153,18 @@ jobs:
           $deps = (& $dumpbin.FullName /dependents (Join-Path $dir "freedom_win.dll")) -join "`n"
           $deps
           if ($deps -match '(?i)vcruntime|msvcp') { Write-Error "freedom_win.dll still needs the Visual C++ runtime"; exit 1 }
+
+      - name: Check the Xray configs the app writes
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $dir = "$env:RUNNER_TEMP/FreedomNetwork"
+          $report = Join-Path $env:RUNNER_TEMP "xray-test.txt"
+          $p = Start-Process (Join-Path $dir "FreedomNetwork.exe") -ArgumentList "--xray-test", "`"$report`"" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Error "the app did not finish the Xray check"; exit 1 }
+          if (-not (Test-Path $report)) { Write-Error "no Xray check report"; exit 1 }
+          Get-Content $report
+          if (Select-String -Path $report -Pattern "FAIL" -Quiet) { Write-Error "an Xray config was refused"; exit 1 }
 
       - name: Zip
         shell: pwsh

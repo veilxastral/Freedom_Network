@@ -173,8 +173,12 @@ internal static class Account
         return true;
     }
 
-    /// <summary>The Pro tunnel ticket and its backups, or null with LastError set.</summary>
-    public static async Task<(string Primary, string Failover)?> ProvisionAsync()
+    /// <summary>
+    /// The Pro tunnel ticket, or null with LastError set: the old freedom:// route and its backup,
+    /// and this device's own Xray links (REALITY, XHTTP, Trojan, Hysteria2; best first) when the
+    /// server hands them out.
+    /// </summary>
+    public static async Task<TunnelTicket?> ProvisionAsync()
     {
         LastError = "";
         var r = await AuthedAsync(token => CloudApi.PostAsync("/v1/tunnel/provision", new { }, token));
@@ -195,12 +199,27 @@ internal static class Account
             Current.Tier = tier;
             Save(Current);
         }
-        if (primary.Length == 0)
+        var xray = new List<string>();
+        if (r.Body?["xray_uris"] is JsonArray links)
+        {
+            foreach (var l in links)
+            {
+                var u = l?.GetValue<string>()?.Trim() ?? "";
+                if (u.StartsWith("vless://", StringComparison.OrdinalIgnoreCase)
+                    || u.StartsWith("trojan://", StringComparison.OrdinalIgnoreCase)
+                    || u.StartsWith("hysteria2://", StringComparison.OrdinalIgnoreCase))
+                {
+                    xray.Add(u);
+                }
+                if (xray.Count == 8) break;
+            }
+        }
+        if (primary.Length == 0 && xray.Count == 0)
         {
             LastError = Loc.Get("NoTicket");
             return null;
         }
-        return (primary, failover);
+        return new TunnelTicket(primary, failover, xray);
     }
 
     /// <summary>Runs a call with the access token; on a 401, refreshes once and runs it again. Null = signed out.</summary>
@@ -312,3 +331,6 @@ internal static class Account
         catch (Exception e) { Log.Write("account listener failed: " + e.Message); }
     }
 }
+
+/// <summary>What /v1/tunnel/provision hands this device.</summary>
+public sealed record TunnelTicket(string Primary, string Failover, IReadOnlyList<string> XrayUris);

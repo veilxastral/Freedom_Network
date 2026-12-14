@@ -9,6 +9,8 @@
 //! - `fn_snapshot(buf, cap) -> usize` (writes UTF-8 JSON; returns the length it needs)
 //! - `fn_is_admin() -> i32`, `fn_wintun_available() -> i32`
 //! - `fn_restore_proxy()` (puts back Windows' proxy setting after a run that didn't close cleanly)
+//! - `fn_proxy_on(port) -> i32`, `fn_proxy_off()` (Windows' proxy setting for the Xray engine, which
+//!   runs as its own process; same crash-safe lock file as the built-in engine) [version 2]
 //!
 //! The engine lives on one thread of its own, so nothing here needs to be `Send`, and every
 //! call is wrapped in `catch_unwind` so a panic never crosses into the C# side.
@@ -35,7 +37,7 @@ use std::thread;
 use std::time::Duration;
 
 /// Bumped whenever the C ABI changes, so the app can refuse a DLL that doesn't match.
-const BRIDGE_VERSION: u32 = 1;
+const BRIDGE_VERSION: u32 = 2;
 
 /// What the app sends to `fn_start`, as JSON. Unknown fields are ignored.
 #[derive(Debug, Default, Deserialize)]
@@ -291,4 +293,46 @@ pub unsafe extern "C" fn fn_load_threats(path: *const u8, len: usize) -> i64 {
         Err(_) => -1,
     }))
     .unwrap_or(-1)
+}
+
+/// Windows' proxy setting while the Xray engine (a separate process) serves on 127.0.0.1.
+static XRAY_PROXY: Mutex<Option<platform::WindowsSystemProxyGuard>> = Mutex::new(None);
+
+/// Points Windows' proxy setting (per user) at `127.0.0.1:port`, remembering the old setting in
+/// the same lock file the built-in engine uses, so `fn_restore_proxy` and `--cleanup` put it back
+/// after a crash. Returns 0 when set, 1 when Windows refused (policy lock), 2 for a bad port.
+#[unsafe(no_mangle)]
+pub extern "C" fn fn_proxy_on(port: u16) -> i32 {
+    if port == 0 {
+        return 2;
+    }
+    catch_unwind(AssertUnwindSafe(|| {
+        // Make sure the engine thread exists first: when it starts it puts back any proxy setting
+        // left by a crashed run, and that must not happen after we have set ours.
+        let _ = current_snapshot();
+        let Ok(mut slot) = XRAY_PROXY.lock() else { return 1 };
+        if let Some(mut old) = slot.take() {
+            old.restore();
+        }
+        match platform::WindowsSystemProxyGuard::enable(port) {
+            Ok(guard) => {
+                *slot = Some(guard);
+                0
+            }
+            Err(_) => 1,
+        }
+    }))
+    .unwrap_or(1)
+}
+
+/// Puts back the proxy setting that `fn_proxy_on` replaced. Does nothing when it isn't set.
+#[unsafe(no_mangle)]
+pub extern "C" fn fn_proxy_off() {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        if let Ok(mut slot) = XRAY_PROXY.lock()
+            && let Some(mut guard) = slot.take()
+        {
+            guard.restore();
+        }
+    }));
 }

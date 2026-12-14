@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace FreedomNetwork.Services;
 
 /// <summary>Why a connect attempt didn't start, in words the page can show.</summary>
@@ -56,7 +58,40 @@ internal static class ConnectionService
                     return Account.Current is null ? StartProblem.NeedsSignIn
                         : Account.Current.HasPro ? StartProblem.NoTicket : StartProblem.NeedsProAccount;
                 }
-                (relay, failover) = ticket.Value;
+
+                // Xray first: every route it has runs on 443 (plus Hysteria2 over QUIC), which is what
+                // strict networks such as school networks let through.
+                if (ticket.XrayUris.Count > 0 && XrayCore.Bundled)
+                {
+                    var tun = XrayCore.TunReady && Engine.IsAdmin();
+                    var up = await Task.Run(() => XrayCore.Start(ticket.XrayUris, tun));
+                    if (up)
+                    {
+                        _proxyLocked = false;
+                        if (!XrayCore.TunMode && Engine.ProxyOn(XrayCore.HttpPort) != 0)
+                        {
+                            _proxyLocked = true;
+                            Log.Write("xray: Windows refused the proxy setting");
+                        }
+                        _xray = true;
+                        Current = XraySnapshot();
+                        StartPolling();
+                        return StartProblem.None;
+                    }
+                    Log.Write("xray failed, trying the old route: " + XrayCore.LastError);
+                }
+                else if (ticket.XrayUris.Count == 0)
+                {
+                    Log.Write("provision gave no xray links; old route only");
+                }
+
+                if (ticket.Primary.Length == 0)
+                {
+                    Current = Current with { State = "error", LastError = XrayCore.LastError };
+                    return StartProblem.Refused;
+                }
+                relay = ticket.Primary;
+                failover = ticket.Failover;
             }
 
             var config = new
@@ -73,6 +108,28 @@ internal static class ConnectionService
             };
             var rc = await Task.Run(() => Engine.Start(config));
             Current = await Task.Run(Engine.Snapshot);
+            if (pro && rc == 0)
+            {
+                // The old route reports "connected" after two seconds even when it never reached
+                // the server. Only keep it when its link is really up.
+                var until = DateTime.UtcNow.AddSeconds(6);
+                while (DateTime.UtcNow < until && Current.Connections == 0 && Current.IsRunning)
+                {
+                    await Task.Delay(400);
+                    Current = await Task.Run(Engine.Snapshot);
+                }
+                if (Current.Connections == 0)
+                {
+                    Log.Write("old route did not reach the server either");
+                    await Task.Run(Engine.Stop);
+                    var why = XrayCore.LastError.Length > 0 ? XrayCore.LastError
+                        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr"
+                            ? "Bu ağ sunucuya giden yolu kapatıyor" : "This network blocks the way to the server";
+                    Current = EngineSnapshot.Idle with { State = "error", LastError = why };
+                    return StartProblem.Refused;
+                }
+                Log.Write("pro on the old route; xray said: " + XrayCore.LastError);
+            }
             StartPolling();
             return rc switch
             {
@@ -103,8 +160,16 @@ internal static class ConnectionService
         {
             Working = true;
             Raise();
-            await Task.Run(Engine.Stop);
-            Current = await Task.Run(Engine.Snapshot);
+            if (_xray)
+            {
+                await Task.Run(StopXray);
+                Current = EngineSnapshot.Idle;
+            }
+            else
+            {
+                await Task.Run(Engine.Stop);
+                Current = await Task.Run(Engine.Snapshot);
+            }
         }
         catch (Exception e)
         {
@@ -125,7 +190,8 @@ internal static class ConnectionService
         try
         {
             StopPolling();
-            if (Current.IsRunning) Engine.Stop();
+            if (_xray) StopXray();
+            else if (Current.IsRunning) Engine.Stop();
         }
         catch (Exception e)
         {
@@ -150,6 +216,27 @@ internal static class ConnectionService
         try
         {
             if (Working) return;
+            if (_xray)
+            {
+                if (XrayCore.Died)
+                {
+                    Log.Write("xray stopped on its own");
+                    StopXray();
+                    Current = EngineSnapshot.Idle with
+                    {
+                        State = "error",
+                        LastError = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr"
+                            ? "Xray motoru durdu, tekrar bağlanın" : "The Xray engine stopped, connect again",
+                    };
+                }
+                else
+                {
+                    Current = XraySnapshot();
+                }
+                Raise();
+                if (!Current.IsRunning) StopPolling();
+                return;
+            }
             Current = Engine.Snapshot();
             Raise();
             if (!Current.IsRunning) StopPolling();
@@ -163,6 +250,28 @@ internal static class ConnectionService
             Interlocked.Exchange(ref _polling, 0);
         }
     }
+
+    private static bool _xray;
+    private static bool _proxyLocked;
+
+    private static void StopXray()
+    {
+        Engine.ProxyOff();
+        XrayCore.Stop();
+        _xray = false;
+    }
+
+    private static EngineSnapshot XraySnapshot() => new(
+        State: XrayCore.IsRunning ? "connected" : "disconnected",
+        Transport: "xray",
+        IsAdmin: XrayCore.TunMode,
+        Route: XrayCore.TunMode ? "Xray TUN" : "Xray",
+        ElapsedSecs: (ulong)Math.Max(0, (DateTime.UtcNow - XrayCore.StartedAt).TotalSeconds),
+        Connections: 0,
+        PingMs: XrayCore.ProbeMs,
+        FailClosed: false,
+        SystemProxyLocked: _proxyLocked,
+        LastError: "");
 
     private static void Raise()
     {

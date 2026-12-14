@@ -63,6 +63,16 @@ public partial class App : Application
             return;
         }
 
+        // CI: checks that the Xray configs this app writes are accepted by the bundled xray.exe.
+        var argv2 = Environment.GetCommandLineArgs();
+        var xt = Array.FindIndex(argv2, a => a.Equals("--xray-test", StringComparison.OrdinalIgnoreCase));
+        if (xt >= 0 && xt + 1 < argv2.Length)
+        {
+            Services.XrayCore.SelfTest(argv2[xt + 1]);
+            Exit();
+            return;
+        }
+
         // One copy at a time: two engines would fight over Windows' proxy setting.
         _running = new Mutex(true, RunningMutexName, out var first);
         if (!first)

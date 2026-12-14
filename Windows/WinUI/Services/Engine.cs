@@ -32,7 +32,7 @@ public sealed record EngineSnapshot(
 internal static class Engine
 {
     private const string Dll = "freedom_win.dll";
-    private const uint ExpectedBridgeVersion = 1;
+    private const uint ExpectedBridgeVersion = 2;
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern uint fn_bridge_version();
@@ -51,6 +51,12 @@ internal static class Engine
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern void fn_restore_proxy();
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int fn_proxy_on(ushort port);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern void fn_proxy_off();
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern long fn_load_threats(byte[] path, nuint len);
@@ -99,6 +105,29 @@ internal static class Engine
         catch (EntryPointNotFoundException e)
         {
             Log.Write("restore proxy: " + e.Message);
+        }
+    }
+
+    /// <summary>
+    /// Points Windows' proxy setting at 127.0.0.1:port for the Xray engine (crash-safe: the old setting
+    /// is kept in the engine's lock file). 0 = set, 1 = Windows refused (policy), 2 = bad port, -1 = no engine.
+    /// </summary>
+    public static int ProxyOn(int port)
+    {
+        if (!Available) return -1;
+        return fn_proxy_on((ushort)port);
+    }
+
+    /// <summary>Puts back the proxy setting ProxyOn replaced.</summary>
+    public static void ProxyOff()
+    {
+        try
+        {
+            if (Available) fn_proxy_off();
+        }
+        catch (Exception e)
+        {
+            Log.Write("proxy off: " + e.Message);
         }
     }
 

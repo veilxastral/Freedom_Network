@@ -1,0 +1,765 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json.Nodes;
+using Microsoft.Win32;
+
+namespace FreedomNetwork.Services;
+
+/// <summary>
+/// Freedom Pro on Windows through Xray-core (MPL-2.0), the same core the Android app uses.
+///
+/// The server hands every Pro device its own links (VLESS + REALITY + Vision on 443, VLESS + XHTTP
+/// and Trojan over WebSocket behind the site's real certificate on 443, Hysteria2 over QUIC). They
+/// all become outbounds behind one balancer: Xray's observatory keeps probing them and sends
+/// traffic through the fastest one that works, so a network that blocks one way (a school
+/// firewall that only lets 443 through, or one that breaks REALITY) still gets the others.
+///
+/// xray.exe runs as a child process in a Windows job object, so it can never outlive the app.
+/// Two ways in:
+/// - Proxy (no administrator): HTTP and SOCKS inbounds on 127.0.0.1, and Windows' proxy setting
+///   points at the HTTP one. Covers browsers and every app that follows that setting.
+/// - TUN (app run as administrator, wintun.dll next to xray.exe): Xray's own Wintun adapter takes
+///   the whole system, with Windows Filtering Platform rules against DNS leaks.
+///
+/// When the network makes every connection go through a proxy of its own (common in schools),
+/// the links reach the server through that proxy.
+/// </summary>
+internal static class XrayCore
+{
+    private const string ProbeUrl = "https://www.gstatic.com/generate_204";
+
+    // Spelled out instead of geoip:private, so no geoip.dat is needed.
+    private static readonly string[] PrivateNets =
+    {
+        "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
+        "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/4", "255.255.255.255/32",
+        "::1/128", "fc00::/7", "fe80::/10", "ff00::/8",
+    };
+
+    private static readonly object Gate = new();
+    private static Process? _proc;
+    private static IntPtr _job;
+    private static readonly StringBuilder Tail = new();
+
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "xray");
+    public static string ExePath => Path.Combine(Folder, "xray.exe");
+    public static bool Bundled => File.Exists(ExePath);
+    public static bool TunReady => Bundled && File.Exists(Path.Combine(Folder, "wintun.dll"));
+
+    public static int HttpPort { get; private set; }
+    public static bool TunMode { get; private set; }
+    public static DateTime StartedAt { get; private set; }
+    public static uint ProbeMs { get; private set; }
+    public static string LastError { get; private set; } = "";
+    public static string Upstream { get; private set; } = "";
+
+    public static bool IsRunning
+    {
+        get
+        {
+            lock (Gate)
+            {
+                try { return _proc is { HasExited: false }; }
+                catch { return false; }
+            }
+        }
+    }
+
+    /// <summary>True when xray.exe was started by us and has since stopped on its own.</summary>
+    public static bool Died
+    {
+        get
+        {
+            lock (Gate)
+            {
+                try { return _proc is { HasExited: true }; }
+                catch { return false; }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Starts Xray for the links and returns true once a real request went through it.
+    /// Blocking for up to ~25 s; call it off the UI thread.
+    /// </summary>
+    public static bool Start(IReadOnlyList<string> uris, bool tun)
+    {
+        Stop();
+        LastError = "";
+        if (!Bundled)
+        {
+            LastError = Txt("Xray motoru kurulumda yok", "The Xray engine is missing from the install");
+            return false;
+        }
+
+        var upstream = SchoolProxy();
+        Upstream = upstream is null ? "" : $"{upstream.Value.Host}:{upstream.Value.Port}";
+        // A network proxy only carries TCP, and the TUN adapter would send that proxy's own traffic
+        // into itself, so with one present the app uses the proxy way in.
+        if (upstream is not null) tun = false;
+
+        var outbounds = new List<JsonObject>();
+        for (var i = 0; i < uris.Count; i++)
+        {
+            var o = ParseShareUri(uris[i], "p" + i.ToString(CultureInfo.InvariantCulture));
+            if (o is null) continue;
+            if (upstream is not null)
+            {
+                if ((string?)o["protocol"] == "hysteria") continue;
+                o["proxySettings"] = new JsonObject { ["tag"] = "upstream" };
+            }
+            outbounds.Add(o);
+        }
+        if (outbounds.Count == 0)
+        {
+            LastError = Txt("Sunucudan kullanılabilir Xray bağlantısı gelmedi", "The server sent no usable Xray links");
+            return false;
+        }
+
+        var http = FreePort();
+        var socks = FreePort();
+        if (http == 0 || socks == 0)
+        {
+            LastError = Txt("Boş yerel port bulunamadı", "No free local port");
+            return false;
+        }
+
+        if (tun && TryStart(BuildConfig(outbounds, http, socks, true, upstream), http, true)) return true;
+        if (tun) Log.Write("xray: TUN start failed, using the proxy way in: " + LastError);
+        return TryStart(BuildConfig(outbounds, http, socks, false, upstream), http, false);
+    }
+
+    private static bool TryStart(string config, int http, bool tun)
+    {
+        Stop();
+        lock (Gate) Tail.Clear();
+        try
+        {
+            var psi = new ProcessStartInfo(ExePath)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                WorkingDirectory = Folder,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+            };
+            psi.ArgumentList.Add("run");
+            psi.ArgumentList.Add("-format");
+            psi.ArgumentList.Add("json");
+            psi.ArgumentList.Add("-config");
+            psi.ArgumentList.Add("stdin:");
+            psi.Environment["XRAY_LOCATION_ASSET"] = Folder;
+
+            var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
+            p.OutputDataReceived += (_, e) => Keep(e.Data);
+            p.ErrorDataReceived += (_, e) => Keep(e.Data);
+            if (!p.Start())
+            {
+                LastError = Txt("Xray başlatılamadı", "Xray did not start");
+                return false;
+            }
+            AttachToJob(p);
+            p.BeginOutputReadLine();
+            p.BeginErrorReadLine();
+            // The config holds this device's credentials: it goes in through a pipe, never a file.
+            p.StandardInput.Write(config);
+            p.StandardInput.Close();
+            lock (Gate) _proc = p;
+
+            // Wait until the local port answers (or Xray quits on a bad config).
+            var until = DateTime.UtcNow.AddSeconds(tun ? 12 : 8);
+            while (DateTime.UtcNow < until && !p.HasExited && !PortOpen(http)) Thread.Sleep(150);
+            if (p.HasExited || !PortOpen(http))
+            {
+                LastError = Txt("Xray hemen durdu", "Xray stopped right away") + Detail();
+                Log.Write("xray: did not come up" + Detail());
+                Stop();
+                return false;
+            }
+
+            // A real request through Xray. The balancer starts on the first link and moves to one
+            // that works once the observatory has measured them, so give it a few tries.
+            var watch = Stopwatch.StartNew();
+            for (var attempt = 0; attempt < 6 && !p.HasExited; attempt++)
+            {
+                var t = Stopwatch.StartNew();
+                if (Probe(http))
+                {
+                    ProbeMs = (uint)t.ElapsedMilliseconds;
+                    HttpPort = http;
+                    TunMode = tun;
+                    StartedAt = DateTime.UtcNow;
+                    Log.Write($"xray: up ({(tun ? "tun" : "proxy")}, probe {ProbeMs} ms after {watch.ElapsedMilliseconds} ms"
+                              + (Upstream.Length > 0 ? ", through the network's proxy" : "") + ")");
+                    return true;
+                }
+                Thread.Sleep(2500);
+            }
+            LastError = Txt("Hiçbir Xray yolu bu ağda sunucuya ulaşamadı", "No Xray route reached the server on this network") + Detail();
+            Log.Write("xray: probe failed" + Detail());
+            Stop();
+            return false;
+        }
+        catch (Exception e)
+        {
+            LastError = Txt("Xray başlatılamadı", "Xray did not start") + $" ({e.Message})";
+            Log.Write("xray: start failed: " + e);
+            Stop();
+            return false;
+        }
+    }
+
+    public static void Stop()
+    {
+        Process? p;
+        lock (Gate)
+        {
+            p = _proc;
+            _proc = null;
+        }
+        if (p is not null)
+        {
+            try { if (!p.HasExited) p.Kill(true); } catch { }
+            try { p.WaitForExit(3000); } catch { }
+            p.Dispose();
+        }
+        HttpPort = 0;
+        TunMode = false;
+    }
+
+    private static void Keep(string? line)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return;
+        lock (Gate)
+        {
+            Tail.AppendLine(line.Length > 300 ? line[..300] : line);
+            if (Tail.Length > 4000) Tail.Remove(0, Tail.Length - 4000);
+        }
+    }
+
+    private static string Detail()
+    {
+        string text;
+        lock (Gate) text = Tail.ToString();
+        var last = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault();
+        return string.IsNullOrEmpty(last) ? "" : $": {last}";
+    }
+
+    // ------------------------------------------------------------------ config
+
+    internal static string BuildConfig(List<JsonObject> outbounds, int http, int socks, bool tun, (string Host, int Port)? upstream)
+    {
+        var tags = new JsonArray();
+        foreach (var o in outbounds) tags.Add((string?)o["tag"]);
+
+        var all = new JsonArray();
+        foreach (var o in outbounds) all.Add(o);
+        all.Add(new JsonObject { ["tag"] = "direct", ["protocol"] = "freedom" });
+        all.Add(new JsonObject { ["tag"] = "block", ["protocol"] = "blackhole" });
+        if (upstream is { } up)
+        {
+            all.Add(new JsonObject
+            {
+                ["tag"] = "upstream",
+                ["protocol"] = "http",
+                ["settings"] = new JsonObject
+                {
+                    ["servers"] = new JsonArray { new JsonObject { ["address"] = up.Host, ["port"] = up.Port } },
+                },
+            });
+        }
+
+        var sniff = new JsonObject
+        {
+            ["enabled"] = true,
+            ["destOverride"] = new JsonArray("http", "tls", "quic"),
+            ["routeOnly"] = true,
+        };
+        var inbounds = new JsonArray
+        {
+            new JsonObject
+            {
+                ["tag"] = "in-http", ["listen"] = "127.0.0.1", ["port"] = http, ["protocol"] = "http",
+                ["settings"] = new JsonObject(), ["sniffing"] = sniff.DeepClone(),
+            },
+            new JsonObject
+            {
+                ["tag"] = "in-socks", ["listen"] = "127.0.0.1", ["port"] = socks, ["protocol"] = "socks",
+                ["settings"] = new JsonObject { ["udp"] = true, ["ip"] = "127.0.0.1" }, ["sniffing"] = sniff.DeepClone(),
+            },
+        };
+        if (tun)
+        {
+            inbounds.Add(new JsonObject
+            {
+                ["tag"] = "in-tun",
+                ["protocol"] = "tun",
+                ["settings"] = new JsonObject
+                {
+                    ["name"] = "Freedom Network",
+                    ["desc"] = "Freedom Network",
+                    ["mtu"] = 1500,
+                    ["gateway"] = new JsonArray("172.19.77.1/30", "fdfe:dcba:9876::1/126"),
+                    ["dns"] = new JsonArray("1.1.1.1", "8.8.8.8"),
+                    ["autoSystemRoutingTable"] = new JsonArray("0.0.0.0/0", "::/0"),
+                    ["autoOutboundsInterface"] = "auto",
+                    ["autoSystemWfpBlockLeak"] = new JsonArray("dns", "misconfigtun"),
+                },
+                ["sniffing"] = sniff.DeepClone(),
+            });
+        }
+
+        var root = new JsonObject
+        {
+            ["log"] = new JsonObject { ["loglevel"] = "warning", ["access"] = "none", ["dnsLog"] = false },
+            ["inbounds"] = inbounds,
+            ["outbounds"] = all,
+        };
+        if (outbounds.Count > 1)
+        {
+            root["observatory"] = new JsonObject
+            {
+                ["subjectSelector"] = tags.DeepClone(),
+                ["probeURL"] = ProbeUrl,
+                ["probeInterval"] = "30s",
+                ["enableConcurrency"] = true,
+            };
+        }
+
+        var inTags = new JsonArray("in-http", "in-socks");
+        if (tun) inTags.Add("in-tun");
+        var rules = new JsonArray
+        {
+            new JsonObject { ["type"] = "field", ["ip"] = new JsonArray(PrivateNets.Select(n => (JsonNode?)n).ToArray()), ["outboundTag"] = "direct" },
+        };
+        if (tun)
+        {
+            // Browsers fall back to TCP when QUIC gets no answer; QUIC inside the tunnel is slower.
+            rules.Add(new JsonObject { ["type"] = "field", ["inboundTag"] = new JsonArray("in-tun"), ["network"] = "udp", ["port"] = "443", ["outboundTag"] = "block" });
+        }
+        var routing = new JsonObject { ["domainStrategy"] = "AsIs" };
+        if (outbounds.Count > 1)
+        {
+            routing["balancers"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["tag"] = "best",
+                    ["selector"] = tags.DeepClone(),
+                    ["strategy"] = new JsonObject { ["type"] = "leastPing" },
+                    ["fallbackTag"] = (string?)tags[0],
+                },
+            };
+            rules.Add(new JsonObject { ["type"] = "field", ["inboundTag"] = inTags, ["balancerTag"] = "best" });
+        }
+        else
+        {
+            rules.Add(new JsonObject { ["type"] = "field", ["inboundTag"] = inTags, ["outboundTag"] = (string?)tags[0] });
+        }
+        routing["rules"] = rules;
+        root["routing"] = routing;
+        return root.ToJsonString();
+    }
+
+    /// <summary>vless://, trojan:// and hysteria2:// share links to one Xray outbound; null when unusable.</summary>
+    internal static JsonObject? ParseShareUri(string raw, string tag)
+    {
+        try
+        {
+            var uri = new Uri(raw.Trim());
+            var scheme = uri.Scheme.ToLowerInvariant();
+            var host = uri.Host.Trim('[', ']');
+            if (host.Length == 0) return null;
+            var port = uri.Port is > 0 and <= 65535 ? uri.Port : 443;
+            var secret = Uri.UnescapeDataString(uri.UserInfo);
+            if (secret.Length == 0) return null;
+            var q = Query(uri.Query);
+            var sni = Get(q, "sni", host);
+            var fp = Get(q, "fp", "chrome");
+            switch (scheme)
+            {
+                case "vless":
+                {
+                    var user = new JsonObject { ["id"] = secret, ["encryption"] = Get(q, "encryption", "none") };
+                    var flow = Get(q, "flow", "");
+                    if (flow.Length > 0) user["flow"] = flow;
+                    var stream = StreamSettings(q, sni, fp);
+                    if (stream is null) return null;
+                    return new JsonObject
+                    {
+                        ["tag"] = tag,
+                        ["protocol"] = "vless",
+                        ["settings"] = new JsonObject
+                        {
+                            ["vnext"] = new JsonArray
+                            {
+                                new JsonObject { ["address"] = host, ["port"] = port, ["users"] = new JsonArray { user } },
+                            },
+                        },
+                        ["streamSettings"] = stream,
+                    };
+                }
+                case "trojan":
+                {
+                    var stream = StreamSettings(q, sni, fp);
+                    if (stream is null) return null;
+                    return new JsonObject
+                    {
+                        ["tag"] = tag,
+                        ["protocol"] = "trojan",
+                        ["settings"] = new JsonObject
+                        {
+                            ["servers"] = new JsonArray
+                            {
+                                new JsonObject { ["address"] = host, ["port"] = port, ["password"] = secret },
+                            },
+                        },
+                        ["streamSettings"] = stream,
+                    };
+                }
+                case "hysteria2":
+                case "hy2":
+                    return new JsonObject
+                    {
+                        ["tag"] = tag,
+                        ["protocol"] = "hysteria",
+                        ["settings"] = new JsonObject { ["version"] = 2, ["address"] = host, ["port"] = port },
+                        ["streamSettings"] = new JsonObject
+                        {
+                            ["network"] = "hysteria",
+                            ["security"] = "tls",
+                            ["tlsSettings"] = new JsonObject { ["serverName"] = sni, ["alpn"] = new JsonArray("h3") },
+                            ["hysteriaSettings"] = new JsonObject { ["version"] = 2, ["auth"] = secret },
+                        },
+                    };
+                default:
+                    return null;
+            }
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static JsonObject? StreamSettings(Dictionary<string, string> q, string sni, string fp)
+    {
+        var type = Get(q, "type", "tcp").ToLowerInvariant();
+        var stream = new JsonObject();
+        switch (type)
+        {
+            case "tcp":
+            case "raw":
+                stream["network"] = "raw";
+                break;
+            case "xhttp":
+                stream["network"] = "xhttp";
+                stream["xhttpSettings"] = new JsonObject
+                {
+                    ["host"] = Get(q, "host", sni),
+                    ["path"] = Get(q, "path", "/"),
+                    ["mode"] = Get(q, "mode", "auto"),
+                };
+                break;
+            case "ws":
+                stream["network"] = "ws";
+                stream["wsSettings"] = new JsonObject { ["path"] = Get(q, "path", "/"), ["host"] = Get(q, "host", sni) };
+                break;
+            default:
+                return null;
+        }
+        switch (Get(q, "security", "").ToLowerInvariant())
+        {
+            case "reality":
+            {
+                var pbk = Get(q, "pbk", "");
+                if (pbk.Length == 0) return null;
+                var rs = new JsonObject
+                {
+                    ["serverName"] = sni,
+                    ["fingerprint"] = fp,
+                    ["password"] = pbk,
+                    ["publicKey"] = pbk,
+                    ["shortId"] = Get(q, "sid", ""),
+                };
+                var spx = Get(q, "spx", "");
+                if (spx.Length > 0) rs["spiderX"] = spx;
+                stream["security"] = "reality";
+                stream["realitySettings"] = rs;
+                break;
+            }
+            case "tls":
+            {
+                var ts = new JsonObject { ["serverName"] = sni, ["fingerprint"] = fp };
+                var alpn = Get(q, "alpn", "");
+                if (alpn.Length > 0)
+                {
+                    var arr = new JsonArray();
+                    foreach (var a in alpn.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) arr.Add(a);
+                    ts["alpn"] = arr;
+                }
+                stream["security"] = "tls";
+                stream["tlsSettings"] = ts;
+                break;
+            }
+            default:
+                return null; // never send these links in the clear
+        }
+        return stream;
+    }
+
+    private static Dictionary<string, string> Query(string raw)
+    {
+        var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in raw.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eq = kv.IndexOf('=');
+            if (eq <= 0) continue;
+            d[Uri.UnescapeDataString(kv[..eq])] = Uri.UnescapeDataString(kv[(eq + 1)..].Replace('+', ' '));
+        }
+        return d;
+    }
+
+    private static string Get(Dictionary<string, string> q, string key, string fallback) =>
+        q.TryGetValue(key, out var v) && v.Length > 0 ? v : fallback;
+
+    /// <summary>
+    /// For CI: builds the configs for made-up links in every variant (proxy, TUN, behind a network
+    /// proxy) and asks the bundled xray.exe to check each one (<c>xray run -test</c>). Writes one
+    /// line per variant to <paramref name="outFile"/>: "name ok" or "name FAIL: reason".
+    /// </summary>
+    public static void SelfTest(string outFile)
+    {
+        var lines = new List<string> { "xray.exe present: " + Bundled + ", wintun.dll present: " + TunReady };
+        var links = new[]
+        {
+            "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@203.0.113.10:443?encryption=none&flow=xtls-rprx-vision&security=reality&type=tcp&sni=www.example.com&fp=chrome&pbk=Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw&sid=6ba85179e30d4fc2#R",
+            "vless://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?encryption=none&security=tls&type=xhttp&sni=example.org&fp=chrome&alpn=h2&host=example.org&path=%2Fa1b2&mode=packet-up#X",
+            "trojan://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?security=tls&type=ws&sni=example.org&fp=chrome&alpn=http%2F1.1&host=example.org&path=%2Fws#T",
+            "hysteria2://3f1e3a52-9c1d-4c55-8b3a-0d6f1b2c4e5f@example.org:443?sni=example.org#H",
+        };
+        List<JsonObject> Outs(bool viaProxy)
+        {
+            var list = new List<JsonObject>();
+            for (var i = 0; i < links.Length; i++)
+            {
+                var o = ParseShareUri(links[i], "p" + i);
+                if (o is null) { lines.Add($"link {i} FAIL: not parsed"); continue; }
+                if (viaProxy)
+                {
+                    if ((string?)o["protocol"] == "hysteria") continue;
+                    o["proxySettings"] = new JsonObject { ["tag"] = "upstream" };
+                }
+                list.Add(o);
+            }
+            return list;
+        }
+        var variants = new (string Name, string Config)[]
+        {
+            ("proxy", BuildConfig(Outs(false), 20801, 20802, false, null)),
+            ("tun", BuildConfig(Outs(false), 20803, 20804, true, null)),
+            ("network-proxy", BuildConfig(Outs(true), 20805, 20806, false, ("10.1.2.3", 8080))),
+            ("single-link", BuildConfig(Outs(false).Take(1).ToList(), 20807, 20808, false, null)),
+        };
+        lines.Add("parse school proxy 'http=10.0.0.1:3128;https=10.0.0.1:3128': " + ParseProxyServer("http=10.0.0.1:3128;https=10.0.0.1:3128"));
+        lines.Add("parse own proxy '127.0.0.1:9000' (expect empty): " + ParseProxyServer("127.0.0.1:9000"));
+        foreach (var (name, config) in variants)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(ExePath)
+                {
+                    UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Folder,
+                    RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+                };
+                foreach (var a in new[] { "run", "-test", "-format", "json", "-config", "stdin:" }) psi.ArgumentList.Add(a);
+                psi.Environment["XRAY_LOCATION_ASSET"] = Folder;
+                using var p = Process.Start(psi)!;
+                p.StandardInput.Write(config);
+                p.StandardInput.Close();
+                var outText = p.StandardOutput.ReadToEndAsync();
+                var errText = p.StandardError.ReadToEndAsync();
+                if (!p.WaitForExit(30000)) { p.Kill(true); lines.Add($"{name} FAIL: timeout"); continue; }
+                var all = (outText.Result + errText.Result).Replace("\r", "").Trim();
+                lines.Add(p.ExitCode == 0 ? $"{name} ok" : $"{name} FAIL ({p.ExitCode}): {all}");
+            }
+            catch (Exception e)
+            {
+                lines.Add($"{name} FAIL: {e.Message}");
+            }
+        }
+        try { File.WriteAllLines(outFile, lines); } catch { }
+    }
+
+    // ------------------------------------------------------------------ the network's own proxy
+
+    /// <summary>
+    /// The proxy Windows was told to use before we connected (a school or office proxy), if any.
+    /// Our own 127.0.0.1 entry from an earlier run doesn't count.
+    /// </summary>
+    internal static (string Host, int Port)? SchoolProxy()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Internet Settings");
+            if (key?.GetValue("ProxyEnable") is not int on || on == 0) return null;
+            var server = key.GetValue("ProxyServer") as string ?? "";
+            return ParseProxyServer(server);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    internal static (string Host, int Port)? ParseProxyServer(string server)
+    {
+        // "host:port", or per scheme: "http=host:port;https=host:port;socks=host:port".
+        string pick = server.Trim();
+        if (pick.Contains('='))
+        {
+            var parts = pick.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            pick = parts.FirstOrDefault(p => p.StartsWith("https=", StringComparison.OrdinalIgnoreCase))
+                   ?? parts.FirstOrDefault(p => p.StartsWith("http=", StringComparison.OrdinalIgnoreCase))
+                   ?? "";
+            pick = pick.Length > 0 ? pick[(pick.IndexOf('=') + 1)..] : "";
+        }
+        if (pick.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) pick = pick[7..];
+        pick = pick.TrimEnd('/');
+        var colon = pick.LastIndexOf(':');
+        if (colon <= 0 || !int.TryParse(pick[(colon + 1)..], out var port) || port is <= 0 or > 65535) return null;
+        var host = pick[..colon].Trim('[', ']');
+        if (host.Length == 0) return null;
+        if (host is "localhost" || (IPAddress.TryParse(host, out var ip) && IPAddress.IsLoopback(ip))) return null;
+        return (host, port);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static int FreePort()
+    {
+        try
+        {
+            var l = new TcpListener(IPAddress.Loopback, 0);
+            l.Start();
+            var port = ((IPEndPoint)l.LocalEndpoint).Port;
+            l.Stop();
+            return port;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private static bool PortOpen(int port)
+    {
+        try
+        {
+            using var c = new TcpClient();
+            return c.ConnectAsync(IPAddress.Loopback, port).Wait(300) && c.Connected;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool Probe(int httpPort)
+    {
+        try
+        {
+            using var handler = new HttpClientHandler
+            {
+                Proxy = new WebProxy($"http://127.0.0.1:{httpPort}"),
+                UseProxy = true,
+            };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
+            using var resp = client.GetAsync(ProbeUrl).GetAwaiter().GetResult();
+            return resp.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.OK;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string Txt(string tr, string en) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? tr : en;
+
+    // ------------------------------------------------------------------ job object
+
+    private const int JobObjectExtendedLimitInformation = 9;
+    private const uint JobObjectLimitKillOnJobClose = 0x2000;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JobBasicLimit
+    {
+        public long PerProcessUserTimeLimit;
+        public long PerJobUserTimeLimit;
+        public uint LimitFlags;
+        public UIntPtr MinimumWorkingSetSize;
+        public UIntPtr MaximumWorkingSetSize;
+        public uint ActiveProcessLimit;
+        public UIntPtr Affinity;
+        public uint PriorityClass;
+        public uint SchedulingClass;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IoCounters
+    {
+        public ulong A, B, C, D, E, F;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JobExtendedLimit
+    {
+        public JobBasicLimit Basic;
+        public IoCounters Io;
+        public UIntPtr ProcessMemoryLimit;
+        public UIntPtr JobMemoryLimit;
+        public UIntPtr PeakProcessMemoryUsed;
+        public UIntPtr PeakJobMemoryUsed;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateJobObject(IntPtr attributes, string? name);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetInformationJobObject(IntPtr job, int infoClass, ref JobExtendedLimit info, uint length);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+
+    /// <summary>Puts xray.exe in a job that Windows closes with the app, so it never keeps running alone.</summary>
+    private static void AttachToJob(Process p)
+    {
+        try
+        {
+            if (_job == IntPtr.Zero)
+            {
+                var job = CreateJobObject(IntPtr.Zero, null);
+                if (job == IntPtr.Zero) return;
+                var info = new JobExtendedLimit { Basic = new JobBasicLimit { LimitFlags = JobObjectLimitKillOnJobClose } };
+                if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, ref info, (uint)Marshal.SizeOf<JobExtendedLimit>()))
+                {
+                    Log.Write("xray: job limits not set: " + Marshal.GetLastWin32Error());
+                }
+                _job = job;
+            }
+            if (!AssignProcessToJobObject(_job, p.Handle)) Log.Write("xray: not in job: " + Marshal.GetLastWin32Error());
+        }
+        catch (Exception e)
+        {
+            Log.Write("xray: job failed: " + e.Message);
+        }
+    }
+}

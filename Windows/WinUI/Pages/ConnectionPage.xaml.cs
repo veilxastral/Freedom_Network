@@ -107,7 +107,7 @@ public sealed partial class ConnectionPage : Page
         {
             case "connected":
                 pill = "PillProtected"; headline = "HeadConnected";
-                sub = s.Transport == "freedom_proxy" ? "SubConnectedPro" : "SubConnected"; dot = "FnAccent";
+                sub = s.Transport is "freedom_proxy" or "xray" ? "SubConnectedPro" : "SubConnected"; dot = "FnAccent";
                 break;
             case "connecting":
                 pill = "PillConnecting"; headline = "HeadConnecting"; sub = "SubConnecting"; dot = "FnWarn";
