@@ -47,7 +47,26 @@ internal static partial class XrayCore
             var directIp = TraceIp(null);
             Add($"runner reaches the internet directly: {(directIp.Length > 0 ? "yes" : "no")}");
 
+            XrayLogLevel = "info";
             var links = NetProbe.ParseLinks(uris);
+
+            // A new device reaches the server's Xray only after the server has added it, so wait
+            // (up to about 3 minutes) until the first route answers before judging the routes.
+            var first = links.Select(l => ParseShareUri(l.Uri, "p0")).FirstOrDefault(o => o is not null);
+            if (first is not null)
+            {
+                var wait = Stopwatch.StartNew();
+                var ready = false;
+                for (var i = 0; i < 6 && !ready; i++)
+                {
+                    var hp = FreePort();
+                    ready = TryStart(BuildConfig(new List<JsonObject> { first }, hp, FreePort(), false, null), hp, false);
+                    if (!ready) { Add($"waiting for the server to accept this device ({i + 1}/6): {LastError}"); Thread.Sleep(20000); }
+                    Stop();
+                }
+                Add($"server accepts this device: {(ready ? "yes" : "no")} after {wait.ElapsedMilliseconds / 1000} s");
+            }
+
             var net = NetProbe.Run(links, null, "none");
             Add("network check: dns " + (net.DnsPoisoned ? "altered" : net.DnsSystemOk ? "ok" : "failed")
                 + ", udp " + (net.UdpOk switch { true => "open", false => "blocked", _ => "unknown" })
@@ -77,6 +96,7 @@ internal static partial class XrayCore
                 if (!up)
                 {
                     Add($"ROUTE FAIL {label}: {LastError} ({watch.ElapsedMilliseconds} ms)");
+                    foreach (var l in XrayTail(8)) Add("    xray: " + l);
                     continue;
                 }
                 var (sites, exitOk, mbps) = UseRoute(http, directIp);
@@ -116,6 +136,7 @@ internal static partial class XrayCore
         if (!Start(uris, tun))
         {
             add($"APP {mode} FAIL: {LastError} ({watch.ElapsedMilliseconds} ms)");
+            foreach (var l in XrayTail(8)) add("    xray: " + l);
             Stop();
             return;
         }
@@ -199,6 +220,15 @@ internal static partial class XrayCore
     }
 
     /// <summary>Strips anything that looks like an id, key or address from a report line.</summary>
+    /// <summary>The last lines Xray wrote before it was stopped (kept by TryStart).</summary>
+    private static List<string> XrayTail(int n)
+    {
+        string text;
+        lock (Gate) text = Tail.ToString();
+        return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(l => !l.Contains("started", StringComparison.Ordinal)).TakeLast(n).ToList();
+    }
+
     private static string Clean(string s)
     {
         s = Regex.Replace(s, @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", "<id>");

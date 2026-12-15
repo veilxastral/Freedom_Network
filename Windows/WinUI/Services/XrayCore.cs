@@ -31,6 +31,8 @@ namespace FreedomNetwork.Services;
 internal static partial class XrayCore
 {
     private const string ProbeUrl = "https://www.gstatic.com/generate_204";
+    /// <summary>Xray's own log level; the CI route test raises it to see why a route fails.</summary>
+    internal static string XrayLogLevel = "warning";
 
     // Spelled out instead of geoip:private, so no geoip.dat is needed.
     private static readonly string[] PrivateNets =
@@ -306,7 +308,9 @@ internal static partial class XrayCore
         foreach (var o in outbounds) tags.Add((string?)o["tag"]);
 
         var all = new JsonArray();
-        foreach (var o in outbounds) all.Add(o);
+        // Copies: the same parsed routes are built into a second config when TUN mode falls back to
+        // the proxy way in, and a JSON node can belong to only one parent.
+        foreach (var o in outbounds) all.Add(o.DeepClone());
         all.Add(new JsonObject { ["tag"] = "direct", ["protocol"] = "freedom" });
         all.Add(new JsonObject { ["tag"] = "block", ["protocol"] = "blackhole" });
         if (upstream is { } up)
@@ -364,7 +368,7 @@ internal static partial class XrayCore
 
         var root = new JsonObject
         {
-            ["log"] = new JsonObject { ["loglevel"] = "warning", ["access"] = "none", ["dnsLog"] = false },
+            ["log"] = new JsonObject { ["loglevel"] = XrayLogLevel, ["access"] = "none", ["dnsLog"] = false },
             ["inbounds"] = inbounds,
             ["outbounds"] = all,
         };

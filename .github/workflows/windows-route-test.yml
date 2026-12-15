@@ -22,6 +22,7 @@ on:
 permissions:
   contents: read
   actions: read
+  checks: write
 
 concurrency:
   group: windows-route-test
@@ -64,6 +65,8 @@ jobs:
       - name: Sign in with a phone code, then test every route
         shell: pwsh
         timeout-minutes: 85
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
           $api = "https://freedom.eaquel.blahaj.tr"
@@ -94,6 +97,12 @@ jobs:
               $code = [string]$s.Body.code
               "::notice title=Telefon kodu::Freedom Network uygulamasında Hesap > Bilgisayar bağla ekranına yaz: $code (5 dakika geçerli)"
               "PHONE CODE: $code"
+              # Also as a check on this commit, which can be read while the job still runs.
+              try {
+                $h = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json" }
+                $b = @{ name = "Telefon kodu $code"; head_sha = $env:GITHUB_SHA; status = "completed"; conclusion = "neutral" } | ConvertTo-Json
+                Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/check-runs" -Headers $h -Body $b -ContentType "application/json" | Out-Null
+              } catch { "could not post the code as a check: $($_.Exception.Message)" }
               $until = (Get-Date).AddSeconds(295)
               while ((Get-Date) -lt $until) {
                 Start-Sleep 3
