@@ -30,6 +30,64 @@ use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
 
 const MAX_HTTP_BODY_BYTES: usize = 64 * 1024;
+/// Request line plus headers; a longer head is dropped before it can fill memory.
+/// A real password hash to check against when the address is unknown (see handle_login).
+static DUMMY_PASSWORD_HASH: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    crate::security::hash_password("freedom-unknown-account").unwrap_or_default()
+});
+const MAX_HTTP_HEAD_BYTES: u64 = 16 * 1024;
+/// Open requests at once; more are turned away so a flood can't spawn threads without end.
+const MAX_OPEN_REQUESTS: usize = 512;
+/// Wrong passwords or 2FA codes for one account before it is paused, and for how long.
+const MAX_ACCOUNT_FAILURES: u32 = 8;
+const ACCOUNT_LOCK_SECS: u64 = 15 * 60;
+
+/// Counts wrong passwords and 2FA codes per account (not per address, which a client can vary),
+/// so guessing is slow even from many addresses.
+#[derive(Default)]
+struct FailBook {
+    map: HashMap<String, (u32, u64)>,
+}
+
+impl FailBook {
+    /// Seconds left while this key is paused.
+    fn locked(&mut self, key: &str, now: u64) -> Option<u64> {
+        match self.map.get(key) {
+            Some(&(n, since)) if n >= MAX_ACCOUNT_FAILURES && now < since + ACCOUNT_LOCK_SECS => {
+                Some(since + ACCOUNT_LOCK_SECS - now)
+            }
+            Some(&(_, since)) if now >= since + ACCOUNT_LOCK_SECS => {
+                self.map.remove(key);
+                None
+            }
+            _ => None,
+        }
+    }
+    fn fail(&mut self, key: &str, now: u64) {
+        if self.map.len() > 100_000 {
+            self.map.retain(|_, v| now < v.1 + ACCOUNT_LOCK_SECS);
+        }
+        let e = self.map.entry(key.to_owned()).or_insert((0, now));
+        if now >= e.1 + ACCOUNT_LOCK_SECS {
+            *e = (0, now);
+        }
+        e.0 += 1;
+    }
+    fn clear(&mut self, key: &str) {
+        self.map.remove(key);
+    }
+}
+
+fn write_locked(stream: &mut TcpStream, secs: u64) {
+    write_json(
+        stream,
+        429,
+        &serde_json::json!({
+            "error": format!("Çok fazla hatalı deneme. {} dakika sonra tekrar dene.", secs.div_ceil(60).max(1)),
+            "retry_after": secs,
+        }),
+    );
+}
 const ACCESS_TOKEN_TTL_SECS: u64 = 15 * 60; // 15 minutes
 const REFRESH_TOKEN_TTL_SECS: u64 = 30 * 86400; // 30 days
 const ADMIN_PANEL_SESSION_SECS: u64 = 12 * 3600; // web admin panel: 12 hours, never extended
@@ -141,7 +199,9 @@ impl ControlPlaneServer {
             links: LinkBook::default(),
             diag: crate::diag::DiagBook::default(),
             started_at: Instant::now(),
+            fails: Mutex::new(FailBook::default()),
         });
+        let open = Arc::new(AtomicUsize::new(0));
         let stop_c = Arc::clone(&stop);
         let handle = thread::Builder::new()
             .name("freedom-api-accept".to_owned())
@@ -149,13 +209,23 @@ impl ControlPlaneServer {
                 while !stop_c.load(Ordering::Relaxed) {
                     match listener.accept() {
                         Ok((stream, peer)) => {
+                            if open.fetch_add(1, Ordering::AcqRel) >= MAX_OPEN_REQUESTS {
+                                open.fetch_sub(1, Ordering::AcqRel);
+                                drop(stream);
+                                continue;
+                            }
                             let c = Arc::clone(&ctx);
-                            let _ = thread::Builder::new()
+                            let o = Arc::clone(&open);
+                            let spawned = thread::Builder::new()
                                 .name("freedom-api-req".to_owned())
                                 .stack_size(256 * 1024)
                                 .spawn(move || {
                                     handle_http_conn(stream, peer.ip(), &c);
+                                    o.fetch_sub(1, Ordering::AcqRel);
                                 });
+                            if spawned.is_err() {
+                                open.fetch_sub(1, Ordering::AcqRel);
+                            }
                         }
                         Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                             thread::sleep(Duration::from_millis(8));
@@ -199,6 +269,7 @@ struct ApiContext {
     links: LinkBook,
     diag: crate::diag::DiagBook,
     started_at: Instant,
+    fails: Mutex<FailBook>,
 }
 
 struct HttpReq {
@@ -220,12 +291,19 @@ fn handle_http_conn(mut stream: TcpStream, peer_ip: IpAddr, ctx: &ApiContext) {
         return;
     };
 
-    // Use X-Forwarded-For when sitting behind local Caddy on 127.0.0.1
+    // Behind the local proxy, trust only what the proxy itself adds: X-Real-IP (set from
+    // $remote_addr) or the last X-Forwarded-For entry. The first entry is whatever the client
+    // sent and would let one client look like many.
     let client_ip = if peer_ip.is_loopback() {
         req.headers
-            .get("x-forwarded-for")
-            .and_then(|v| v.split(',').next())
+            .get("x-real-ip")
             .and_then(|s| s.trim().parse::<IpAddr>().ok())
+            .or_else(|| {
+                req.headers
+                    .get("x-forwarded-for")
+                    .and_then(|v| v.rsplit(',').next())
+                    .and_then(|s| s.trim().parse::<IpAddr>().ok())
+            })
             .unwrap_or(peer_ip)
     } else {
         peer_ip
@@ -250,7 +328,8 @@ fn handle_http_conn(mut stream: TcpStream, peer_ip: IpAddr, ctx: &ApiContext) {
 }
 
 fn read_http_request(stream: &mut TcpStream) -> Option<HttpReq> {
-    let mut reader = BufReader::new(stream);
+    // The head is read through a cap, so an endless header line can't fill memory.
+    let mut reader = BufReader::new(stream).take(MAX_HTTP_HEAD_BYTES);
     let mut req_line = String::new();
     if reader.read_line(&mut req_line).ok()? == 0 {
         return None;
@@ -282,6 +361,7 @@ fn read_http_request(stream: &mut TcpStream) -> Option<HttpReq> {
     if content_len > MAX_HTTP_BODY_BYTES {
         return None;
     }
+    reader.set_limit(content_len as u64);
     let mut body = vec![0u8; content_len];
     if content_len > 0 {
         reader.read_exact(&mut body).ok()?;
@@ -306,10 +386,6 @@ fn dispatch(req: HttpReq, stream: &mut TcpStream, ctx: &ApiContext) {
                 &serde_json::json!({
                     "status": "ok",
                     "version": "1.0.0",
-                    "domain": ctx.cfg.public_domain,
-                    "active_sessions": ctx.tunnel_stats.active_sessions.load(Ordering::Relaxed),
-                    "active_devices": ctx.store.registry().total_active_devices(),
-                    "users": ctx.store.user_count(),
                 }),
             );
         }
@@ -450,7 +526,8 @@ fn authenticate_bearer_session(req: &HttpReq, ctx: &ApiContext) -> Option<(UserR
         .or_else(|| auth.strip_prefix("bearer "))?
         .trim();
     let claims = verify_access_jwt(&ctx.cfg.jwt_secret, token, now_unix())?;
-    if !claims.fam.is_empty() && !ctx.store.family_tag_active(claims.sub, &claims.fam) {
+    // Every session token names its device family, so signing a device out takes effect at once.
+    if claims.fam.is_empty() || !ctx.store.family_tag_active(claims.sub, &claims.fam) {
         return None;
     }
     let user = ctx.store.find_by_id(claims.sub)?;
@@ -487,7 +564,14 @@ fn totp_gate(user: &UserRecord, code: Option<&str>, stream: &mut TcpStream, ctx:
         );
         return false;
     }
+    let key = format!("totp:{}", user.id);
+    let now = now_unix();
+    if let Some(left) = ctx.fails.lock().unwrap_or_else(|e| e.into_inner()).locked(&key, now) {
+        write_locked(stream, left);
+        return false;
+    }
     if !ctx.store.totp_check(user.id, code) {
+        ctx.fails.lock().unwrap_or_else(|e| e.into_inner()).fail(&key, now);
         write_json(
             stream,
             401,
@@ -495,6 +579,7 @@ fn totp_gate(user: &UserRecord, code: Option<&str>, stream: &mut TcpStream, ctx:
         );
         return false;
     }
+    ctx.fails.lock().unwrap_or_else(|e| e.into_inner()).clear(&key);
     true
 }
 
@@ -719,6 +804,8 @@ fn handle_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         return;
     }
     let Some(user) = ctx.store.find_by_email(&r.email) else {
+        // Same work as a real check, so the answer time doesn't tell which addresses exist.
+        let _ = verify_password(&r.password, DUMMY_PASSWORD_HASH.as_str());
         write_json(
             stream,
             401,
@@ -726,7 +813,14 @@ fn handle_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         );
         return;
     };
+    let pw_key = format!("pw:{}", user.id);
+    let now = now_unix();
+    if let Some(left) = ctx.fails.lock().unwrap_or_else(|e| e.into_inner()).locked(&pw_key, now) {
+        write_locked(stream, left);
+        return;
+    }
     if !verify_password(&r.password, &user.password_hash) {
+        ctx.fails.lock().unwrap_or_else(|e| e.into_inner()).fail(&pw_key, now);
         write_json(
             stream,
             401,
@@ -734,6 +828,7 @@ fn handle_login(body: &[u8], stream: &mut TcpStream, ctx: &ApiContext) {
         );
         return;
     }
+    ctx.fails.lock().unwrap_or_else(|e| e.into_inner()).clear(&pw_key);
     if user.banned {
         let msg = if user.ban_reason.is_empty() {
             "Hesabınız yönetici tarafından askıya alındı".to_owned()
@@ -2915,4 +3010,35 @@ fn render_delete_account_html(domain: &str) -> String {
          const j2=await r2.json();m.textContent=j2.message||j2.error;}}</script>\
          </div></body></html>"
     )
+}
+
+#[cfg(test)]
+mod fail_book_tests {
+    use super::*;
+
+    #[test]
+    fn pauses_after_too_many_failures_and_resets_after_the_pause() {
+        let mut b = FailBook::default();
+        for _ in 0..MAX_ACCOUNT_FAILURES - 1 {
+            b.fail("pw:1", 100);
+        }
+        assert_eq!(b.locked("pw:1", 100), None);
+        b.fail("pw:1", 100);
+        assert_eq!(b.locked("pw:1", 160), Some(ACCOUNT_LOCK_SECS - 60));
+        assert_eq!(b.locked("pw:2", 160), None);
+        assert_eq!(b.locked("pw:1", 100 + ACCOUNT_LOCK_SECS), None);
+        b.fail("pw:1", 100 + ACCOUNT_LOCK_SECS);
+        assert_eq!(b.locked("pw:1", 100 + ACCOUNT_LOCK_SECS), None);
+    }
+
+    #[test]
+    fn success_clears_the_count() {
+        let mut b = FailBook::default();
+        for _ in 0..MAX_ACCOUNT_FAILURES - 1 {
+            b.fail("totp:7", 5);
+        }
+        b.clear("totp:7");
+        b.fail("totp:7", 6);
+        assert_eq!(b.locked("totp:7", 6), None);
+    }
 }
