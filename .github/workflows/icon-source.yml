@@ -1,0 +1,34 @@
+# Prints the Android app's line icons from Lucide (ISC licence), converted to single SVG
+# paths, so they can be pasted into Redesign.kt. Run by hand when icons change.
+name: Icon source (Lucide)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "lucide-static version"
+        required: false
+        default: "latest"
+
+permissions:
+  contents: read
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Convert
+        run: |
+          cd "$RUNNER_TEMP"
+          npm pack "lucide-static@${{ inputs.version }}" --silent > name.txt
+          tar xzf "$(cat name.txt)"
+          echo "LUCIDE $(node -p "require('./package/package.json').version")"
+          node "$GITHUB_WORKSPACE/.github/ci/lucide-paths.js" package/icons \
+            power=power shield=shield shieldcheck=shield-check pulse=activity user=user-round chev=chevron-right \
+            back=chevron-left lock=lock play=play check=check doc=file-text apps=layout-grid phone=smartphone \
+            key=key-round down=arrow-down up=arrow-up search=search sliders=sliders-horizontal x=x bell=bell \
+            route=route globe=globe gear=settings out=log-out game=gamepad-2 gift=gift ban=ban sparkle=sparkles
