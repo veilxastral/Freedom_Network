@@ -22,7 +22,9 @@ for i in "${imports[@]}"; do
   if echo "$i" | grep -qE "$drop"; then dropped+=("$i"); else kept+=("$i"); fi
 done
 echo "xray slim: every import in main/distro/all:"; printf '    %s\n' "${imports[@]}"
-for need in '/proxy/vless/outbound' '/proxy/trojan' '/hysteria' '/transport/internet/reality' '/transport/internet/splithttp' '/transport/internet/websocket' '/transport/internet/tls' '/main/json'; do
+# Hysteria2 is not listed in distro/all in this Xray version: the JSON loader (infra/conf) pulls
+# it in, and the Go test in Native/XrayMobile loads a Hysteria2 outbound to prove it is there.
+for need in '/proxy/vless/outbound' '/proxy/trojan' '/transport/internet/reality' '/transport/internet/splithttp' '/transport/internet/websocket' '/transport/internet/tls' '/main/json'; do
   printf '%s\n' "${kept[@]}" | grep -qF "$need" || { echo "::error title=Xray slim::a needed part is missing: $need"; exit 1; }
 done
 {

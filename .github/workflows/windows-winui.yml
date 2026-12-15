@@ -15,6 +15,7 @@ on:
       - "Native/Cargo.*"
       - "Native/rust-toolchain.toml"
       - ".github/workflows/windows-winui.yml"
+      - ".github/ci/xray*.sh"
 
 permissions:
   contents: read
