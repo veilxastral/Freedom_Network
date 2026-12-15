@@ -12,7 +12,7 @@ use crate::security::{
 use crate::passkey::{ChallengeBook, Purpose, RelyingParty};
 use crate::link::{LinkBook, PollState};
 use crate::store::{
-    AccountStore, AdSettingsUpdate, AppControlUpdate, PasskeyRecord, SUPERADMIN_EMAIL, UserRecord,
+    AccountStore, AdSettingsUpdate, AppControlUpdate, GiftNotice, PasskeyRecord, SUPERADMIN_EMAIL, UserRecord,
     family_tag, now_unix,
 };
 use crate::xray::XrayState;
@@ -519,6 +519,11 @@ fn build_user_profile_json(user: &UserRecord, ctx: &ApiContext) -> serde_json::V
         "is_superadmin": user.is_superadmin,
         "banned": user.banned,
         "ban_reason": user.ban_reason,
+        "banned_at": user.banned_at,
+        // A plan the admin gave by hand in the last 30 days; the app shows it once.
+        "gift": user.gift.as_ref().filter(|g| now.saturating_sub(g.at) < 30 * 86_400).map(|g| serde_json::json!({
+            "tier": g.tier, "days": g.days, "lifetime": g.lifetime, "at": g.at,
+        })),
         "username": user.username,
         "totp_enabled": user.totp_enabled,
         "passkeys": user.passkeys.len(),
@@ -2090,13 +2095,30 @@ fn handle_admin_grant_plan(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiConte
         now_unix() + r.days.clamp(1, 3650) * 86_400
     };
     match ctx.store.set_subscription(target.id, tier, expires, None) {
-        Ok(u) => write_json(
+        Ok(u) => {
+            let u = note_gift(ctx, u, tier, r.days.clamp(1, 3650), false);
+            write_json(
             stream,
             200,
             &serde_json::json!({ "ok": true, "user": build_user_profile_json(&u, ctx) }),
-        ),
+            )
+        }
         Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
     }
+}
+
+/// Keeps a note of a plan the admin gave, so its owner sees it once in the app.
+fn note_gift(ctx: &ApiContext, u: UserRecord, tier: SubscriptionTier, days: u64, lifetime: bool) -> UserRecord {
+    let notice = (tier != SubscriptionTier::Free).then(|| GiftNotice {
+        tier: tier.as_str().to_owned(),
+        days: if lifetime { 0 } else { days },
+        lifetime,
+        at: now_unix(),
+    });
+    if ctx.store.set_gift_notice(u.id, notice).is_err() {
+        return u;
+    }
+    ctx.store.find_by_id(u.id).unwrap_or(u)
 }
 
 #[derive(Deserialize)]
@@ -2364,8 +2386,17 @@ fn handle_link_approve(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContext) 
         write_json(stream, 400, &serde_json::json!({ "error": "Geçersiz JSON" }));
         return;
     };
-    // The computer may administer only when this phone's own session may.
+    // Signing a computer in with a code is for the admin account only, from its own
+    // Google-signed admin session; anyone else is refused here, not just hidden in the app.
     let admin = is_panel_owner(&user) && !fam.is_empty() && ctx.store.family_is_admin(user.id, &fam);
+    if !admin {
+        write_json(
+            stream,
+            403,
+            &serde_json::json!({ "error": "Bilgisayarda kodla oturum açma yalnızca yönetici hesabında açık" }),
+        );
+        return;
+    }
     match ctx.links.approve(&r.code, user.id, admin, r.confirm, now_unix()) {
         Ok((device_name, left)) => write_json(
             stream,
@@ -2557,7 +2588,10 @@ fn handle_admin_user_plan(req: &HttpReq, stream: &mut TcpStream, ctx: &ApiContex
         now_unix() + r.days.clamp(1, 3650) * 86_400
     };
     match ctx.store.admin_set_plan(r.id, tier, expires) {
-        Ok(u) => write_admin_user(stream, &u, ctx),
+        Ok(u) => {
+            let u = note_gift(ctx, u, tier, r.days.clamp(1, 3650), r.lifetime);
+            write_admin_user(stream, &u, ctx)
+        }
         Err(e) => write_json(stream, 400, &serde_json::json!({ "error": e })),
     }
 }

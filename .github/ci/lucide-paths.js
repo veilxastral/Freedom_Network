@@ -6,7 +6,7 @@ const dir = process.argv[2];
 const num = (v) => parseFloat(v || "0");
 const attrs = (tag) => {
   const o = {};
-  for (const m of tag.matchAll(/([a-zA-Z-]+)="([^"]*)"/g)) o[m[1]] = m[2];
+  for (const m of tag.matchAll(/([a-zA-Z0-9-]+)="([^"]*)"/g)) o[m[1]] = m[2];
   return o;
 };
 const f = (n) => +n.toFixed(3);

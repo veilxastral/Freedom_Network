@@ -224,6 +224,21 @@ internal fun SecurityDevicesPage(
                     null
                 },
             )
+            // Only the admin account signs computers in with a code (the server checks it too).
+            if (profile?.isSuperadmin == true) {
+                FDivider(60.dp)
+                FRow(
+                    title = stringResource(R.string.ui_link_computer),
+                    subtitle = stringResource(R.string.ui_link_computer_sub),
+                    icon = "apps",
+                    enabled = usable,
+                    onClick = if (usable) {
+                        { dialog = SecurityDialog.LINK_COMPUTER }
+                    } else {
+                        null
+                    },
+                )
+            }
         }
 
         val keys = passkeys

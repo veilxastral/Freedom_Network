@@ -283,8 +283,22 @@ pub struct UserRecord {
     /// Passkeys (WebAuthn) this account signs in with; see `passkey.rs`.
     #[serde(default)]
     pub passkeys: Vec<PasskeyRecord>,
+    /// The last plan the admin gave this account, shown to its owner once as a full-screen note.
+    #[serde(default)]
+    pub gift: Option<GiftNotice>,
     pub created_at: u64,
     pub updated_at: u64,
+}
+
+/// A plan the admin gave by hand (not a purchase).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GiftNotice {
+    pub tier: String,
+    /// 0 with `lifetime`.
+    pub days: u64,
+    #[serde(default)]
+    pub lifetime: bool,
+    pub at: u64,
 }
 
 /// One passkey. Only the public half is kept; nothing here is secret.
@@ -1353,6 +1367,17 @@ impl AccountStore {
         drop(st);
         self.sync_user_sid(&updated);
         Ok((updated, left.saturating_sub(1)))
+    }
+
+    /// Records a plan the admin gave by hand, for the owner's one-time note in the app.
+    pub fn set_gift_notice(&self, user_id: i64, notice: Option<GiftNotice>) -> Result<(), String> {
+        let mut st = self.data.write().unwrap_or_else(|e| e.into_inner());
+        let Some(u) = st.users.iter_mut().find(|u| u.id == user_id) else {
+            return Err("Kullanıcı bulunamadı".to_owned());
+        };
+        u.gift = notice;
+        u.updated_at = now_unix();
+        self.persist_locked(&st).map_err(|e| e.to_string())
     }
 
     pub fn set_admin_by_email(&self, email: &str, is_admin: bool) -> Result<UserRecord, String> {

@@ -136,6 +136,13 @@ data class CloudProfile(
     val banReason: String = "",
     val username: String = "",
     val totpEnabled: Boolean = false,
+    /** When the admin banned this account (unix seconds; 0 = not known). */
+    val bannedAt: Long = 0L,
+    /** A plan the admin gave by hand in the last 30 days (empty tier = none). */
+    val giftTier: String = "",
+    val giftDays: Long = 0L,
+    val giftLifetime: Boolean = false,
+    val giftAt: Long = 0L,
 ) {
     val isPaid: Boolean get() = isSuperadmin || tier == "pro" || tier == "max"
     val displayPlan: String
@@ -253,6 +260,11 @@ object FreedomCloudApi {
         banReason = obj.optString("ban_reason", ""),
         username = if (obj.isNull("username")) "" else obj.optString("username", ""),
         totpEnabled = obj.optBoolean("totp_enabled", false),
+        bannedAt = obj.optLong("banned_at", 0L),
+        giftTier = obj.optJSONObject("gift")?.optString("tier", "").orEmpty(),
+        giftDays = obj.optJSONObject("gift")?.optLong("days", 0L) ?: 0L,
+        giftLifetime = obj.optJSONObject("gift")?.optBoolean("lifetime", false) ?: false,
+        giftAt = obj.optJSONObject("gift")?.optLong("at", 0L) ?: 0L,
     )
 
     private fun parseAuthResult(json: JSONObject): CloudAuthResult = CloudAuthResult(

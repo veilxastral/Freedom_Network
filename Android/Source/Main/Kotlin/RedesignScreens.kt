@@ -108,6 +108,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -780,6 +781,7 @@ private fun MainShell(
                 ) { target -> subpageContent(target) }
             }
         }
+        AdminNoticeOverlay(profile)
     }
 }
 
@@ -2436,6 +2438,23 @@ internal fun ConfirmDialog(
 
 private data class LauncherApp(val packageName: String, val label: String)
 
+/** App icons for the app picker, as small bitmaps, kept while the app runs (about 30 KB each). */
+private object AppIconCache {
+    private val cache = android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(300)
+
+    fun get(pkg: String): androidx.compose.ui.graphics.ImageBitmap? = cache.get(pkg)
+
+    fun load(context: android.content.Context, pkg: String): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
+        val px = (36 * context.resources.displayMetrics.density).toInt().coerceIn(48, 144)
+        val d = context.packageManager.getApplicationIcon(pkg)
+        val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        d.setBounds(0, 0, px, px)
+        d.draw(canvas)
+        bmp.asImageBitmap().also { cache.put(pkg, it) }
+    }.getOrNull()
+}
+
 @Composable
 private fun ExcludeAppsPage(
     excluded: List<String>,
@@ -2558,19 +2577,33 @@ private fun AppRow(app: LauncherApp, checked: Boolean, onToggle: () -> Unit, mod
             .padding(horizontal = 24.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val context = LocalContext.current
+        // The app's own icon, drawn once off the main thread and kept for the next scroll.
+        val icon by androidx.compose.runtime.produceState(AppIconCache.get(app.packageName), app.packageName) {
+            if (value == null) value = withContext(Dispatchers.IO) { AppIconCache.load(context, app.packageName) }
+        }
         Box(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(p.surface2),
+                .background(if (icon == null) p.surface2 else androidx.compose.ui.graphics.Color.Transparent),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = app.label.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-                color = p.text,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
+            val bmp = icon
+            if (bmp != null) {
+                androidx.compose.foundation.Image(
+                    bitmap = bmp,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                )
+            } else {
+                Text(
+                    text = app.label.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                    color = p.text,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
