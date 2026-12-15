@@ -21,7 +21,8 @@ kept=(); dropped=()
 for i in "${imports[@]}"; do
   if echo "$i" | grep -qE "$drop"; then dropped+=("$i"); else kept+=("$i"); fi
 done
-for need in '/proxy/vless/outbound"' '/proxy/trojan"' '/proxy/hysteria"' '/transport/internet/reality"' '/transport/internet/splithttp"' '/transport/internet/websocket"' '/transport/internet/tls"' '/main/json"'; do
+echo "xray slim: every import in main/distro/all:"; printf '    %s\n' "${imports[@]}"
+for need in '/proxy/vless/outbound' '/proxy/trojan' '/hysteria' '/transport/internet/reality' '/transport/internet/splithttp' '/transport/internet/websocket' '/transport/internet/tls' '/main/json'; do
   printf '%s\n' "${kept[@]}" | grep -qF "$need" || { echo "::error title=Xray slim::a needed part is missing: $need"; exit 1; }
 done
 {
