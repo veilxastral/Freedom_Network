@@ -59,6 +59,8 @@ jobs:
       - name: Build Xray bridge (fxcore.aar)
         id: xray
         continue-on-error: true
+        env:
+          XRAY_COMPARE: "1"
         run: .github/ci/run.sh .github/ci/xray.sh
 
       - name: Set up Gradle

@@ -23,3 +23,4 @@ Native/target/
 *.iml
 .DS_Store
 Android/libs/
+Native/XrayMobile/xray_features.go

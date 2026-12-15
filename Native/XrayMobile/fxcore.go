@@ -20,9 +20,8 @@ import (
 
 	"github.com/xtls/xray-core/core"
 	"github.com/xtls/xray-core/transport/internet"
-
-	// Registers every protocol, transport and the JSON config loader.
-	_ "github.com/xtls/xray-core/main/distro/all"
+	// The protocols, transports and JSON loader the app uses are registered in
+	// xray_features.go, which .github/ci/xray-slim.sh writes before each build.
 )
 
 // Protector is implemented on the Kotlin side with VpnService.protect(fd).

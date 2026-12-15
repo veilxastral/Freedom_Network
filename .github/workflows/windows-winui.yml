@@ -102,8 +102,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Push-Location $src
           $commit = git rev-parse HEAD
+          # The full Xray once, only to report the size difference.
+          $full = Join-Path $env:RUNNER_TEMP "xray-full.exe"
+          go build -trimpath -ldflags "-s -w -buildid=" -o $full ./main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Only the parts the app uses (see .github/ci/xray-slim.sh); the app's own config
+          # check further down runs every kind of route through this xray.exe.
+          bash "$env:GITHUB_WORKSPACE/.github/ci/xray-slim.sh" "." "main/distro/all/all.go" "all"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           go build -trimpath -ldflags "-s -w -buildid=" -o (Join-Path $out "xray.exe") ./main
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $a = (Get-Item $full).Length; $b = (Get-Item (Join-Path $out "xray.exe")).Length
+          "::notice title=Xray size (Windows xray.exe)::full $([int]($a/1KB)) KB -> trimmed $([int]($b/1KB)) KB ($([int](100*($a-$b)/$a))% smaller)"
           Copy-Item LICENSE (Join-Path $out "LICENSE-Xray.txt")
           # The split-ClientHello settings the app writes must match this Xray's field names.
           $frag = Get-ChildItem -Recurse -Include *.go infra/conf, transport/internet/finalmask -ErrorAction SilentlyContinue |
