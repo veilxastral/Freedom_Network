@@ -1,0 +1,149 @@
+# A real connection test of the Windows app against the Freedom Network server.
+#
+# The runner asks the server for a sign-in code (the same "link a computer" flow the app uses)
+# and shows it at the top of the run page. Type that code in the phone app under
+# Hesap > Bilgisayar bağla; codes last 5 minutes and a new one comes until 45 minutes have passed.
+# Once approved, the runner takes this device's tunnel links, starts every Xray route on its own,
+# opens a few sites through it, then tries the app's own way in (proxy mode and VPN/TUN mode), and
+# signs the runner's session out at the end.
+#
+# This repository is public, so its logs are too: tokens and links are masked and never written
+# to a file that leaves the runner, and the report holds only route names, ports and results.
+name: Windows route test (real server)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: "Windows app build to test (run id; empty = newest successful build on main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: windows-route-test
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Find the app build
+        id: find
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: |
+          $id = $env:BUILD_RUN
+          if (-not $id) {
+            $id = gh run list -R $env:GITHUB_REPOSITORY -w "Windows app (WinUI 3)" -b main -s success -L 1 --json databaseId -q '.[0].databaseId'
+          }
+          if (-not $id) { Write-Error "no successful Windows app build found"; exit 1 }
+          "testing the app from build run $id"
+          "run=$id" >> $env:GITHUB_OUTPUT
+
+      - name: Download the app
+        uses: actions/download-artifact@v4
+        with:
+          name: FreedomNetwork-Windows-x64
+          run-id: ${{ steps.find.outputs.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/art
+
+      - name: Unpack
+        shell: pwsh
+        run: |
+          Expand-Archive "$env:RUNNER_TEMP/art/FreedomNetwork-Windows-x64.zip" "$env:RUNNER_TEMP/app"
+          if (-not (Test-Path "$env:RUNNER_TEMP/app/xray/xray.exe")) { Write-Error "xray.exe missing from the build"; exit 1 }
+
+      - name: Sign in with a phone code, then test every route
+        shell: pwsh
+        timeout-minutes: 85
+        run: |
+          $ErrorActionPreference = "Stop"
+          $api = "https://freedom.eaquel.blahaj.tr"
+          function Call([string]$path, $body, [string]$token) {
+            $h = @{}
+            if ($token) { $h["Authorization"] = "Bearer $token" }
+            try {
+              $r = Invoke-WebRequest -Uri ($api + $path) -Method Post -Headers $h -ContentType "application/json" `
+                     -Body ($body | ConvertTo-Json -Compress) -SkipHttpErrorCheck -TimeoutSec 25
+              $b = $null
+              try { $b = $r.Content | ConvertFrom-Json } catch { }
+              return [pscustomobject]@{ Status = [int]$r.StatusCode; Body = $b }
+            } catch {
+              return [pscustomobject]@{ Status = 0; Body = $null }
+            }
+          }
+
+          $access = $null; $refresh = $null
+          $links = Join-Path $env:RUNNER_TEMP "links.txt"
+          $report = Join-Path $env:RUNNER_TEMP "route-report.txt"
+          try {
+            $deadline = (Get-Date).AddMinutes(45)
+            while (-not $access -and (Get-Date) -lt $deadline) {
+              $s = Call "/v1/auth/link/start" @{ device_name = "GitHub test runner (Windows)"; device_key = "" } $null
+              if ($s.Status -ne 200 -or -not $s.Body.poll) { "no code from the server (HTTP $($s.Status)), trying again"; Start-Sleep 15; continue }
+              $poll = [string]$s.Body.poll
+              "::add-mask::$poll"
+              $code = [string]$s.Body.code
+              "::notice title=Telefon kodu::Freedom Network uygulamasında Hesap > Bilgisayar bağla ekranına yaz: $code (5 dakika geçerli)"
+              "PHONE CODE: $code"
+              $until = (Get-Date).AddSeconds(295)
+              while ((Get-Date) -lt $until) {
+                Start-Sleep 3
+                $p = Call "/v1/auth/link/poll" @{ poll = $poll } $null
+                if ($p.Status -eq 202 -or $p.Status -eq 0) { continue }
+                if ($p.Status -eq 200 -and $p.Body.access_token) {
+                  $access = [string]$p.Body.access_token
+                  $refresh = [string]$p.Body.refresh_token
+                  "::add-mask::$access"
+                  "::add-mask::$refresh"
+                  break
+                }
+                "code ended (HTTP $($p.Status))"
+                break
+              }
+            }
+            if (-not $access) { Write-Error "nobody approved a code within 45 minutes"; exit 1 }
+            "signed in"
+
+            $uris = @()
+            for ($i = 0; $i -lt 6 -and $uris.Count -eq 0; $i++) {
+              $prov = Call "/v1/tunnel/provision" @{} $access
+              if ($prov.Status -eq 200 -and $prov.Body.xray_uris) { $uris = @($prov.Body.xray_uris) }
+              else { "no tunnel links yet (HTTP $($prov.Status)), waiting"; Start-Sleep 15 }
+            }
+            foreach ($u in $uris) {
+              "::add-mask::$u"
+              $m = [regex]::Match($u, '^\w+://([^@]+)@')
+              if ($m.Success) { "::add-mask::$($m.Groups[1].Value)"; "::add-mask::$([uri]::UnescapeDataString($m.Groups[1].Value))" }
+              foreach ($q in [regex]::Matches($u, '[?&][^=]+=([^&#]{8,})')) { "::add-mask::$($q.Groups[1].Value)"; "::add-mask::$([uri]::UnescapeDataString($q.Groups[1].Value))" }
+            }
+            if ($uris.Count -eq 0) { Write-Error "the server gave this session no Xray links (is the account Pro, and is Xray installed on the server?)"; exit 1 }
+            "tunnel links: $($uris.Count)"
+            [IO.File]::WriteAllLines($links, [string[]]$uris)
+
+            # The server adds a new device to Xray's client list through a sync unit; give it time.
+            Start-Sleep 45
+
+            $exe = Join-Path $env:RUNNER_TEMP "app/FreedomNetwork.exe"
+            $proc = Start-Process $exe -ArgumentList "--route-test", "`"$links`"", "`"$report`"" -PassThru
+            if (-not $proc.WaitForExit(75 * 60 * 1000)) { $proc.Kill(); Write-Error "the route test did not finish" }
+            if (-not (Test-Path $report)) { Write-Error "no route report"; exit 1 }
+            "================ ROUTE REPORT ================"
+            Get-Content $report
+            "=============================================="
+          }
+          finally {
+            if (Test-Path $links) { Remove-Item $links -Force }
+            if ($refresh) {
+              $o = Call "/v1/auth/logout" @{ refresh_token = $refresh } $null
+              "runner session signed out (HTTP $($o.Status))"
+            }
+          }

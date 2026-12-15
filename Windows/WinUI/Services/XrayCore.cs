@@ -28,7 +28,7 @@ namespace FreedomNetwork.Services;
 /// When the network makes every connection go through a proxy of its own (common in schools),
 /// the links reach the server through that proxy.
 /// </summary>
-internal static class XrayCore
+internal static partial class XrayCore
 {
     private const string ProbeUrl = "https://www.gstatic.com/generate_204";
 

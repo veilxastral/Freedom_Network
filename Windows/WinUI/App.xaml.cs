@@ -73,6 +73,15 @@ public partial class App : Application
             return;
         }
 
+        // CI: a real connection test of every route against the server (see Services/RouteTest.cs).
+        var rt = Array.FindIndex(argv2, a => a.Equals("--route-test", StringComparison.OrdinalIgnoreCase));
+        if (rt >= 0 && rt + 2 < argv2.Length)
+        {
+            Services.XrayCore.RouteTest(argv2[rt + 1], argv2[rt + 2]);
+            Exit();
+            return;
+        }
+
         // One copy at a time: two engines would fight over Windows' proxy setting.
         _running = new Mutex(true, RunningMutexName, out var first);
         if (!first)
