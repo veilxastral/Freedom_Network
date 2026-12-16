@@ -21,6 +21,7 @@ public sealed partial class ShieldPage : Page
         NetReportSwitch.IsOn = s.NetReport;
         _loading = false;
         UpdateSummary();
+        AdminButton.Visibility = Diagnostics.IsAdmin() ? Visibility.Collapsed : Visibility.Visible;
 
         // The threat list may land while the page is open, so refresh its count now and then.
         var timer = DispatcherQueue.CreateTimer();
@@ -32,6 +33,73 @@ public sealed partial class ShieldPage : Page
             timer.Stop();
             if (Resources["Glow"] is Storyboard sb) sb.Stop();
         };
+    }
+
+    private bool _diagRunning;
+
+    /// <summary>Runs the network checks, then copies the cleaned report and saves it on the desktop.</summary>
+    private async void OnDiagClick(object sender, RoutedEventArgs e)
+    {
+        if (_diagRunning) return;
+        _diagRunning = true;
+        DiagButton.IsEnabled = false;
+        DiagRing.Visibility = Visibility.Visible;
+        DiagRing.IsActive = true;
+        DiagStatus.Visibility = Visibility.Visible;
+        DiagStatus.Text = Loc.Get("DiagRunning");
+        try
+        {
+            var report = await Diagnostics.RunAsync();
+            var path = "";
+            try { path = Diagnostics.SaveToDesktop(report); }
+            catch (Exception ex) { Log.Write("diagnostics: not saved: " + ex.Message); }
+            var copied = false;
+            try
+            {
+                var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                pkg.SetText(report);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
+                Windows.ApplicationModel.DataTransfer.Clipboard.Flush();
+                copied = true;
+            }
+            catch (Exception ex) { Log.Write("diagnostics: not copied: " + ex.Message); }
+            DiagStatus.Text = (copied ? Loc.Get("DiagCopied") : Loc.Get("DiagNotCopied"))
+                              + (path.Length > 0 ? " " + Loc.Get("DiagSaved") + " " + System.IO.Path.GetFileName(path) : "");
+        }
+        catch (Exception ex)
+        {
+            Log.Write("diagnostics failed: " + ex);
+            DiagStatus.Text = Loc.Get("DiagFailed");
+        }
+        finally
+        {
+            DiagRing.IsActive = false;
+            DiagRing.Visibility = Visibility.Collapsed;
+            DiagButton.IsEnabled = true;
+            _diagRunning = false;
+        }
+    }
+
+    /// <summary>Opens the app again with administrator rights (Windows asks first), then closes this copy.</summary>
+    private void OnAdminClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var exe = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(exe)) return;
+            var psi = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas", Arguments = "--restarted --page shield" };
+            ConnectionService.StopNow();
+            System.Diagnostics.Process.Start(psi);
+            Application.Current.Exit();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // The person said no in Windows' prompt: stay as we are.
+        }
+        catch (Exception ex)
+        {
+            Log.Write("run as administrator failed: " + ex.Message);
+        }
     }
 
     private void OnToggled(object sender, RoutedEventArgs e)

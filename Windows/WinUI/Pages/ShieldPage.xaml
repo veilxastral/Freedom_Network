@@ -183,6 +183,38 @@
             </Border>
 
             <TextBlock x:Uid="ShieldNote" Style="{StaticResource FnRowSub}" Foreground="{ThemeResource FnText3}" Margin="6,8,6,0" />
+
+            <TextBlock x:Uid="SectionDiag" Style="{StaticResource FnSectionTitle}" Margin="6,18,0,0" />
+            <Border Style="{StaticResource FnToggleCard}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource FnIconChip}">
+                            <FontIcon Glyph="&#xE9D9;" FontSize="17" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Uid="Diag" Style="{StaticResource FnRowTitle}" />
+                            <TextBlock x:Uid="DiagSub" Style="{StaticResource FnRowSub}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <Button x:Name="DiagButton" Style="{StaticResource FnPrimaryButton}" Click="OnDiagClick">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <ProgressRing x:Name="DiagRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" Foreground="#FF04150D" />
+                            <TextBlock x:Uid="DiagButtonText" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="AdminButton" Style="{StaticResource FnGlassButton}" Click="OnAdminClick" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE7EF;" FontSize="15" />
+                            <TextBlock x:Uid="RunAsAdmin" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="DiagStatus" Style="{StaticResource FnRowSub}" TextWrapping="Wrap" Visibility="Collapsed" IsTextSelectionEnabled="True" />
+                </StackPanel>
+            </Border>
         </StackPanel>
         </Grid>
     </ScrollViewer>

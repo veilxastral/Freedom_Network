@@ -240,6 +240,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -5441,6 +5442,11 @@ class FreedomVpnService : VpnService() {
     private val physicalTracker = PhysicalNetworkTracker()
     private val running = AtomicBoolean(false)
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    // Starts and stops run one after another on this thread, never side by side.
+    private val lifecycle = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "freedom-vpn-lifecycle").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+    private val generation = java.util.concurrent.atomic.AtomicInteger(0)
     private var metricsJob: Job? = null
     private var networkChangeJob: Job? = null
 
@@ -5458,8 +5464,17 @@ class FreedomVpnService : VpnService() {
         val action = intent?.action
         CrashLogger.log("FreedomVpnService", "onStartCommand (action=$action)")
         if (action == ACTION_STOP) {
-            stopTunnel()
-            stopSelf()
+            // The screen shows "off" at once; the slow part (closing Xray, the TUN and the engine)
+            // runs in order on the lifecycle thread, so the main thread never waits and a start
+            // that is still going is called off instead of finishing first.
+            val gen = generation.incrementAndGet()
+            running.set(false)
+            XrayEngine.cancel()
+            VpnStateHolder.resetIdle()
+            serviceScope.launch(lifecycle) {
+                stopTunnel()
+                if (generation.get() == gen) stopSelf()
+            }
             return START_NOT_STICKY
         }
         if (action == ACTION_UPDATE_SETTINGS) {
@@ -5472,11 +5487,13 @@ class FreedomVpnService : VpnService() {
             return START_STICKY
         }
         if (running.compareAndSet(false, true)) {
+            val gen = generation.incrementAndGet()
             VpnStateHolder.update {
                 it.copy(state = VpnState.CONNECTING, failClosedMessage = null)
             }
-            serviceScope.launch {
+            serviceScope.launch(lifecycle) {
                 val settings = SecureSettingsStore.flow(applicationContext).first()
+                if (generation.get() != gen || !running.get()) return@launch
                 startTunnel(settings)
             }
         }
@@ -5950,7 +5967,14 @@ class FreedomVpnService : VpnService() {
 
         // After startForeground (it can take a few seconds) and before the TUN exists, so its
         // first probe goes straight out. The Rust config below then picks the local relay.
+        val startGen = generation.get()
+        val startClock = android.os.SystemClock.elapsedRealtime()
         refreshXrayTransport(settings)
+        CrashLogger.log("FreedomVpnService", "adım: Xray hazırlığı ${android.os.SystemClock.elapsedRealtime() - startClock} ms")
+        if (generation.get() != startGen || !running.get()) {
+            CrashLogger.log("FreedomVpnService", "başlatma iptal edildi (kapatıldı)")
+            return
+        }
 
         try {
             val cm = getSystemService(ConnectivityManager::class.java)
@@ -6317,7 +6341,8 @@ class FreedomVpnService : VpnService() {
         AndroidDohClient.resetPool()
         runCatching { tun?.close() }
         tun = null
-        VpnStateHolder.resetIdle()
+        // A new start may already be under way (quick off-and-on): leave its "connecting" alone.
+        if (!running.get()) VpnStateHolder.resetIdle()
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
     }
 
@@ -6329,8 +6354,12 @@ class FreedomVpnService : VpnService() {
 
     override fun onDestroy() {
         CrashLogger.log("FreedomVpnService", "onDestroy")
+        generation.incrementAndGet()
+        running.set(false)
+        XrayEngine.cancel()
         stopTunnel()
         serviceScope.cancel()
+        runCatching { lifecycle.close() }
         super.onDestroy()
     }
 

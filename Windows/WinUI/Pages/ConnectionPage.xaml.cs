@@ -47,15 +47,16 @@ public sealed partial class ConnectionPage : Page
 
     private async void OnPowerClick(object sender, RoutedEventArgs e)
     {
-        if (ConnectionService.Working) return;
         Notice.IsOpen = false;
 
-        if (ConnectionService.Current.IsRunning)
+        // Pressing again while it connects calls the connect off right away.
+        if (ConnectionService.Connecting || (!ConnectionService.Working && ConnectionService.Current.IsRunning))
         {
             await ConnectionService.DisconnectAsync();
             return;
         }
 
+        if (ConnectionService.Working) return;
         var problem = await ConnectionService.ConnectAsync();
         switch (problem)
         {
@@ -134,10 +135,10 @@ public sealed partial class ConnectionPage : Page
         PowerIcon.Foreground = on ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x04, 0x15, 0x0D)) : Brush("FnText");
         Halo.Opacity = on ? 1 : 0;
         Arc.Opacity = on || state == "connecting" ? 1 : 0;
-        PowerButton.IsEnabled = !working;
+        PowerButton.IsEnabled = !working || ConnectionService.Connecting;
         ModeBypass.IsEnabled = ModeVpn.IsEnabled = !s.IsRunning && !working;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(
-            PowerButton, Loc.Get(s.IsRunning ? "PowerDisconnect" : "PowerConnect"));
+            PowerButton, Loc.Get(s.IsRunning || ConnectionService.Connecting ? "PowerDisconnect" : "PowerConnect"));
 
         Breathing(state == "connecting");
         SetMotion(state);

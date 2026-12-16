@@ -117,6 +117,34 @@ internal static partial class XrayCore
             if (!TunReady) Add("APP tun: skipped (wintun.dll missing)");
             else if (!admin) Add("APP tun: skipped (not administrator)");
             else AppMode(uris, true, directIp, Add);
+
+            // 4) the diagnostics report: it must finish, and nothing secret may be left in it
+            var dwatch = Stopwatch.StartNew();
+            var report = Task.Run(() => Diagnostics.RunAsync()).GetAwaiter().GetResult();
+            var leaks = new List<string>();
+            foreach (var l in links)
+            {
+                if (report.Contains(l.Host, StringComparison.OrdinalIgnoreCase)) leaks.Add("server name");
+                try
+                {
+                    var secret = Uri.UnescapeDataString(new Uri(l.Uri).UserInfo);
+                    if (secret.Length > 0 && report.Contains(secret)) leaks.Add("link secret");
+                }
+                catch { }
+            }
+            foreach (var bad in new[] { "vless://", "trojan://", "hysteria2://", "pbk=", "sid=" })
+                if (report.Contains(bad, StringComparison.OrdinalIgnoreCase)) leaks.Add(bad);
+            var rlines = report.Split('\n');
+            Add($"DIAG {(leaks.Count == 0 ? "OK  " : "LEAK")}: {rlines.Length} lines in {dwatch.ElapsedMilliseconds} ms"
+                + (leaks.Count > 0 ? ", found: " + string.Join(", ", leaks.Distinct()) : ", nothing secret left"));
+            // The parts about public sites only, so the report's shape can be checked here.
+            var inSites = false;
+            foreach (var rl in rlines)
+            {
+                var t = rl.TrimEnd('\r');
+                if (t.StartsWith("== ", StringComparison.Ordinal)) inSites = t.StartsWith("== sites", StringComparison.Ordinal) || t.StartsWith("== ports", StringComparison.Ordinal) || t.StartsWith("== UDP", StringComparison.Ordinal);
+                if (inSites && leaks.Count == 0) Add("    " + t);
+            }
         }
         catch (Exception e)
         {
@@ -140,13 +168,38 @@ internal static partial class XrayCore
             Stop();
             return;
         }
+        var upMs = watch.ElapsedMilliseconds;
         var actual = TunMode ? "tun" : "proxy";
         // In TUN mode the whole machine goes through the tunnel, so no proxy is set on the client.
         var (sites, exitOk, mbps) = UseRoute(TunMode ? (int?)null : HttpPort, directIp);
         var good = sites.Count(s => s.Ok);
-        add($"APP {mode} {(good == Sites.Length && exitOk ? "OK  " : "PART")}: ran as {actual}, first route {FirstRoute}, up in {watch.ElapsedMilliseconds} ms, "
+        add($"APP {mode} {(good == Sites.Length && exitOk ? "OK  " : "PART")}: ran as {actual}, first route {FirstRoute}, up in {upMs} ms, "
             + $"sites {good}/{Sites.Length} ({string.Join(", ", sites.Select(s => $"{s.Name} {(s.Ok ? s.Ms + "ms" : "fail")}"))}), "
             + $"exit through server {(exitOk ? "yes" : "no")}, download {(mbps > 0 ? mbps.ToString("0.0", CultureInfo.InvariantCulture) + " Mbit/s" : "fail")}");
+        add($"    steps: {Steps}");
+        Stop();
+        Thread.Sleep(1500);
+
+        // Turning it off and on again on the same network: the saved network check makes this quick.
+        var again = Stopwatch.StartNew();
+        var back = Start(uris, tun);
+        add($"APP {mode} reconnect {(back ? "OK  " : "FAIL")}: up in {again.ElapsedMilliseconds} ms ({Steps})");
+        Stop();
+
+        // Quick toggling: start, call it off almost at once, five times, then a normal start.
+        var toggle = Stopwatch.StartNew();
+        for (var i = 0; i < 5; i++)
+        {
+            var t = new Thread(() => Start(uris, tun)) { IsBackground = true };
+            t.Start();
+            Thread.Sleep(150 + i * 120);
+            var off = Stopwatch.StartNew();
+            Stop();
+            var joined = t.Join(15000);
+            add($"    toggle {i + 1}: stop took {off.ElapsedMilliseconds} ms, start ended {(joined ? "yes" : "NO")}, running after {(IsRunning ? "YES" : "no")}");
+        }
+        var last = Start(uris, tun);
+        add($"APP {mode} toggle {(last && IsRunning ? "OK  " : "FAIL")}: 5 quick on-off, then up in {toggle.ElapsedMilliseconds} ms total ({Steps})");
         Stop();
         Thread.Sleep(1500);
     }

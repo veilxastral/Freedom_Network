@@ -84,6 +84,12 @@ public partial class App : Application
 
         // One copy at a time: two engines would fight over Windows' proxy setting.
         _running = new Mutex(true, RunningMutexName, out var first);
+        if (!first && argv2.Any(a => a.Equals("--restarted", StringComparison.OrdinalIgnoreCase)))
+        {
+            // Opened again as administrator: the copy before it is closing, so wait for it.
+            try { first = _running.WaitOne(TimeSpan.FromSeconds(15)); }
+            catch (AbandonedMutexException) { first = true; }
+        }
         if (!first)
         {
             BringExistingToFront();

@@ -58,7 +58,16 @@ object XrayEngine {
     // setting updates don't each pay for a full probe.
     private var failedFor: List<String> = emptyList()
     private var failedAt: Long = 0L
-    private const val RETRY_AFTER_MS = 90_000L
+    // A quick off-and-on must be able to try again; this only stops a tight loop of failures.
+    private const val RETRY_AFTER_MS = 5_000L
+
+    /** Raised by [cancel]: a start that sees it change stops at its next step. */
+    private val epoch = java.util.concurrent.atomic.AtomicInteger(0)
+
+    /** Calls off a start in progress without waiting for it (the turn-off button must never wait). */
+    fun cancel() {
+        epoch.incrementAndGet()
+    }
 
     /** Last state, for logs and the route label. */
     @Volatile
@@ -87,7 +96,12 @@ object XrayEngine {
         guard: NetProbe.Guard? = null,
     ): String? {
         val clean = uris.map { it.trim() }.filter { it.isNotEmpty() }
+        val my = epoch.get()
         synchronized(lock) {
+            if (epoch.get() != my) {
+                lastStatus = "called off"
+                return null
+            }
             if (clean.isEmpty()) {
                 stopLocked()
                 lastStatus = "no links"
@@ -111,6 +125,12 @@ object XrayEngine {
             // Look at the network first, then keep and order the routes it can carry.
             val links = NetProbe.parseLinks(clean)
             val net = cachedProbe(context, clean, links, guard)
+            CrashLogger.log(TAG, "adım: ağ kontrolü ${android.os.SystemClock.elapsedRealtime() - startedAt} ms")
+            if (epoch.get() != my) {
+                failedFor = emptyList()
+                lastStatus = "called off"
+                return null
+            }
             lastProbe = net
             val outbounds = ArrayList<JSONObject>()
             for (p in net.plan) {
@@ -173,13 +193,21 @@ object XrayEngine {
                 return null
             }
             val relay = "socks5://$user:$pass@127.0.0.1:$port"
-            if (!probe(port, user, pass)) {
+            CrashLogger.log(TAG, "adım: Xray açıldı ${android.os.SystemClock.elapsedRealtime() - startedAt} ms")
+            if (epoch.get() != my) {
+                stopLocked()
+                failedFor = emptyList()
+                lastStatus = "called off"
+                return null
+            }
+            if (!probe(port, user, pass) || epoch.get() != my) {
                 CrashLogger.log(TAG, "Xray ilk sağlık denemesi başarısız; freedom:// kullanılacak")
                 stopLocked()
                 lastStatus = "probe failed"
                 return null
             }
             lastConnectMs = (android.os.SystemClock.elapsedRealtime() - startedAt).toInt()
+            CrashLogger.log(TAG, "adım: ilk cevap $lastConnectMs ms")
             localRelayUri = relay
             runningFor = clean
             failedFor = emptyList()

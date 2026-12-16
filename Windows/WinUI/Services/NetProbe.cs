@@ -30,6 +30,10 @@ internal static class NetProbe
         public bool DnsSystemOk;
         public bool DnsDohOk;
         public bool DnsPoisoned;
+        /// <summary>The server name the DNS check asked about, and what each resolver answered.</summary>
+        public string DnsHost = "";
+        public List<string> SystemIps = new();
+        public List<string> DohIps = new();
         public List<PortResult> Ports = new();
         public NetGuard.TlsView? Tls;
         public int TlsMs;
@@ -226,6 +230,7 @@ internal static class NetProbe
     private static void CheckDns(string host, Result r)
     {
         if (host.Length == 0) return;
+        r.DnsHost = host;
         var sys = new HashSet<string>();
         try
         {
@@ -234,6 +239,7 @@ internal static class NetProbe
         }
         catch { }
         r.DnsSystemOk = sys.Count > 0;
+        r.SystemIps = sys.ToList();
 
         var doh = new HashSet<string>();
         foreach (var url in new[]
@@ -258,6 +264,7 @@ internal static class NetProbe
             catch { }
         }
         r.DnsDohOk = doh.Count > 0;
+        r.DohIps = doh.ToList();
         r.DnsPoisoned = r.DnsDohOk && (!r.DnsSystemOk || !sys.Overlaps(doh));
     }
 
@@ -289,7 +296,7 @@ internal static class NetProbe
     }
 
     /// <summary>One DNS question over UDP to two public resolvers: any answer means UDP gets out.</summary>
-    private static bool CheckUdp()
+    internal static bool CheckUdp()
     {
         var query = new byte[]
         {

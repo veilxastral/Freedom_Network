@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.NetworkInformation;
 
 namespace FreedomNetwork.Services;
 
@@ -12,6 +13,8 @@ public enum StartProblem
     NoTicket,
     Refused,
     NoAnswer,
+    /// <summary>The person turned it off before it finished; nothing to show.</summary>
+    Cancelled,
 }
 
 /// <summary>
@@ -29,6 +32,40 @@ internal static class ConnectionService
     /// <summary>True from the click until the engine answers, so the button can't be pressed twice.</summary>
     public static bool Working { get; private set; }
 
+    /// <summary>A connect is under way; pressing the button again calls it off at once.</summary>
+    public static bool Connecting { get; private set; }
+
+    // The connect in progress, so a disconnect can call it off instead of waiting for it.
+    private static CancellationTokenSource? _connect;
+
+    // What the last good start used, for restarting it after a drop without the person.
+    private static IReadOnlyList<string>? _uris;
+    private static bool _wantTun;
+    private static object? _engineConfig;
+    private static int _recovering;
+    private static int _healthFails;
+    private static DateTime _nextHealth;
+    private static int _checking;
+
+    static ConnectionService()
+    {
+        // A new network (Wi-Fi change, cable, sleep) can leave the tunnel on a dead path:
+        // check it right away instead of waiting for the next regular check.
+        try { NetworkChange.NetworkAddressChanged += (_, _) => _nextHealth = DateTime.UtcNow.AddSeconds(2); }
+        catch (Exception e) { Log.Write("network watch not set: " + e.Message); }
+    }
+
+    /// <summary>Waits for work, or throws as soon as the connect is called off.</summary>
+    private static async Task<T> Until<T>(Task<T> work, CancellationToken ct)
+    {
+        var off = new TaskCompletionSource();
+        using (ct.Register(() => off.TrySetResult()))
+        {
+            if (await Task.WhenAny(work, off.Task) != work) throw new OperationCanceledException(ct);
+        }
+        return await work;
+    }
+
     public static event Action? Changed;
 
     public static async Task<StartProblem> ConnectAsync()
@@ -41,17 +78,24 @@ internal static class ConnectionService
         if (pro && Account.Current is null) return StartProblem.NeedsSignIn;
         if (pro && Account.Current is { HasPro: false }) return StartProblem.NeedsProAccount;
 
+        var cts = new CancellationTokenSource();
+        var ct = cts.Token;
         await Gate.WaitAsync();
+        var clockAll = System.Diagnostics.Stopwatch.StartNew();
         try
         {
+            _connect = cts;
             Working = true;
+            Connecting = true;
             Current = Current with { State = "connecting", LastError = "" };
             Raise();
+            Log.Write($"connect: {(pro ? "vpn" : "dpi")} mode, admin {Engine.IsAdmin()}");
 
             string relay = "", failover = "";
             if (pro)
             {
-                var ticket = await Account.ProvisionAsync();
+                var ticket = await Until(Account.ProvisionAsync(), ct);
+                Log.Write($"connect: ticket after {clockAll.ElapsedMilliseconds} ms");
                 if (ticket is null)
                 {
                     Current = Current with { State = "disconnected", LastError = Account.LastError };
@@ -65,9 +109,14 @@ internal static class ConnectionService
                 {
                     var tun = XrayCore.TunReady && Engine.IsAdmin();
                     var clock = System.Diagnostics.Stopwatch.StartNew();
-                    var up = await Task.Run(() => XrayCore.Start(ticket.XrayUris, tun));
+                    var up = await Until(Task.Run(() => XrayCore.Start(ticket.XrayUris, tun)), ct);
+                    ct.ThrowIfCancellationRequested();
                     if (up)
                     {
+                        _uris = ticket.XrayUris;
+                        _wantTun = tun;
+                        _healthFails = 0;
+                        _nextHealth = DateTime.UtcNow.AddSeconds(20);
                         _proxyLocked = false;
                         if (!XrayCore.TunMode && Engine.ProxyOn(XrayCore.HttpPort) != 0)
                         {
@@ -120,7 +169,15 @@ internal static class ConnectionService
                 tier = pro ? Account.Current?.Tier ?? "pro" : "free",
                 upstream_proxy = netProxy is null ? "" : XrayCore.HostPort(netProxy.Value),
             };
+            ct.ThrowIfCancellationRequested();
             var rc = await Task.Run(() => Engine.Start(config));
+            if (ct.IsCancellationRequested)
+            {
+                await Task.Run(Engine.Stop);
+                throw new OperationCanceledException(ct);
+            }
+            _engineConfig = rc == 0 && !pro ? config : null;
+            Log.Write($"connect: engine answered {rc} after {clockAll.ElapsedMilliseconds} ms");
             Current = await Task.Run(Engine.Snapshot);
             if (pro && rc == 0)
             {
@@ -129,7 +186,7 @@ internal static class ConnectionService
                 var until = DateTime.UtcNow.AddSeconds(6);
                 while (DateTime.UtcNow < until && Current.Connections == 0 && Current.IsRunning)
                 {
-                    await Task.Delay(400);
+                    await Task.Delay(400, ct);
                     Current = await Task.Run(Engine.Snapshot);
                 }
                 if (Current.Connections == 0)
@@ -156,6 +213,13 @@ internal static class ConnectionService
                 _ => StartProblem.NoAnswer,
             };
         }
+        catch (OperationCanceledException)
+        {
+            Log.Write($"connect: called off after {clockAll.ElapsedMilliseconds} ms");
+            if (_xray) StopXray();
+            Current = EngineSnapshot.Idle;
+            return StartProblem.Cancelled;
+        }
         catch (Exception e)
         {
             Log.Write("connect failed: " + e);
@@ -163,6 +227,9 @@ internal static class ConnectionService
         }
         finally
         {
+            Log.Write($"connect: done after {clockAll.ElapsedMilliseconds} ms, state {Current.State}");
+            _connect = null;
+            Connecting = false;
             Working = false;
             Raise();
             Gate.Release();
@@ -171,6 +238,17 @@ internal static class ConnectionService
 
     public static async Task DisconnectAsync()
     {
+        // A connect in progress is called off first, so turning it off never waits for it.
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var pending = _connect;
+        // Clearing these also stops a restart that runs by itself after a drop.
+        _uris = null;
+        _engineConfig = null;
+        if (pending is not null || Volatile.Read(ref _recovering) == 1)
+        {
+            try { pending?.Cancel(); } catch (ObjectDisposedException) { }
+            await Task.Run(XrayCore.Stop);
+        }
         await Gate.WaitAsync();
         try
         {
@@ -201,6 +279,7 @@ internal static class ConnectionService
         {
             StopPolling();
             Working = false;
+            Log.Write($"disconnect: done in {clock.ElapsedMilliseconds} ms");
             Raise();
             Gate.Release();
         }
@@ -213,8 +292,15 @@ internal static class ConnectionService
         {
             StopPolling();
             KillSwitch.Release();
+            try { _connect?.Cancel(); } catch (ObjectDisposedException) { }
+            _uris = null;
+            _engineConfig = null;
             if (_xray) StopXray();
-            else if (Current.IsRunning) Engine.Stop();
+            else
+            {
+                XrayCore.Stop();
+                if (Current.IsRunning) Engine.Stop();
+            }
         }
         catch (Exception e)
         {
@@ -238,44 +324,33 @@ internal static class ConnectionService
         if (Interlocked.Exchange(ref _polling, 1) == 1) return;
         try
         {
-            if (Working || _held) return;
+            if (Working || _held || Volatile.Read(ref _recovering) == 1) return;
             if (_xray)
             {
                 if (XrayCore.Died)
                 {
-                    Log.Write("xray stopped on its own");
-                    StopXray();
-                    var tr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
-                    if (KillSwitch.Active)
+                    Log.Write("xray stopped on its own" + XrayCore.LastWords());
+                    XrayCore.Stop();
+                    if (_uris is not null)
                     {
-                        // The kill switch keeps other apps off the open network until the person
-                        // disconnects (the power button reads as connected-and-blocked meanwhile).
-                        _held = true;
-                        Current = EngineSnapshot.Idle with
-                        {
-                            State = "fail_closed",
-                            FailClosed = true,
-                            LastError = tr ? "Bağlantı koptu; kill switch interneti kapalı tutuyor. Kesip yeniden bağlanın"
-                                : "The connection dropped; the kill switch keeps the internet closed. Disconnect and connect again",
-                        };
-                        Raise();
+                        // Start it again by itself; the kill switch keeps the internet closed meanwhile.
+                        _ = Task.Run(() => RecoverXray("xray stopped", fresh: false));
                         return;
                     }
-                    Current = EngineSnapshot.Idle with
-                    {
-                        State = "error",
-                        LastError = tr ? "Xray motoru durdu, tekrar bağlanın" : "The Xray engine stopped, connect again",
-                    };
+                    GiveUpXray();
+                    return;
                 }
-                else
-                {
-                    Current = XraySnapshot();
-                }
+                Current = XraySnapshot();
                 Raise();
-                if (!Current.IsRunning) StopPolling();
+                if (DateTime.UtcNow >= _nextHealth) _ = Task.Run(HealthCheck);
                 return;
             }
             Current = Engine.Snapshot();
+            if (_engineConfig is not null && Current.State is "error" or "disconnected")
+            {
+                _ = Task.Run(RecoverEngine);
+                return;
+            }
             Raise();
             if (!Current.IsRunning) StopPolling();
         }
@@ -286,6 +361,181 @@ internal static class ConnectionService
         finally
         {
             Interlocked.Exchange(ref _polling, 0);
+        }
+    }
+
+    /// <summary>
+    /// A request through the tunnel every 20 seconds, and soon after the network changes. Two
+    /// misses in a row mean the path died (a new network, a route the school just closed): Xray
+    /// is started again with a fresh network check.
+    /// </summary>
+    private static void HealthCheck()
+    {
+        if (Interlocked.Exchange(ref _checking, 1) == 1) return;
+        try
+        {
+            _nextHealth = DateTime.UtcNow.AddSeconds(20);
+            if (!_xray || Working || _uris is null) return;
+            var t = System.Diagnostics.Stopwatch.StartNew();
+            if (XrayCore.Healthy())
+            {
+                if (_healthFails > 0) Log.Write($"health: answer again after {_healthFails} miss(es), {t.ElapsedMilliseconds} ms");
+                _healthFails = 0;
+                return;
+            }
+            _healthFails++;
+            Log.Write($"health: no answer through the tunnel ({_healthFails}), {t.ElapsedMilliseconds} ms");
+            if (_healthFails < 2)
+            {
+                _nextHealth = DateTime.UtcNow.AddSeconds(3);
+                return;
+            }
+            _healthFails = 0;
+            RecoverXray("no answer through the tunnel", fresh: true);
+        }
+        catch (Exception e)
+        {
+            Log.Write("health check failed: " + e.Message);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _checking, 0);
+        }
+    }
+
+    /// <summary>Starts Xray again with the same links: up to three tries, 1, 3 and 6 seconds apart.</summary>
+    private static void RecoverXray(string why, bool fresh)
+    {
+        if (Interlocked.Exchange(ref _recovering, 1) == 1) return;
+        if (!Gate.Wait(0))
+        {
+            Interlocked.Exchange(ref _recovering, 0);
+            return;
+        }
+        var tr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
+        try
+        {
+            var uris = _uris;
+            if (uris is null) return;
+            Log.Write($"recover: {why}; starting again");
+            Current = Current with
+            {
+                State = "connecting",
+                LastError = tr ? "Bağlantı yeniden kuruluyor" : "Reconnecting",
+            };
+            Raise();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            int[] waits = { 1000, 3000, 6000 };
+            for (var i = 0; i < waits.Length && _uris is not null; i++)
+            {
+                Nap(waits[i], () => _uris is not null);
+                if (_uris is null) return;
+                // The first try after a failed health check tests the network again; later ones too.
+                if (XrayCore.Start(uris, _wantTun, freshCheck: fresh || i > 0) && _uris is not null)
+                {
+                    _proxyLocked = false;
+                    if (!XrayCore.TunMode && Engine.ProxyOn(XrayCore.HttpPort) != 0) _proxyLocked = true;
+                    _healthFails = 0;
+                    _nextHealth = DateTime.UtcNow.AddSeconds(20);
+                    Current = XraySnapshot();
+                    ApplyKillSwitch();
+                    Log.Write($"recover: back after {clock.ElapsedMilliseconds} ms, try {i + 1} ({XrayCore.Steps})");
+                    Raise();
+                    return;
+                }
+                Log.Write($"recover: try {i + 1} failed: {XrayCore.LastError}");
+            }
+            if (_uris is null) return;
+            GiveUpXray();
+        }
+        catch (Exception e)
+        {
+            Log.Write("recover failed: " + e);
+        }
+        finally
+        {
+            Gate.Release();
+            Interlocked.Exchange(ref _recovering, 0);
+        }
+    }
+
+    /// <summary>A pause that ends early once the person turns the connection off.</summary>
+    private static void Nap(int ms, Func<bool> keep)
+    {
+        var until = DateTime.UtcNow.AddMilliseconds(ms);
+        while (DateTime.UtcNow < until && keep()) Thread.Sleep(100);
+    }
+
+    private static void GiveUpXray()
+    {
+        StopXray();
+        _uris = null;
+        var tr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
+        if (KillSwitch.Active)
+        {
+            // The kill switch keeps other apps off the open network until the person
+            // disconnects (the power button reads as connected-and-blocked meanwhile).
+            _held = true;
+            Current = EngineSnapshot.Idle with
+            {
+                State = "fail_closed",
+                FailClosed = true,
+                LastError = tr ? "Bağlantı koptu ve yeniden kurulamadı; kill switch interneti kapalı tutuyor. Kesip yeniden bağlanın"
+                    : "The connection dropped and could not come back; the kill switch keeps the internet closed. Disconnect and connect again",
+            };
+            Raise();
+            return;
+        }
+        Current = EngineSnapshot.Idle with
+        {
+            State = "error",
+            LastError = tr ? "Bağlantı koptu ve yeniden kurulamadı, tekrar bağlanın" : "The connection dropped and could not come back, connect again",
+        };
+        Raise();
+        StopPolling();
+    }
+
+    /// <summary>The DPI mode engine stopped by itself: start it again with the same settings.</summary>
+    private static void RecoverEngine()
+    {
+        if (Interlocked.Exchange(ref _recovering, 1) == 1) return;
+        if (!Gate.Wait(0))
+        {
+            Interlocked.Exchange(ref _recovering, 0);
+            return;
+        }
+        try
+        {
+            var config = _engineConfig;
+            if (config is null) return;
+            Log.Write("recover: dpi engine stopped (" + Current.LastError + "); starting again");
+            int[] waits = { 500, 2000, 5000 };
+            for (var i = 0; i < waits.Length && _engineConfig is not null; i++)
+            {
+                Nap(waits[i], () => _engineConfig is not null);
+                if (_engineConfig is null) return;
+                Engine.Stop();
+                if (Engine.Start(config) == 0)
+                {
+                    Current = Engine.Snapshot();
+                    ApplyKillSwitch();
+                    Log.Write($"recover: dpi engine back, try {i + 1}");
+                    Raise();
+                    return;
+                }
+            }
+            _engineConfig = null;
+            Current = Engine.Snapshot();
+            Raise();
+        }
+        catch (Exception e)
+        {
+            Log.Write("recover dpi failed: " + e);
+        }
+        finally
+        {
+            Gate.Release();
+            Interlocked.Exchange(ref _recovering, 0);
         }
     }
 

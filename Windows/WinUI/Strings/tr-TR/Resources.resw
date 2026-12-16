@@ -113,4 +113,14 @@
   <data name="PhoneSignInDone" xml:space="preserve"><value>Giriş yapıldı. Bu bilgisayar artık hesabında.</value></data>
   <data name="PhoneSignInExpired" xml:space="preserve"><value>Kodun süresi doldu. Yeni kod alıp tekrar dene.</value></data>
   <data name="TabAdmin.Text" xml:space="preserve"><value>Yönetim</value></data>
+  <data name="SectionDiag.Text" xml:space="preserve"><value>Ağ tanılaması</value></data>
+  <data name="Diag.Text" xml:space="preserve"><value>Ağ tanılama raporu</value></data>
+  <data name="DiagSub.Text" xml:space="preserve"><value>Bu cihazın kendi bağlantılarının bu ağda neyle karşılaştığına bakar: DNS cevapları, engellenen adlar ve portlar, HTTPS sertifikasını kimin verdiği, MTU ve son bağlanmanın her adımı. Bağlantı linkleri, anahtarlar ve adreslerin rapordan çıkarılır. Yaklaşık yarım dakika sürer.</value></data>
+  <data name="DiagButtonText.Text" xml:space="preserve"><value>Tanılama raporunu kopyala</value></data>
+  <data name="RunAsAdmin.Text" xml:space="preserve"><value>Yönetici olarak yeniden aç</value></data>
+  <data name="DiagRunning" xml:space="preserve"><value>Ağ kontrol ediliyor, yaklaşık yarım dakika…</value></data>
+  <data name="DiagCopied" xml:space="preserve"><value>Rapor kopyalandı; sohbete yapıştırabilirsin.</value></data>
+  <data name="DiagNotCopied" xml:space="preserve"><value>Rapor kopyalanamadı.</value></data>
+  <data name="DiagSaved" xml:space="preserve"><value>Masaüstüne de kaydedildi:</value></data>
+  <data name="DiagFailed" xml:space="preserve"><value>Kontroller bitmedi. Tekrar dene.</value></data>
 </root>

@@ -111,4 +111,14 @@
   <data name="PhoneSignInDone" xml:space="preserve"><value>Logget ind. Denne computer er nu på din konto.</value></data>
   <data name="PhoneSignInExpired" xml:space="preserve"><value>Koden er udløbet. Hent en ny, og prøv igen.</value></data>
   <data name="TabAdmin.Text" xml:space="preserve"><value>Admin</value></data>
+  <data name="SectionDiag.Text" xml:space="preserve"><value>Network diagnostics</value></data>
+  <data name="Diag.Text" xml:space="preserve"><value>Network diagnostics report</value></data>
+  <data name="DiagSub.Text" xml:space="preserve"><value>Checks what this device's own connections meet on this network: DNS answers, blocked names and ports, who signs HTTPS, MTU, and each step of the last connect. Links, keys and your addresses are taken out. Takes about half a minute.</value></data>
+  <data name="DiagButtonText.Text" xml:space="preserve"><value>Copy the diagnostics report</value></data>
+  <data name="RunAsAdmin.Text" xml:space="preserve"><value>Open again as administrator</value></data>
+  <data name="DiagRunning" xml:space="preserve"><value>Checking the network, about half a minute…</value></data>
+  <data name="DiagCopied" xml:space="preserve"><value>The report is copied; paste it into the chat.</value></data>
+  <data name="DiagNotCopied" xml:space="preserve"><value>The report could not be copied.</value></data>
+  <data name="DiagSaved" xml:space="preserve"><value>Also saved on the desktop:</value></data>
+  <data name="DiagFailed" xml:space="preserve"><value>The checks did not finish. Try again.</value></data>
 </root>
