@@ -228,8 +228,10 @@ public sealed partial class MainWindow : Window
                 int drawn = 0, missing = 0;
                 foreach (var icon in Descendants(RootGrid).OfType<FnIcon>())
                 {
-                    if (icon.IsDrawn) drawn++;
-                    else { missing++; lines.Add($"FAIL {tag}: icon '{icon.Icon}' drew nothing"); }
+                    if (!icon.IsDrawn) { missing++; lines.Add($"FAIL {tag}: icon '{icon.Icon}' drew nothing"); }
+                    else if (icon.StrokeBrush is not SolidColorBrush { Color.A: > 0 })
+                    { missing++; lines.Add($"FAIL {tag}: icon '{icon.Icon}' has no colour"); }
+                    else drawn++;
                 }
                 var page = ContentFrame.Content as FrameworkElement;
                 if (page is null || page.ActualWidth < 1) { failed++; lines.Add($"FAIL {tag}: the page did not open"); }

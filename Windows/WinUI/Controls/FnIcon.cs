@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
@@ -39,6 +40,8 @@ public sealed partial class FnIcon : UserControl
         _box = new Viewbox { Stretch = Stretch.Uniform, Child = _canvas };
         Content = _box;
         Resize();
+        Loaded += (_, _) => BindStroke();
+        RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => BindStroke());
     }
 
     /// <summary>Name of the icon in Design/icons.json, for example "power" or "shieldcheck".</summary>
@@ -78,11 +81,41 @@ public sealed partial class FnIcon : UserControl
         _canvas.Children.Clear();
         _path = FnIcons.NewPath(Icon);
         if (_path is null) return;
-        // Bound rather than copied, so a theme change or a code-behind colour change reaches the line.
-        _path.SetBinding(Shape.StrokeProperty, new Binding { Source = this, Path = new PropertyPath(nameof(Foreground)) });
         _canvas.Children.Add(_path);
+        BindStroke();
         Resize();
     }
+
+    /// <summary>
+    /// Where the line takes its colour from. A colour set on the icon itself wins. Otherwise, inside a button the
+    /// icon follows the button's content colour (the text next to it), including the hover, pressed and picked
+    /// states, as a font icon did; anywhere else it uses its own inherited foreground.
+    /// Bound rather than copied, so theme and state changes reach the line.
+    /// </summary>
+    private void BindStroke()
+    {
+        if (_path is null) return;
+        DependencyObject source = this;
+        if (ReadLocalValue(ForegroundProperty) == DependencyProperty.UnsetValue && ButtonPresenter() is { } presenter)
+            source = presenter;
+        _path.SetBinding(Shape.StrokeProperty, new Binding { Source = source, Path = new PropertyPath("Foreground") });
+    }
+
+    /// <summary>The content presenter of the button this icon sits in, if it sits in one.</summary>
+    private ContentPresenter? ButtonPresenter()
+    {
+        ContentPresenter? presenter = null;
+        for (var d = VisualTreeHelper.GetParent(this); d is not null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (presenter is null && d is ContentPresenter cp) presenter = cp;
+            if (d is ButtonBase) return presenter;
+            if (d is Page or ScrollViewer) return null;
+        }
+        return null;
+    }
+
+    /// <summary>The colour the line is drawn in now (null when it has none), for the UI self-test.</summary>
+    internal Brush? StrokeBrush => _path?.Stroke;
 }
 
 internal static partial class FnIcons
