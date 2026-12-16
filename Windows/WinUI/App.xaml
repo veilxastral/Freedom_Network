@@ -23,7 +23,7 @@
                     <SolidColorBrush x:Key="FnGlassLine" Color="#1FFFFFFF" />
                     <SolidColorBrush x:Key="FnText" Color="#FFF4F5F7" />
                     <SolidColorBrush x:Key="FnText2" Color="#FFA7ADB8" />
-                    <SolidColorBrush x:Key="FnText3" Color="#FF6E7480" />
+                    <SolidColorBrush x:Key="FnText3" Color="#FF858B94" />
                     <SolidColorBrush x:Key="FnAccent" Color="#FF3DD68C" />
                     <SolidColorBrush x:Key="FnAccentInk" Color="#FF04150D" />
                     <SolidColorBrush x:Key="FnAccentSoft" Color="#243DD68C" />
@@ -35,6 +35,7 @@
                     <SolidColorBrush x:Key="FnWarnSoft" Color="#24F2B84B" />
                     <SolidColorBrush x:Key="FnGold" Color="#FFE9C77B" />
                     <SolidColorBrush x:Key="FnDanger" Color="#FFE5484D" />
+                    <SolidColorBrush x:Key="FnDangerSoft" Color="#24E5484D" />
                     <SolidColorBrush x:Key="FnInverse" Color="#FFF4F5F7" />
                     <SolidColorBrush x:Key="FnInverseInk" Color="#FF08090C" />
                     <Color x:Key="FnGlowA">#553DD68C</Color>
@@ -54,24 +55,25 @@
                     <SolidColorBrush x:Key="FnGlassLine" Color="#14000000" />
                     <SolidColorBrush x:Key="FnText" Color="#FF101114" />
                     <SolidColorBrush x:Key="FnText2" Color="#FF555A64" />
-                    <SolidColorBrush x:Key="FnText3" Color="#FF888D96" />
-                    <SolidColorBrush x:Key="FnAccent" Color="#FF0F9A5E" />
+                    <SolidColorBrush x:Key="FnText3" Color="#FF666A72" />
+                    <SolidColorBrush x:Key="FnAccent" Color="#FF0B7D4C" />
                     <SolidColorBrush x:Key="FnAccentInk" Color="#FFFFFFFF" />
-                    <SolidColorBrush x:Key="FnAccentSoft" Color="#1F0F9A5E" />
-                    <SolidColorBrush x:Key="FnTeal" Color="#FF0E8FA0" />
-                    <SolidColorBrush x:Key="FnTealSoft" Color="#1F0E8FA0" />
+                    <SolidColorBrush x:Key="FnAccentSoft" Color="#1F0B7D4C" />
+                    <SolidColorBrush x:Key="FnTeal" Color="#FF0A7887" />
+                    <SolidColorBrush x:Key="FnTealSoft" Color="#1F0A7887" />
                     <SolidColorBrush x:Key="FnViolet" Color="#FF5B47E0" />
                     <SolidColorBrush x:Key="FnVioletSoft" Color="#1F5B47E0" />
-                    <SolidColorBrush x:Key="FnWarn" Color="#FFB7791F" />
-                    <SolidColorBrush x:Key="FnWarnSoft" Color="#1FB7791F" />
+                    <SolidColorBrush x:Key="FnWarn" Color="#FF93600F" />
+                    <SolidColorBrush x:Key="FnWarnSoft" Color="#1F93600F" />
                     <SolidColorBrush x:Key="FnGold" Color="#FF9A7322" />
-                    <SolidColorBrush x:Key="FnDanger" Color="#FFD93A3F" />
+                    <SolidColorBrush x:Key="FnDanger" Color="#FFC42B30" />
+                    <SolidColorBrush x:Key="FnDangerSoft" Color="#1FC42B30" />
                     <SolidColorBrush x:Key="FnInverse" Color="#FF101114" />
                     <SolidColorBrush x:Key="FnInverseInk" Color="#FFFFFFFF" />
                     <Color x:Key="FnGlowA">#3A3DD68C</Color>
                     <Color x:Key="FnGlowB">#2E2EC5D3</Color>
                     <Color x:Key="FnGlowC">#2A8B7BFF</Color>
-                    <Color x:Key="FnGlowOrb">#4D0F9A5E</Color>
+                    <Color x:Key="FnGlowOrb">#4D0B7D4C</Color>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast" />
             </ResourceDictionary.ThemeDictionaries>

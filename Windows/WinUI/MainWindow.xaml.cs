@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using FreedomNetwork.Controls;
 using FreedomNetwork.Pages;
 using FreedomNetwork.Services;
 using Microsoft.UI;
@@ -55,6 +56,8 @@ public sealed partial class MainWindow : Window
             timer.Tick += (_, _) => WriteLayoutLog();
             timer.Start();
         }
+
+        if (App.UiSelfTestReport is { } report) _ = RunUiSelfTest(report);
 
         // Put Windows' proxy setting back before the app goes away.
         Closed += (_, _) =>
@@ -201,6 +204,60 @@ public sealed partial class MainWindow : Window
         _currentIndex = index;
         ContentFrame.Navigate(page, null, transition);
         PlaceIndicator(animate);
+    }
+
+    /// <summary>
+    /// CI check (<c>--ui-selftest path</c>): builds every icon, opens every tab in turn and checks that each icon on
+    /// screen drew and nothing threw, then writes "PASS" or the problems to <paramref name="report"/> and closes.
+    /// </summary>
+    private async Task RunUiSelfTest(string report)
+    {
+        var lines = new List<string>();
+        var problems = FnIcons.SelfTest();
+        lines.Add($"icons {FnIcons.Paths.Count} built, {problems.Count} problem(s)");
+        lines.AddRange(problems.Select(p => "FAIL icon " + p));
+        var failed = problems.Count;
+        try
+        {
+            await Task.Delay(1500);
+            foreach (var tag in TabOrder)
+            {
+                if (tag == "admin" && !_adminShown) continue;
+                Navigate(tag);
+                await Task.Delay(1200);
+                int drawn = 0, missing = 0;
+                foreach (var icon in Descendants(RootGrid).OfType<FnIcon>())
+                {
+                    if (icon.IsDrawn) drawn++;
+                    else { missing++; lines.Add($"FAIL {tag}: icon '{icon.Icon}' drew nothing"); }
+                }
+                var page = ContentFrame.Content as FrameworkElement;
+                if (page is null || page.ActualWidth < 1) { failed++; lines.Add($"FAIL {tag}: the page did not open"); }
+                failed += missing;
+                lines.Add($"{tag}: {drawn} icons drawn, page {page?.ActualWidth:F0}x{page?.ActualHeight:F0}");
+            }
+        }
+        catch (Exception e)
+        {
+            failed++;
+            lines.Add("FAIL " + e);
+        }
+        if (App.UnhandledErrors > 0) { failed++; lines.Add($"FAIL {App.UnhandledErrors} unhandled error(s), see winui.log"); }
+        lines.Add(failed == 0 ? "PASS" : $"FAILED ({failed})");
+        try { File.WriteAllLines(report, lines); } catch (Exception e) { Log.Write("ui selftest report: " + e.Message); }
+        Close();
+        Application.Current.Exit();
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            yield return child;
+            foreach (var d in Descendants(child)) yield return d;
+        }
     }
 
     private void WriteLayoutLog()

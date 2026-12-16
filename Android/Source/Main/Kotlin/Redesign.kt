@@ -180,7 +180,7 @@ val FreedomDarkPalette = FreedomPalette(
     line = Color(0xFF25282D),
     text = Color(0xFFF3F3F1),
     text2 = Color(0xFFA1A5AD),
-    text3 = Color(0xFF6C717A),
+    text3 = Color(0xFF858B94),
     accent = Color(0xFF3DD68C),
     accentInk = Color(0xFF06140D),
     accentSoft = Color(0x1F3DD68C),
@@ -199,15 +199,15 @@ val FreedomLightPalette = FreedomPalette(
     line = Color(0xFFE3E3DE),
     text = Color(0xFF111213),
     text2 = Color(0xFF5B5F67),
-    text3 = Color(0xFF8B8F96),
-    accent = Color(0xFF11905A),
+    text3 = Color(0xFF666A72),
+    accent = Color(0xFF0B7D4C),
     accentInk = Color(0xFFFFFFFF),
-    accentSoft = Color(0x1A11905A),
-    warn = Color(0xFFB7791F),
+    accentSoft = Color(0x1A0B7D4C),
+    warn = Color(0xFF93600F),
     gold = Color(0xFF9A7322),
     inverse = Color(0xFF111213),
     inverseInk = Color(0xFFFFFFFF),
-    danger = Color(0xFFD93A3F),
+    danger = Color(0xFFC42B30),
 )
 
 /** Holds the active palette. FreedomTheme sets it; [FreedomColors] and the new screens read it. */
@@ -334,39 +334,11 @@ class FreedomUiPrefs(context: Context) {
 // PRIMITIVES
 // ==================================================================================
 
-// Line icons: Lucide 1.92.0 (ISC licence, lucide.dev), one path each on a 24-unit grid.
-private val IconPaths: Map<String, String> = mapOf(
-    "power" to "M12 2v10 M18.4 6.6a9 9 0 1 1-12.77.04",
-    "shield" to "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-    "shieldcheck" to "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z m9 12 2 2 4-4",
-    "pulse" to "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",
-    "user" to "M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M20 21a8 8 0 0 0-16 0",
-    "chev" to "m9 18 6-6-6-6",
-    "back" to "m15 18-6-6 6-6",
-    "lock" to "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z M7 11V7a5 5 0 0 1 10 0v4",
-    "play" to "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
-    "check" to "M20 6 9 17l-5-5",
-    "doc" to "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z M14 2v5a1 1 0 0 0 1 1h5 M10 9H8 M16 13H8 M16 17H8",
-    "apps" to "M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z",
-    "phone" to "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01",
-    "key" to "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z M16 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0",
-    "down" to "M12 5v14 m19 12-7 7-7-7",
-    "up" to "m5 12 7-7 7 7 M12 19V5",
-    "search" to "m21 21-4.34-4.34 M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
-    "sliders" to "M10 5H3 M12 19H3 M14 3v4 M16 17v4 M21 12h-9 M21 19h-5 M21 5h-7 M8 10v4 M8 12H3",
-    "x" to "M18 6 6 18 m6 6 12 12",
-    "bell" to "M10.268 21a2 2 0 0 0 3.464 0 M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
-    "route" to "M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15 M15 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M3 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
-    "globe" to "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20",
-    "gear" to "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
-    "out" to "m16 17 5-5-5-5 M21 12H9 M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4",
-    "game" to "M6 11h4 M8 9v4 M15 12h.01 M18 10h.01 M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5",
-    "gift" to "M12 7v14 M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8 M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5 M4 7h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z",
-    "ban" to "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M4.929 4.929 19.07 19.071",
-    "sparkle" to "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z M20 2v4 M22 4h-4 M2 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
-)
-
-/** Line icon drawn from the design's 24-unit paths; [stroke] is in dp at the drawn size. */
+/**
+ * Line icon from the shared set (Icons.kt, generated from Design/icons.json; the Windows app
+ * draws the same paths). [stroke] is in dp at the drawn size. Parsed paths are cached for the
+ * life of the process, so scrolling lists never re-parse them.
+ */
 @Composable
 internal fun FIcon(
     name: String,
@@ -375,9 +347,7 @@ internal fun FIcon(
     size: Dp = 20.dp,
     stroke: Float = 1.7f,
 ) {
-    val path = remember(name) {
-        PathParser().parsePathString(IconPaths[name] ?: IconPaths.getValue("x")).toPath()
-    }
+    val path = remember(name) { iconPath(name) }
     Canvas(modifier.size(size)) {
         val k = this.size.minDimension / 24f
         val width = stroke.dp.toPx() / k
@@ -388,6 +358,16 @@ internal fun FIcon(
                 style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
+    }
+}
+
+private val iconPathCache = HashMap<String, androidx.compose.ui.graphics.Path>()
+
+/** The parsed path for [name]; an unknown name draws nothing rather than a misleading glyph. */
+internal fun iconPath(name: String): androidx.compose.ui.graphics.Path = synchronized(iconPathCache) {
+    iconPathCache.getOrPut(name) {
+        val d = FIconSet.paths[name]
+        if (d == null) androidx.compose.ui.graphics.Path() else PathParser().parsePathString(d).toPath()
     }
 }
 

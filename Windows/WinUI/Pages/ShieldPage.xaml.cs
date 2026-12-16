@@ -120,6 +120,7 @@ public sealed partial class ShieldPage : Page
     {
         var allOn = AdBlockerSwitch.IsOn && SecureDnsSwitch.IsOn && WebRtcSwitch.IsOn;
         SummaryText.Text = Loc.Get(allOn ? "ShieldAllOn" : "ShieldSomeOff");
+        SummaryIcon.Icon = allOn ? "shieldcheck" : "shield";
         SummaryIcon.Foreground = allOn ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x04, 0x15, 0x0D)) : Brush("FnWarn");
         SummaryBadge.Background = Brush(allOn ? "FnAccentGradient" : "FnWarnSoft");
         EmblemGlow.Visibility = allOn ? Visibility.Visible : Visibility.Collapsed;

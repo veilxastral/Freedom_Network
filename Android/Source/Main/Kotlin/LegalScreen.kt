@@ -102,7 +102,7 @@ internal object LegalTexts {
         highlights = listOf(
             LegalHighlight("shieldcheck", "Trafik kaydı yok", "Gezinme geçmişin, DNS sorguların ve tünel trafiğin kaydedilmez."),
             LegalHighlight("user", "En az bilgi", "Hesap için yalnızca e-posta, paket ve oturum bilgisi tutulur."),
-            LegalHighlight("x", "İstediğin an sil", "Hesabını uygulamadan kalıcı olarak silebilirsin."),
+            LegalHighlight("trash", "İstediğin an sil", "Hesabını uygulamadan kalıcı olarak silebilirsin."),
         ),
         sections = listOf(
             LegalSection(
@@ -186,7 +186,7 @@ internal object LegalTexts {
         highlights = listOf(
             LegalHighlight("shieldcheck", "No traffic logs", "Your browsing, DNS queries and tunnel traffic are never recorded."),
             LegalHighlight("user", "Minimal data", "An account keeps only your email, plan and session keys."),
-            LegalHighlight("x", "Delete anytime", "You can permanently delete your account in the app."),
+            LegalHighlight("trash", "Delete anytime", "You can permanently delete your account in the app."),
         ),
         sections = listOf(
             LegalSection(

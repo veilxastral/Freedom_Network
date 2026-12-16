@@ -194,7 +194,7 @@ internal fun AdminCenterScreen(
         if (overview == null && err != null) {
             Spacer(Modifier.height(10.dp))
             FGroup {
-                FRow(title = err, icon = "x", value = "Tekrar dene", onClick = { reload++ })
+                FRow(title = err, icon = "alert", value = "Tekrar dene", onClick = { reload++ })
             }
             return@Column
         }
@@ -362,9 +362,9 @@ private fun OverviewSection(o: JSONObject?, onRefresh: () -> Unit) {
     )
     FSectionLabel("Sunucu")
     FGroup {
-        FRow(title = "Çalışma süresi", icon = "pulse", value = uptimeText(srv.optLong("uptime_secs")), chevron = false)
+        FRow(title = "Çalışma süresi", icon = "timer", value = uptimeText(srv.optLong("uptime_secs")), chevron = false)
         FDivider(60.dp)
-        FRow(title = "Bellek", icon = "sliders", value = "${srv.optLong("memory_rss_mb")} MB", chevron = false)
+        FRow(title = "Bellek", icon = "cpu", value = "${srv.optLong("memory_rss_mb")} MB", chevron = false)
         FDivider(60.dp)
         FRow(
             title = "Xray (VLESS Reality)",
@@ -376,7 +376,7 @@ private fun OverviewSection(o: JSONObject?, onRefresh: () -> Unit) {
         FDivider(60.dp)
         FRow(title = "Kayıt dağılımı", icon = "user", value = "Google ${u.optInt("google_users")} · E-posta ${u.optInt("email_users")}", chevron = false)
         FDivider(60.dp)
-        FRow(title = "Yenile", icon = "down", onClick = onRefresh)
+        FRow(title = "Yenile", icon = "refresh", onClick = onRefresh)
     }
 }
 
@@ -518,12 +518,12 @@ private fun UserDetailSection(
         FDivider(60.dp)
         FRow(
             title = "Plan bitişi",
-            icon = "bell",
+            icon = "clock",
             value = if (u.optLong("expires_at") > 0L) adminDate(u.optLong("expires_at")) else "Süresiz",
             chevron = false,
         )
         FDivider(60.dp)
-        FRow(title = "Kayıt", icon = "doc", value = adminDate(u.optLong("created_at")), chevron = false)
+        FRow(title = "Kayıt", icon = "calendar", value = adminDate(u.optLong("created_at")), chevron = false)
         FDivider(60.dp)
         FRow(
             title = "Giriş yolu",
@@ -543,7 +543,7 @@ private fun UserDetailSection(
             FRow(
                 title = "Yasaklı",
                 subtitle = u.str("ban_reason").ifEmpty { null },
-                icon = "x",
+                icon = "ban",
                 titleColor = p.danger,
                 value = adminDate(u.optLong("banned_at")),
                 chevron = false,
@@ -626,13 +626,13 @@ private fun UserDetailSection(
             FRow(title = "İki adımlı doğrulamayı sıfırla", subtitle = "Telefonunu kaybeden kullanıcı için", icon = "key", enabled = !working, onClick = { confirm = "reset_2fa" })
             FDivider(60.dp)
         }
-        FRow(title = "Tünel anahtarını yenile", subtitle = "Eski bağlantı bilgileri çalışmaz olur", icon = "route", enabled = !working, onClick = { confirm = "rotate" })
+        FRow(title = "Tünel anahtarını yenile", subtitle = "Eski bağlantı bilgileri çalışmaz olur", icon = "refresh", enabled = !working, onClick = { confirm = "rotate" })
         if (!isOwner) {
             FDivider(60.dp)
             val admin = u.optBoolean("is_admin")
             FRow(
                 title = if (admin) "Yönetici yetkisini al" else "Yönetici yap",
-                icon = "gear",
+                icon = "admin",
                 enabled = !working,
                 onClick = {
                     run("/v1/admin/users/role", JSONObject().put("email", email).put("is_admin", !admin), if (admin) "Yetki alındı" else "Yönetici yapıldı")
@@ -659,7 +659,7 @@ private fun UserDetailSection(
         }
         Spacer(Modifier.height(14.dp))
         FGroup {
-            FRow(title = "Hesabı sil", icon = "x", titleColor = p.danger, chevron = false, enabled = !working, onClick = { confirm = "delete" })
+            FRow(title = "Hesabı sil", icon = "trash", titleColor = p.danger, chevron = false, enabled = !working, onClick = { confirm = "delete" })
         }
     }
 
@@ -988,7 +988,7 @@ private fun NoticeSection(account: AccountBridge, sys: JSONObject?, onNotice: (S
         FRow(
             title = "Bakım modu",
             subtitle = if (mOn) "Yeni bağlantılar duruyor" else "Kapalı",
-            icon = "gear",
+            icon = "server",
             toggle = mOn,
             enabled = !working,
             onClick = { mOn = !mOn },

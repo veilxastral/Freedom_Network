@@ -8,6 +8,8 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 
+using FreedomNetwork.Controls;
+
 namespace FreedomNetwork.Pages;
 
 /// <summary>
@@ -203,10 +205,10 @@ public sealed partial class AdminPage : Page
 
         Body.Children.Add(Section("Sunucu"));
         var rows = new StackPanel { Spacing = 0 };
-        rows.Children.Add(InfoRow("", "Çalışma süresi", Uptime(L(srv, "uptime_secs"))));
-        rows.Children.Add(InfoRow("", "Bellek", $"{L(srv, "memory_rss_mb")} MB"));
-        rows.Children.Add(InfoRow("", "Xray (VLESS Reality)", B(srv, "xray") ? "Açık" : "Kapalı"));
-        rows.Children.Add(InfoRow("", "Kayıt dağılımı", $"Google {I(u, "google_users")} · E-posta {I(u, "email_users")}"));
+        rows.Children.Add(InfoRow("timer", "Çalışma süresi", Uptime(L(srv, "uptime_secs"))));
+        rows.Children.Add(InfoRow("cpu", "Bellek", $"{L(srv, "memory_rss_mb")} MB"));
+        rows.Children.Add(InfoRow("shield", "Xray (VLESS Reality)", B(srv, "xray") ? "Açık" : "Kapalı"));
+        rows.Children.Add(InfoRow("user", "Kayıt dağılımı", $"Google {I(u, "google_users")} · E-posta {I(u, "email_users")}"));
         Body.Children.Add(Card(rows));
     }
 
@@ -395,7 +397,7 @@ public sealed partial class AdminPage : Page
         Body.Children.Clear();
         var back = new Button { Style = (Style)Application.Current.Resources["FnGlassButton"], Width = 220, HorizontalAlignment = HorizontalAlignment.Left };
         var backRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        backRow.Children.Add(new FontIcon { Glyph = "", FontSize = 13 });
+        backRow.Children.Add(FnIcons.Make("back", 14));
         backRow.Children.Add(new TextBlock { Text = "Kullanıcı listesi" });
         back.Content = backRow;
         back.Click += (_, _) =>
@@ -432,17 +434,17 @@ public sealed partial class AdminPage : Page
         var facts = new StackPanel();
         facts.Children.Add(head);
         facts.Children.Add(new Border { Height = 14 });
-        facts.Children.Add(InfoRow("", "Plan bitişi", L(u, "expires_at") > 0 ? Date(L(u, "expires_at")) : "Süresiz"));
-        facts.Children.Add(InfoRow("", "Kayıt", Date(L(u, "created_at"))));
+        facts.Children.Add(InfoRow("clock", "Plan bitişi", L(u, "expires_at") > 0 ? Date(L(u, "expires_at")) : "Süresiz"));
+        facts.Children.Add(InfoRow("calendar", "Kayıt", Date(L(u, "created_at"))));
         var ways = new List<string>();
         if (B(u, "google")) ways.Add("Google");
         if (B(u, "has_password")) ways.Add("Şifre");
         if (I(u, "passkeys") > 0) ways.Add($"Geçiş anahtarı {I(u, "passkeys")}");
         if (B(u, "totp_enabled")) ways.Add("2FA");
-        facts.Children.Add(InfoRow("", "Giriş yolu", ways.Count > 0 ? string.Join(" · ", ways) : "—"));
-        facts.Children.Add(InfoRow("", "Bugün izlenen reklam", I(u, "ads_today").ToString()));
+        facts.Children.Add(InfoRow("key", "Giriş yolu", ways.Count > 0 ? string.Join(" · ", ways) : "—"));
+        facts.Children.Add(InfoRow("play", "Bugün izlenen reklam", I(u, "ads_today").ToString()));
         if (B(u, "banned"))
-            facts.Children.Add(InfoRow("", "Yasak nedeni", S(u, "ban_reason") is { Length: > 0 } why ? why : "—"));
+            facts.Children.Add(InfoRow("ban", "Yasak nedeni", S(u, "ban_reason") is { Length: > 0 } why ? why : "—"));
         Body.Children.Add(Card(facts));
 
         // Plan
@@ -485,7 +487,7 @@ public sealed partial class AdminPage : Page
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            line.Children.Add(new FontIcon { Glyph = name.Contains("windows", StringComparison.OrdinalIgnoreCase) ? "" : "", FontSize = 18, Foreground = Res("FnText2") });
+            line.Children.Add(FnIcons.Make(name.Contains("windows", StringComparison.OrdinalIgnoreCase) ? "laptop" : "phone", 19, Res("FnText2")));
             var t = new StackPanel();
             t.Children.Add(new TextBlock { Text = name, Style = (Style)Application.Current.Resources["FnRowTitle"] });
             t.Children.Add(Sub("Son görülme " + Date(L(s, "last_seen"))));
@@ -508,23 +510,23 @@ public sealed partial class AdminPage : Page
         var sec = new StackPanel { Spacing = 10 };
         var selfAccount = string.Equals(email, Account.Current?.Email, StringComparison.OrdinalIgnoreCase);
         if (!selfAccount && sessions.Count > 0)
-            sec.Children.Add(ActionRow("", "Tüm cihazlardan çıkar", "Hesap her cihazda kapanır, tekrar giriş gerekir.", "Çıkar", true,
+            sec.Children.Add(ActionRow("out", "Tüm cihazlardan çıkar", "Hesap her cihazda kapanır, tekrar giriş gerekir.", "Çıkar", true,
                 async () => await Confirm("Tüm cihazlardan çıkarılsın mı?", $"{email} hesabı açık olan her cihazda kapanır.", "Çıkar")
                     && await PostAsync("/v1/admin/user/revoke", new Dictionary<string, object?> { ["id"] = id }, "Bütün oturumlar kapatıldı"),
                 id));
         if (B(u, "totp_enabled"))
-            sec.Children.Add(ActionRow("", "İki adımlı doğrulamayı sıfırla", "Telefonunu kaybeden kullanıcı için.", "Sıfırla", true,
+            sec.Children.Add(ActionRow("key", "İki adımlı doğrulamayı sıfırla", "Telefonunu kaybeden kullanıcı için.", "Sıfırla", true,
                 async () => await Confirm("İki adımlı doğrulama sıfırlansın mı?", $"{email} bir sonraki girişte kod istenmeden girer.", "Sıfırla")
                     && await PostAsync("/v1/admin/user/reset-2fa", new Dictionary<string, object?> { ["id"] = id }, "İki adımlı doğrulama sıfırlandı"),
                 id));
-        sec.Children.Add(ActionRow("", "Tünel anahtarını yenile", "Elle kopyalanmış eski bağlantılar çalışmaz olur.", "Yenile", false,
+        sec.Children.Add(ActionRow("refresh", "Tünel anahtarını yenile", "Elle kopyalanmış eski bağlantılar çalışmaz olur.", "Yenile", false,
             async () => await Confirm("Tünel anahtarı yenilensin mi?", "Uygulama yeni anahtarı kendisi alır.", "Yenile")
                 && await PostAsync("/v1/admin/user/rotate-key", new Dictionary<string, object?> { ["id"] = id }, "Anahtar yenilendi"),
             id));
         if (!owner)
         {
             var admin = B(u, "is_admin");
-            sec.Children.Add(ActionRow("", admin ? "Yönetici yetkisini al" : "Yönetici yap", "Yönetim ekranı yine yalnızca sahip hesabında açılır.", admin ? "Al" : "Ver", admin,
+            sec.Children.Add(ActionRow("admin", admin ? "Yönetici yetkisini al" : "Yönetici yap", "Yönetim ekranı yine yalnızca sahip hesabında açılır.", admin ? "Al" : "Ver", admin,
                 async () => await PostAsync("/v1/admin/users/role", new Dictionary<string, object?> { ["email"] = email, ["is_admin"] = !admin }, admin ? "Yetki alındı" : "Yönetici yapıldı"),
                 id));
         }
@@ -588,13 +590,13 @@ public sealed partial class AdminPage : Page
         }
     }
 
-    private FrameworkElement ActionRow(string glyph, string title, string sub, string action, bool danger, Func<Task<bool>> run, long id)
+    private FrameworkElement ActionRow(string icon, string title, string sub, string action, bool danger, Func<Task<bool>> run, long id)
     {
         var line = new Grid { ColumnSpacing = 14 };
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        line.Children.Add(IconChip(glyph, danger ? "FnDanger" : "FnTeal"));
+        line.Children.Add(IconChip(icon, danger ? "FnDanger" : "FnTeal"));
         var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         t.Children.Add(new TextBlock { Text = title, Style = (Style)Application.Current.Resources["FnRowTitle"] });
         t.Children.Add(Sub(sub));
@@ -726,7 +728,7 @@ public sealed partial class AdminPage : Page
             var line = new Grid { ColumnSpacing = 12 };
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            line.Children.Add(IconChip("", "FnViolet"));
+            line.Children.Add(IconChip("play", "FnViolet"));
             var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             t.Children.Add(new TextBlock { Text = $"Reklam {i + 1}", Style = (Style)Application.Current.Resources["FnRowTitle"] });
             t.Children.Add(Sub(list[i][(list[i].LastIndexOf('/') + 1)..]));
@@ -844,13 +846,13 @@ public sealed partial class AdminPage : Page
         TextWrapping = TextWrapping.Wrap,
     };
 
-    private static FrameworkElement InfoRow(string glyph, string label, string value)
+    private static FrameworkElement InfoRow(string icon, string label, string value)
     {
         var line = new Grid { ColumnSpacing = 12, Padding = new Thickness(0, 9, 0, 9) };
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        line.Children.Add(new FontIcon { Glyph = glyph, FontSize = 15, Foreground = Res("FnText3") });
+        line.Children.Add(FnIcons.Make(icon, 16, Res("FnText3")));
         var l = new TextBlock { Text = label, Foreground = Res("FnText"), FontSize = 14 };
         Grid.SetColumn(l, 1);
         line.Children.Add(l);
@@ -860,11 +862,11 @@ public sealed partial class AdminPage : Page
         return line;
     }
 
-    private static Border IconChip(string glyph, string tint) => new()
+    private static Border IconChip(string icon, string tint) => new()
     {
         Style = (Style)Application.Current.Resources["FnIconChip"],
         Background = Res(tint + "Soft", "FnGlassStrong"),
-        Child = new FontIcon { Glyph = glyph, FontSize = 16, Foreground = Res(tint) },
+        Child = FnIcons.Make(icon, 17, Res(tint)),
     };
 
     private static Border Badge(string text, string tint) => new()

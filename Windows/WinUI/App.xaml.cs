@@ -23,6 +23,15 @@ public partial class App : Application
     /// <summary>Admin section to open first (<c>--admin-section users|app|ads|notice</c>), for screenshots.</summary>
     public static string AdminSection { get; private set; } = "";
 
+    /// <summary>
+    /// File to write a UI self-test report to (<c>--ui-selftest path</c>), for CI: the window opens every tab,
+    /// checks that every icon on it drew, writes the report and closes.
+    /// </summary>
+    public static string? UiSelfTestReport { get; private set; }
+
+    /// <summary>Errors the XAML framework reported while the app ran; the UI self-test fails on any.</summary>
+    public static int UnhandledErrors;
+
     public App()
     {
         // Optional start-up switches, used for screenshots and support:
@@ -46,10 +55,15 @@ public partial class App : Application
         LayoutLog = argv.Any(a => a.Equals("--layout-log", StringComparison.OrdinalIgnoreCase));
         if (Arg("--admin-section") is { } section) AdminSection = section;
         AdminPreview = argv.Any(a => a.Equals("--admin-preview", StringComparison.OrdinalIgnoreCase));
+        if (Arg("--ui-selftest") is { } report) UiSelfTestReport = report;
         if (Arg("--page") is { } page && page is "connection" or "shield" or "account" or "admin") StartPage = page;
 
         InitializeComponent();
-        UnhandledException += (_, e) => Services.Log.Write("unhandled: " + e.Exception);
+        UnhandledException += (_, e) =>
+        {
+            Interlocked.Increment(ref UnhandledErrors);
+            Services.Log.Write("unhandled: " + e.Exception);
+        };
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)

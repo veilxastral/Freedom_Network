@@ -849,7 +849,7 @@ private fun navItems(showAdmin: Boolean): List<NavItem> = buildList {
     add(NavItem(FreedomTab.KONTROL, "power", stringResource(R.string.ui_tab_connection)))
     add(NavItem(FreedomTab.KALKAN, "shield", stringResource(R.string.tab_shield)))
     add(NavItem(FreedomTab.HESAP, "user", stringResource(R.string.tab_account)))
-    if (showAdmin) add(NavItem(FreedomTab.ADMIN, "gear", FreedomTab.ADMIN.overrideLabel ?: stringResource(FreedomTab.ADMIN.labelRes)))
+    if (showAdmin) add(NavItem(FreedomTab.ADMIN, "admin", FreedomTab.ADMIN.overrideLabel ?: stringResource(FreedomTab.ADMIN.labelRes)))
 }
 
 /** One tab button, shared by the bottom bar and the side rail. */
@@ -2126,7 +2126,7 @@ private fun ShieldTab(
             FRow(
                 title = stringResource(R.string.switch_webrtc_title),
                 subtitle = stringResource(if (vpnMode) R.string.ui_webrtc_sub else R.string.switch_webrtc_subtitle),
-                icon = "phone",
+                icon = "video",
                 toggle = if (vpnMode || proActive) settings.webrtcStunShield else false,
                 onClick = { onSetWebRtc(!settings.webrtcStunShield) },
             )
@@ -2134,7 +2134,7 @@ private fun ShieldTab(
             FRow(
                 title = stringResource(R.string.ui_blocker),
                 subtitle = stringResource(R.string.ui_blocker_sub),
-                icon = "shield",
+                icon = "filter",
                 value = stringResource(if (settings.adBlockerEnabled) R.string.ui_on else R.string.ui_off),
                 valueColor = if (settings.adBlockerEnabled) p.accent else p.text2,
                 onClick = { onOpen(FreedomPage.BLOCKER) },
@@ -2355,7 +2355,7 @@ private fun AccountTab(
 
         FSectionLabel(stringResource(R.string.ui_section_app))
         FGroup {
-            FRow(title = stringResource(R.string.ui_blocker), icon = "shield", onClick = { onOpen(FreedomPage.BLOCKER) })
+            FRow(title = stringResource(R.string.ui_blocker), icon = "filter", onClick = { onOpen(FreedomPage.BLOCKER) })
             FDivider(60.dp)
             FRow(title = stringResource(R.string.ui_exclude_apps), icon = "apps", onClick = { onOpen(FreedomPage.EXCLUDE_APPS) })
             FDivider(60.dp)

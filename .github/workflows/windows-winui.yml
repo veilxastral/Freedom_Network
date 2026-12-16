@@ -231,3 +231,24 @@ jobs:
           name: FreedomNetwork-Windows-Setup
           path: ${{ runner.temp }}/installer/*.exe
           retention-days: 30
+
+      # After the uploads, so a UI problem never holds back the zip and installer: opens every tab in both
+      # themes (admin with made-up numbers, nothing sent), checks every icon drew and nothing threw.
+      - name: UI self-test (every tab, both themes)
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $exe = Join-Path "$env:RUNNER_TEMP/FreedomNetwork" "FreedomNetwork.exe"
+          $failed = $false
+          foreach ($theme in @("dark", "light")) {
+            $report = Join-Path $env:RUNNER_TEMP "ui-selftest-$theme.txt"
+            $p = Start-Process $exe -ArgumentList "--lang", "tr-TR", "--theme", $theme, "--admin-preview", "--ui-selftest", "`"$report`"" -PassThru
+            if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Warning "$theme : the app did not finish the UI self-test"; $failed = $true; continue }
+            if (-not (Test-Path $report)) { Write-Warning "$theme : no UI self-test report"; $failed = $true; continue }
+            "--- $theme"
+            Get-Content $report
+            if (-not (Select-String -Path $report -Pattern "^PASS$" -Quiet)) { $failed = $true }
+          }
+          $logFile = Join-Path $env:LOCALAPPDATA "FreedomNetwork\winui.log"
+          if (Test-Path $logFile) { Get-Content $logFile | Select-String "unhandled|selftest" }
+          if ($failed) { Write-Error "UI self-test failed"; exit 1 }

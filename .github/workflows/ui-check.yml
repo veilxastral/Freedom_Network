@@ -1,0 +1,46 @@
+# Design checks for both apps (icons, generated icon tables, icon names, Windows font glyphs, theme
+# resources, colour contrast). Fast and independent of the app builds: see .github/ci/ui_check.py.
+# The contact sheet of every icon is kept as an artifact for a quick look.
+name: UI design check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Design/**"
+      - "Android/Source/Main/Kotlin/**"
+      - "Windows/WinUI/**"
+      - ".github/ci/ui_check.py"
+      - ".github/workflows/ui-check.yml"
+  pull_request:
+    paths:
+      - "Design/**"
+      - "Android/Source/Main/Kotlin/**"
+      - "Windows/WinUI/**"
+      - ".github/ci/ui_check.py"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow (contact sheet only)
+        run: python -m pip install --quiet pillow
+      - name: Design checks
+        run: python .github/ci/ui_check.py --sheet "$RUNNER_TEMP/icons.png"
+      - name: Upload the icon sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-sheet
+          path: ${{ runner.temp }}/icons.png
+          if-no-files-found: ignore
+          retention-days: 14
