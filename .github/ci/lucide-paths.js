@@ -39,6 +39,16 @@ function toPath(name, a) {
   }
   throw new Error("unknown element " + name);
 }
+// A path that starts with a relative "m" starts at the origin, and the pairs after it are relative
+// lines. Joined after another path it would be relative to that path's end, so make the move
+// absolute and keep the pairs after it relative with an explicit "l".
+function absoluteStart(d) {
+  const t = d.trim().match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [];
+  if (t[0] !== "m") return d.trim();
+  const rest = t.slice(3);
+  const pairs = rest.length > 0 && !/[a-zA-Z]/.test(rest[0]) ? ["l"] : [];
+  return [`M${t[1]} ${t[2]}`, ...pairs, ...rest].join(" ");
+}
 for (const pair of process.argv.slice(3)) {
   const [ours, theirs] = pair.split("=");
   const file = path.join(dir, theirs + ".svg");
@@ -49,5 +59,6 @@ for (const pair of process.argv.slice(3)) {
   for (const m of body.matchAll(/<(path|line|polyline|polygon|circle|ellipse|rect)\b([^>]*)\/?>/g)) parts.push(toPath(m[1], attrs(m[2])));
   // Each element is its own path in the SVG, so a leading relative "m" starts at the origin.
   // Joined into one path it would be relative to the previous point: make it absolute.
-  console.log(`ICON ${ours} ${parts.map((d) => d.trim().replace(/^m/, "M")).join(" ")}`);
+  console.log(`ICON ${ours} ${parts.map(absoluteStart).join(" ")}`);
+  console.log(`PARTS ${ours} ${parts.map((d) => d.trim()).join(" | ")}`);
 }
