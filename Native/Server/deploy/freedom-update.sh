@@ -269,6 +269,27 @@ else
   say "Yönetim paneli kurulu değil, atlandı."
 fi
 
+# Xray yardımcısı (cihaz listesini Xray'e uygulayan fxray.py) kuruluysa son sürümüne getirilir.
+XPY=/usr/local/lib/freedom-xray/fxray.py
+if [ -f "$XPY" ]; then
+  if curl -fsSL --retry 3 -o "$TMP/freedom-xray-install.sh" "$REL/freedom-xray-install.sh" \
+      && check_sum freedom-xray-install.sh \
+      && grep -oE "^  echo '[A-Za-z0-9+/=]+' \| base64 -d" "$TMP/freedom-xray-install.sh" | head -n 1 \
+         | cut -d"'" -f2 | base64 -d > "$TMP/fxray.py" 2>/dev/null \
+      && python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$TMP/fxray.py"; then
+    if cmp -s "$TMP/fxray.py" "$XPY"; then
+      say "Xray yardımcısı zaten güncel."
+    else
+      cp -p "$XPY" "$BK/fxray.py" && install -m 755 "$TMP/fxray.py" "$XPY" \
+        && systemctl start freedom-xray-sync.service \
+        && say "Xray yardımcısı güncellendi: $(journalctl -u freedom-xray-sync -n 1 -o cat --no-pager)" \
+        || say "UYARI: Xray yardımcısı güncellenemedi (eskisi yerinde: $BK/fxray.py)"
+    fi
+  else
+    say "UYARI: Xray yardımcısı indirilemedi ya da doğrulanamadı, eskisi kullanılmaya devam ediyor."
+  fi
+fi
+
 rm -rf "$TMP"
 say ""
 if [ -z "$WARN" ]; then

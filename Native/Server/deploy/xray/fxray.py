@@ -579,42 +579,8 @@ def xray_test(cfg_text):
         os.remove(tmp)
 
 
-def api_supports(cmd):
-    r = subprocess.run([XRAY, "help", "api"], capture_output=True, text=True)
-    return re.search(r"\b" + cmd + r"\b", r.stdout + r.stderr) is not None
-
-
 def xray_active():
     return subprocess.run(["systemctl", "is-active", "--quiet", "xray"]).returncode == 0
-
-
-def live_apply(st, old, new, with_hy2):
-    """Add/remove users through the Xray API without dropping connections."""
-    if not (api_supports("adu") and api_supports("rmu")):
-        return False
-    tags = ["reality", "xhttp", "trojan"] + (["encx", "encw"] if st.get("enc_decryption") else []) \
-        + (["hy2"] if with_hy2 else [])
-    removed = [e for e in old if e not in new or old[e] != new[e]]
-    added = {e: u for e, u in new.items() if e not in old or old[e] != u}
-    srv = "127.0.0.1:10085"
-    for tag in tags:
-        if removed:
-            r = subprocess.run([XRAY, "api", "rmu", "-s", srv, "-tag=" + tag] + removed, capture_output=True, text=True)
-            if r.returncode != 0:
-                return False
-    if added:
-        full = build_config(st, added, with_hy2)
-        part = {"inbounds": [{k: i[k] for k in ("tag", "protocol", "settings")} for i in full["inbounds"]]}
-        fd, tmp = tempfile.mkstemp(dir="/etc/xray", prefix=".fx-adu-", suffix=".json")
-        with os.fdopen(fd, "w") as f:
-            json.dump(part, f)
-        try:
-            r = subprocess.run([XRAY, "api", "adu", "-s", srv, tmp], capture_output=True, text=True)
-            if r.returncode != 0:
-                return False
-        finally:
-            os.remove(tmp)
-    return True
 
 
 def cmd_sync(args):
@@ -643,11 +609,12 @@ def cmd_sync(args):
     write_file(CONFIG, text, 0o640, ("root", "xray"))
     how = "değişiklik yok"
     if old_users != users or not same_shape or not xray_active():
-        if same_shape and xray_active() and live_apply(st, old_users, users, want_hy2):
-            how = f"canlı güncellendi ({len(users)} kullanıcı)"
-        else:
-            subprocess.run(["systemctl", "restart", "xray"], check=False)
-            how = f"Xray yeniden başlatıldı ({len(users)} kullanıcı)"
+        # Canlı güncelleme (xray api adu/rmu) "başarılı" dediği halde yeni cihazı Xray'e tanıtmadı
+        # (15 Aralık testi: yeni cihaz her yolda reddedildi) ve ek REALITY yollarını hiç kapsamıyordu.
+        # Bu yüzden her değişiklikte Xray yeniden başlatılır: açık bağlantılar bir saniyeliğine
+        # kopar, uygulamalar kendiliğinden yeniden bağlanır.
+        subprocess.run(["systemctl", "restart", "xray"], check=False)
+        how = f"Xray yeniden başlatıldı ({len(users)} kullanıcı)"
     write_file(APPLIED, json.dumps({"users": users, "hy2": want_hy2, "shape": shape_key(st)}), 0o600)
     print("Xray: " + how + ("" if want_hy2 else ", Hysteria2 kapalı"))
     if "--profil" in args or os.path.exists(PROFILE):
