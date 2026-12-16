@@ -41,9 +41,13 @@ function toPath(name, a) {
 }
 for (const pair of process.argv.slice(3)) {
   const [ours, theirs] = pair.split("=");
-  const svg = fs.readFileSync(path.join(dir, theirs + ".svg"), "utf8");
+  const file = path.join(dir, theirs + ".svg");
+  if (!fs.existsSync(file)) { console.log(`MISSING ${ours} ${theirs}`); continue; }
+  const svg = fs.readFileSync(file, "utf8");
   const body = svg.replace(/<svg[^>]*>/, "").replace(/<\/svg>/, "");
   const parts = [];
   for (const m of body.matchAll(/<(path|line|polyline|polygon|circle|ellipse|rect)\b([^>]*)\/?>/g)) parts.push(toPath(m[1], attrs(m[2])));
-  console.log(`ICON ${ours} ${parts.join(" ")}`);
+  // Each element is its own path in the SVG, so a leading relative "m" starts at the origin.
+  // Joined into one path it would be relative to the previous point: make it absolute.
+  console.log(`ICON ${ours} ${parts.map((d) => d.trim().replace(/^m/, "M")).join(" ")}`);
 }

@@ -9,6 +9,10 @@ on:
         description: "lucide-static version"
         required: false
         default: "latest"
+      extra:
+        description: "More icons as ours=lucide-name pairs, space separated"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -22,13 +26,24 @@ jobs:
         with:
           node-version: "22"
       - name: Convert
+        env:
+          LUCIDE_VERSION: ${{ inputs.version }}
+          EXTRA: ${{ inputs.extra }}
         run: |
           cd "$RUNNER_TEMP"
-          npm pack "lucide-static@${{ inputs.version }}" --silent > name.txt
+          npm pack "lucide-static@${LUCIDE_VERSION}" --silent > name.txt
           tar xzf "$(cat name.txt)"
           echo "LUCIDE $(node -p "require('./package/package.json').version")"
+          # The app's icon set (Android FIcon and Windows FnIcon share it). Keep in sync with
+          # Android/Source/Main/Kotlin/Redesign.kt IconPaths and Windows/WinUI/Controls/FnIcons.cs.
           node "$GITHUB_WORKSPACE/.github/ci/lucide-paths.js" package/icons \
             power=power shield=shield shieldcheck=shield-check pulse=activity user=user-round chev=chevron-right \
             back=chevron-left lock=lock play=play check=check doc=file-text apps=layout-grid phone=smartphone \
             key=key-round down=arrow-down up=arrow-up search=search sliders=sliders-horizontal x=x bell=bell \
-            route=route globe=globe gear=settings out=log-out game=gamepad-2 gift=gift ban=ban sparkle=sparkles
+            route=route globe=globe gear=settings out=log-out game=gamepad-2 gift=gift ban=ban sparkle=sparkles \
+            star=star refresh=refresh-cw clock=clock link=link zap=zap filter=funnel alert=triangle-alert \
+            video=video wifi=wifi timer=timer cpu=cpu calendar=calendar laptop=laptop admin=user-cog \
+            trash=trash-2 copy=copy crown=crown monitor=monitor info=info mail=mail eye=eye login=log-in \
+            server=server download=download external=external-link lockkey=lock-keyhole userplus=user-round-plus \
+            usercheck=user-round-check fingerprint=fingerprint-pattern fingerprint2=fingerprint \
+            $EXTRA
